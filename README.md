@@ -78,3 +78,7 @@ It reads code and config only. It can't see App Store Connect or Play Console se
 ```bash
 npm test
 ```
+
+## Connecting your stores (optional)
+
+Read-only keys for Google Play and App Store Connect, step by step: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play

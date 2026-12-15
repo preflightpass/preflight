@@ -180,7 +180,7 @@ const ICON = { fix: "❌ Fix", risk: "⚠️ Risk", ask: "❓ Answer", judge: "�
 export function formatReadiness(res, listingIssues, answers, why = {}, synced = null) {
   const { rows, questions } = evaluate(res, listingIssues, answers, why);
   const L = ["# PreflightPass readiness report", `Every guideline section, checked by code, your store listing, your answers or AI review (catalog checked ${CATALOG_VERIFIED}).`];
-  L.push(synced ? `Store settings synced from ${synced}.` : "Store settings not synced: connect_stores + sync_stores can read your listing and console settings instead of asking.", "");
+  L.push(synced ? `Store settings synced from ${synced}.` : "Store settings not synced: connect_stores + sync_stores can read your listing and console settings instead of asking. Setup guide: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play", "");
   for (const store of ["apple", "google"]) {
     const mine = rows.filter((r) => r.store === store);
     if (!mine.length) continue;

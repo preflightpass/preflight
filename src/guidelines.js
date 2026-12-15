@@ -8,6 +8,7 @@
 // Google Play Developer Program Policy, checked on the date below.
 import fs from "node:fs";
 import path from "node:path";
+import { ensurePreflightDir } from "./util.js";
 import { hasDep } from "./project.js";
 
 export const CATALOG_VERIFIED = "2026-12-15";
@@ -122,7 +123,7 @@ const answersFile = (root) => path.join(root, ".preflight", "answers.json");
 export function readAnswers(root) { try { return JSON.parse(fs.readFileSync(answersFile(root), "utf8")); } catch { return {}; } }
 export function saveAnswers(root, add) {
   const all = { ...readAnswers(root), ...add };
-  fs.mkdirSync(path.dirname(answersFile(root)), { recursive: true });
+  ensurePreflightDir(path.dirname(answersFile(root)));
   fs.writeFileSync(answersFile(root), JSON.stringify(all, null, 2));
   return all;
 }

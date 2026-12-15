@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ensurePreflightDir } from "./util.js";
 import { loadProject } from "./project.js";
 import { detectProfile, describeProfile } from "./profile.js";
 import { RULES, RULES_VERSION, SEVERITY_ORDER, CONFIDENCE_ORDER } from "./rules.js";
@@ -14,7 +15,7 @@ export function writeIgnore(root, ruleId, reason) {
   const all = readIgnores(root);
   if (reason === null) delete all[ruleId];
   else all[ruleId] = { reason, date: new Date().toISOString().slice(0, 10) };
-  fs.mkdirSync(path.dirname(ignoreFile(root)), { recursive: true });
+  ensurePreflightDir(path.dirname(ignoreFile(root)));
   fs.writeFileSync(ignoreFile(root), JSON.stringify(all, null, 2));
   return all;
 }
@@ -32,7 +33,7 @@ function inlineIgnores(project) {
 const memFile = (root, name) => path.join(root, ".preflight", name);
 function readMem(root, name) { try { return JSON.parse(fs.readFileSync(memFile(root, name), "utf8")); } catch { return null; } }
 function writeMem(root, name, data) {
-  try { fs.mkdirSync(path.join(root, ".preflight"), { recursive: true }); fs.writeFileSync(memFile(root, name), JSON.stringify(data, null, 2)); } catch {}
+  try { ensurePreflightDir(path.join(root, ".preflight")); fs.writeFileSync(memFile(root, name), JSON.stringify(data, null, 2)); } catch {}
 }
 export const readWatch = (root) => readMem(root, "watch.json") || {};
 export function addWatch(root, ruleIds, guideline) {

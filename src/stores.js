@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { ensurePreflightDir } from "./util.js";
 import crypto from "node:crypto";
 
 export const CONFIG_DIR = path.join(os.homedir(), ".preflightpass");
@@ -139,7 +140,7 @@ export async function fetchGoogle(cfg, pkg, fetchImpl = fetch) {
 const snapFile = (root) => path.join(root, ".preflight", "store-snapshot.json");
 export function readSnapshot(root) { try { return JSON.parse(fs.readFileSync(snapFile(root), "utf8")); } catch { return null; } }
 export function writeSnapshot(root, snap) {
-  fs.mkdirSync(path.dirname(snapFile(root)), { recursive: true });
+  ensurePreflightDir(path.dirname(snapFile(root)));
   fs.writeFileSync(snapFile(root), JSON.stringify(snap, null, 2));
 }
 

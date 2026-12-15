@@ -2,6 +2,8 @@
 // Each rule: id, platform (ios | android | both), guideline, title, severity (blocker | warning | info),
 // confidence (high | medium | low: how sure the code signal is), why (what happens if ignored),
 // ignoreIf (when it is genuinely fine), verified date, and run(project, profile) -> findings.
+import fs from "node:fs";
+import path from "node:path";
 import { grep, hasDep } from "./project.js";
 import { DEPS } from "./profile.js";
 import { buildAppMap } from "./appmap.js";
@@ -11,7 +13,7 @@ import { manifestCheck } from "./privacy.js";
 export const appMap = (p) => (p._appmap ||= buildAppMap(p));
 
 const DEMO_FILES = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
-export const RULES_VERSION = "2026-12-15.7";
+export const RULES_VERSION = "2026-12-15.8";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
@@ -66,13 +68,23 @@ const SENSITIVE_ANDROID = {
 function androidPermissions(p) {
   const set = new Map();
   const add = (perm, file) => { if (!set.has(perm)) set.set(perm, file); };
+  const removed = new Set();
+  const norm = (s) => (s.includes(".") ? s : `android.permission.${s}`);
   if (p.manifest?.text) {
-    const re = /android:name="(android\.permission\.[A-Z_.]+|com\.google\.android\.gms\.permission\.AD_ID)"/g;
-    let m; while ((m = re.exec(p.manifest.text))) add(m[1], p.manifest.file);
+    // <uses-permission android:name="…" tools:node="remove" /> strips a permission a library added.
+    for (const tag of p.manifest.text.match(/<uses-permission(-sdk-23)?\b[^>]*>/g) || []) {
+      const name = tag.match(/android:name="(android\.permission\.[A-Z_.]+|com\.google\.android\.gms\.permission\.AD_ID)"/)?.[1];
+      if (!name) continue;
+      if (/tools:node="remove"/.test(tag)) removed.add(name); else add(name, p.manifest.file);
+    }
   }
   const block = (p.appConfigText.match(/["']?android["']?\s*:\s*\{[\s\S]*?["']?permissions["']?\s*:\s*\[([\s\S]*?)\]/) || [])[1] || "";
   const re2 = /["']((?:android\.permission\.)?[A-Z][A-Z_]{5,}|com\.google\.android\.gms\.permission\.AD_ID)["']/g;
-  let m; while ((m = re2.exec(block))) add(m[1].includes(".") ? m[1] : `android.permission.${m[1]}`, p.appConfigFile);
+  let m; while ((m = re2.exec(block))) add(norm(m[1]), p.appConfigFile);
+  // Expo: android.blockedPermissions removes them at build time.
+  const blocked = (p.appConfigText.match(/["']?blockedPermissions["']?\s*:\s*\[([\s\S]*?)\]/) || [])[1] || "";
+  while ((m = re2.exec(blocked))) removed.add(norm(m[1]));
+  for (const r of removed) set.delete(r);
   return set;
 }
 function targetSdk(p) {
@@ -195,6 +207,9 @@ export const RULES = [
       const todos = grep(p, /TODO.*(storekit|revenuecat|purchase|paywall|iap)/i, { limit: 3 });
       const hits = [...flags.slice(0, 3), ...todos].slice(0, 5);
       if (!hits.length) return [];
+      // Only TODO notes, while real entitlement code exists elsewhere: probably an old note, not unfinished purchases.
+      const wired = grep(p, /entitlements\.active|customerInfo\.entitlements|getCustomerInfo\(|purchasePackage\(|finishTransaction\(|getAvailablePurchases\(/, { limit: 1, code: true });
+      if (!flags.length && wired.length) return [{ message: "A TODO about purchases is still in the code, but real purchase code exists elsewhere, so it's probably an old note.", evidence: [...todos, ...wired.map((w) => ({ ...w, text: `purchases wired here: ${w.text}` }))].slice(0, 4), fix: "Check the TODO is done and delete it, so it doesn't mislead you or a reviewer reading crash logs.", severity: "info", confidence: "medium" }];
       return [{ message: "Premium looks switched on by hand, or purchase code was left unfinished.", evidence: hits, fix: "Wire the flag to the real purchase result (e.g. RevenueCat customerInfo.entitlements.active) and remove debug unlocks from release builds." }];
     },
   },
@@ -436,6 +451,33 @@ export const RULES = [
       if (!terms.length || !privacy.length) out.push({ message: `Paywall found but missing ${[!terms.length && "a Terms of Use (EULA) link", !privacy.length && "a Privacy Policy link"].filter(Boolean).join(" and ")}.`, evidence: paywall.slice(0, 3).map((f) => ({ file: f.file })), fix: "Add tappable Terms of Use and Privacy Policy links on the paywall. If you use Apple's standard EULA, also link it in the App Store description." });
       const trial = grep(p, /free trial|try (it )?free|\d+[- ]day(s)? free/i, { files: paywall, limit: 1, code: true });
       if (trial.length) out.push({ message: "The paywall promotes a free trial. Reviewers reject paywalls where the trial is louder than the price billed after it.", evidence: trial, fix: "Show the renewal price next to the trial at the same size or larger, e.g. \"3 days free, then $4.99/week\".", severity: "warning" });
+      return out;
+    },
+  },
+  {
+    id: "revenuecat-keys", platform: "both", guideline: "Apple 2.1 (app completeness) / Google Play: purchases must work",
+    title: "RevenueCat key missing for a store", severity: "blocker", confidence: "medium", verified: V,
+    why: "RevenueCat needs a separate public key per store (appl_… for iOS, goog_… for Android). Without the right one, the paywall shows no plans or purchases fail, and reviewers reject apps whose purchases don't work.",
+    ignoreIf: "the key comes from an EAS environment variable or remote config that this scan can't see, and a TestFlight or internal-testing build shows the plans.",
+    run(p, pr) {
+      if (!hasDep(p, "react-native-purchases").length) return [];
+      const configure = grep(p, /Purchases\.configure\(/, { limit: 3, code: true });
+      if (!configure.length) return [];
+      // Everything the key could come from: code, Expo config, eas.json and local .env files.
+      const envFiles = [".env", ".env.local", ".env.production", ".env.example", "eas.json"].map((f) => { try { return fs.readFileSync(path.join(p.root, f), "utf8"); } catch { return ""; } }).join("\n");
+      const all = p.sources.map((s) => s.text).join("\n") + "\n" + p.appConfigText + "\n" + envFiles;
+      const out = [];
+      for (const [store, on, prefix, hint] of [["iOS", pr.ios, "appl_", /(ios|apple|appl)/i], ["Android", pr.android, "goog_", /(android|google|goog|play)/i]]) {
+        if (!on) continue;
+        if (new RegExp(`["'\`=]${prefix}[A-Za-z0-9]{10,}`).test(all)) continue;
+        // An env variable for this store's key, set in a local file?
+        const vars = [...new Set([...all.matchAll(/process\.env\.(\w+)|Constants\.expoConfig\?*\.extra\?*\.(\w+)/g)].map((m) => m[1] || m[2]).filter((v) => /revenue|rc_|_rc|purchases/i.test(v) && hint.test(v)))];
+        const setLocally = vars.filter((v) => new RegExp(`${v}\\s*[=:]\\s*["']?[A-Za-z0-9_]{10,}`).test(envFiles));
+        const emptyLocally = vars.filter((v) => new RegExp(`${v}\\s*[=:]\\s*["']?\\s*["']?\\s*($|[,}\\n])`, "m").test(envFiles));
+        if (setLocally.length) continue;
+        if (vars.length && !emptyLocally.length) { out.push({ message: `The ${store} RevenueCat key comes from ${vars.join(", ")}, which isn't set in a local .env or eas.json. Make sure it's set for production builds (EAS environment variables).`, evidence: configure.slice(0, 1), severity: "info", confidence: "medium", fix: `Set ${vars[0]} for the production EAS environment, then confirm the paywall shows plans in a TestFlight or internal-testing build.` }); continue; }
+        out.push({ message: `No RevenueCat ${store} key (${prefix}…) found${emptyLocally.length ? `: ${emptyLocally.join(", ")} is empty` : ""}. ${store} purchases won't load.`, evidence: configure.slice(0, 2), fix: `Copy the ${store} public SDK key from RevenueCat (Project settings > API keys) into ${emptyLocally[0] || "your config"} and pass it to Purchases.configure on ${store}.` });
+      }
       return out;
     },
   },

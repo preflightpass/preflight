@@ -8,10 +8,13 @@ PreflightPass is an MCP server. It runs on your own machine inside Claude Code, 
 
 | Tool | What it does |
 |---|---|
-| `scan_project` | Works out what your app is (stores, sign-in, purchases, ads, AI, user content), then gives a verdict per store and groups findings into **Fix before you submit**, **Check these** and **Notes**. Every finding has a confidence level, why it matters, the fix, and when it's safe to ignore. |
+| `mock_review` | Reviews your app the way Apple or Google would. PreflightPass maps every screen, the reviewer's first minute from launch, when each permission is asked and whether declining is handled, what each paywall shows and what data leaves the device, all with file:line evidence. Your AI agent then judges each guideline area (Pass, Risk or Reject with a confidence), gives an approval chance, the three fixes that matter most and draft review notes. |
+| `privacy_forms` | Drafts Apple's App Privacy answers and Google Play's Data safety answers from your SDKs and code, and checks your libraries' native iOS code for required-reason APIs (prevents ITMS-91053). |
+| `verify_fix` | Re-runs only the checks you name and says PASS or what's still failing. |
+| `scan_project` | Works out what your app is (stores, sign-in, purchases, ads, AI, user content), then gives a verdict per store and groups findings into **Fix before you submit**, **Check these** and **Notes**. Every finding has a confidence level, why it matters, the fix, and when it's safe to ignore. Each scan also says what you fixed and what's new since the last one. |
 | `ignore_finding` | Marks a finding as fine for your app, with your reason. Later scans list it under "Ignored by you". Saved in `.preflight/ignore.json`; a `preflight-ignore: <rule-id>` comment in code works too. |
 | `review_packet` | Writes your App Review notes, demo account section, pre-submit checklist and a 60 to 90 second recording script. |
-| `explain_rejection` | Paste the rejection. Get what it means, what to check, reply or new build, and a numbered reply draft. Keeps every round in `.preflight/cases.json` and flags reasons that are new this round. |
+| `explain_rejection` | Paste the rejection. Get what it means, what to check, reply or new build, and a numbered reply draft. Keeps every round in `.preflight/cases.json`, flags reasons that are new this round, and from then on treats the related checks as blockers for this app. |
 | `rules_info` | Lists every rule, its guideline and anything you've ignored. |
 
 ## Install
@@ -43,7 +46,7 @@ In your agent, inside an app project:
 - "Make the review packet. Demo account is review@myapp.com / Test1234"
 - "Apple rejected us, here's the message: ..."
 
-## What it checks (31 rules, dated 2026-12-15)
+## What it checks (36 rules, dated 2026-12-15)
 
 - **Build and upload:** iOS 26 SDK requirement (Expo SDK 54+), Google Play 16 KB page sizes, target API 36, privacy manifest, export compliance setting
 - **Completeness:** local or tunnel URLs in release code, premium unlocked in code, placeholder content, placeholder app name, website wrappers
@@ -51,6 +54,10 @@ In your agent, inside an app project:
 - **Sign-in:** Sign in with Apple (4.8), demo account readiness
 - **Payments:** subscription disclosures, Restore Purchases, outside payment links
 - **Safety:** user-generated content moderation (1.2), crypto rules, sensitive Android permissions, iPad testing
+
+## How it thinks
+
+The facts are collected by plain code on your machine, so they're the same every run and nothing is uploaded. Server code (supabase/, functions/, backend/) and mocks are read only to understand the app, never flagged as if they shipped in it. The judgement in `mock_review` is made by the AI agent you already use, which can open the files to confirm.
 
 ## Limits
 

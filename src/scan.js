@@ -5,8 +5,8 @@ import { detectProfile, describeProfile } from "./profile.js";
 import { RULES, RULES_VERSION, SEVERITY_ORDER, CONFIDENCE_ORDER } from "./rules.js";
 
 // ---------- ignore list ----------
-// Decisions live in .preflight/ignore.json; a comment "preflight-ignore: <rule-id>" in the code also works.
-export function ignoreFile(root) { return path.join(root, ".preflight", "ignore.json"); }
+// Decisions live in .preflightpass/ignore.json; a comment "preflightpass-ignore: <rule-id>" in the code also works.
+export function ignoreFile(root) { return path.join(root, ".preflightpass", "ignore.json"); }
 export function readIgnores(root) {
   try { return JSON.parse(fs.readFileSync(ignoreFile(root), "utf8")); } catch { return {}; }
 }
@@ -21,7 +21,7 @@ export function writeIgnore(root, ruleId, reason) {
 function inlineIgnores(project) {
   const ids = new Set();
   for (const s of project.sources) {
-    const re = /preflight-ignore:\s*([a-z0-9-]+)/g; let m;
+    const re = /preflightpass-ignore:\s*([a-z0-9-]+)/g; let m;
     while ((m = re.exec(s.text))) ids.add(m[1]);
   }
   return ids;
@@ -43,7 +43,7 @@ export function scan(root, { platform = "auto" } = {}) {
     if ((rule.platform === "ios" && !wantIos) || (rule.platform === "android" && !wantAndroid)) { skipped.push(rule.id); continue; }
     let results = [];
     try { results = rule.run(project, profile) || []; } catch (e) {
-      results = [{ message: `Rule failed to run: ${e.message}`, evidence: [], fix: "Report this to Preflight.", severity: "info", confidence: "low" }];
+      results = [{ message: `Rule failed to run: ${e.message}`, evidence: [], fix: "Report this to PreflightPass.", severity: "info", confidence: "low" }];
     }
     for (const r of results) {
       const f = {
@@ -54,7 +54,7 @@ export function scan(root, { platform = "auto" } = {}) {
         confidence: r.confidence || rule.confidence,
       };
       if (fileIgnores[rule.id]) ignored.push({ ...f, ignoredBecause: fileIgnores[rule.id].reason });
-      else if (codeIgnores.has(rule.id)) ignored.push({ ...f, ignoredBecause: "preflight-ignore comment in code" });
+      else if (codeIgnores.has(rule.id)) ignored.push({ ...f, ignoredBecause: "preflightpass-ignore comment in code" });
       else findings.push(f);
     }
   }
@@ -87,7 +87,7 @@ const CONF = { high: "sure", medium: "likely", low: "possible" };
 export function formatReport(res) {
   const { project, profile, findings, ignored, verdict: v } = res;
   const L = [];
-  L.push("# Preflight report");
+  L.push("# PreflightPass report");
   L.push(describeProfile(profile, project));
   L.push(`Rules dated ${RULES_VERSION} · ${project.fileCount} files read on this machine · nothing uploaded`);
   L.push("");
@@ -124,6 +124,6 @@ export function formatReport(res) {
     L.push("");
   }
   L.push("---");
-  L.push("To mark a finding as fine for this app, use ignore_finding with the rule id and your reason, or add a comment `preflight-ignore: <rule-id>` in the code. Preflight can't see App Store Connect or Play Console settings; review_packet lists those checks.");
+  L.push("To mark a finding as fine for this app, use ignore_finding with the rule id and your reason, or add a comment `preflightpass-ignore: <rule-id>` in the code. PreflightPass can't see App Store Connect or Play Console settings; review_packet lists those checks.");
   return L.join("\n");
 }

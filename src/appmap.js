@@ -17,7 +17,7 @@ const ROLE_TESTS = [
   ["login", (f, t) => /(sign-?in|log-?in|auth|welcome|otp|verify)/i.test(f) || /secureTextEntry|signInWith(Password|Email|Otp)|signInWithEmailAndPassword|signIn\(|\.auth\.signIn|useSignIn\(|GoogleSignin\.signIn|appleAuth|AppleAuthentication\.signInAsync/.test(t)],
   ["signup", (f, t) => /(sign-?up|register|create-account)/i.test(f) || /createUserWithEmailAndPassword|\.auth\.signUp|useSignUp\(/.test(t)],
   ["onboarding", (f) => /(onboard|intro|walkthrough|get-?started|tutorial)/i.test(f)],
-  ["paywall", (f, t) => /(paywall|subscri|upgrade|premium|pricing|\bpro\b|shop|store)/i.test(f) || /Purchases\.(purchasePackage|purchaseStoreProduct|getOfferings)|RevenueCatUI|presentPaywall|requestSubscription|requestPurchase|useIAP\(/.test(t)],
+  ["paywall", (f, t) => (/(paywall|subscri|upgrade|premium|pricing|\bpro\b|shop|store)/i.test(f.split("/").pop()) && /purchase|priceString|localizedPrice|\bprice\b|offerings?\b|getProducts|getSubscriptions|buy\w*\(|\/\s*(month|year|week)|per (month|year|week)/i.test(t)) || /Purchases\.(purchasePackage|purchaseStoreProduct|getOfferings)|RevenueCatUI|presentPaywall|requestSubscription|requestPurchase|useIAP\(/.test(t)],
   ["settings", (f) => /(settings|profile|account|preferences)/i.test(f)],
   ["webview", (f, t) => /from ["']react-native-webview["']/.test(t)],
   ["camera", (f, t) => /<CameraView|<Camera\b|useCameraDevice|launchCameraAsync/.test(t)],
@@ -43,14 +43,60 @@ export function findScreens(p) {
     }
     return { router: "expo-router", base: routerBase, screens };
   }
-  // React Navigation: <Stack.Screen name="X" component={Y} />
+  // React Navigation: <Stack.Screen name="X" component={Y} /> (either order), and the static API
+  // createXNavigator({ screens: { X: Y, Z: createNativeStackScreen({ screen: W }) } }).
   const reg = [];
   for (const s of files) {
-    const re = /<\w+\.Screen\s+[^>]*name=["'`]([^"'`]+)["'`][^>]*component=\{(\w+)\}/g; let m;
-    while ((m = re.exec(s.text))) reg.push({ name: m[1], component: m[2], navFile: s.file });
+    let m;
+    // Each <X.Screen …> segment runs to the next screen tag; "() =>" inside props has a ">" so props can't end at the first ">".
+    const segs = s.text.split(/<\w+\.Screen\b/).slice(1).map((seg) => seg.split(/\/>|<\/\w+\.Screen>/)[0].slice(0, 1500));
+    for (const seg of segs) {
+      m = [null, seg];
+      const name = m[1].match(/name=\{?\s*["'`]([^"'`]+)["'`]/)?.[1] || m[1].match(/name=\{\s*([\w.]+)\s*\}/)?.[1];
+      const comp = m[1].match(/component=\{\s*(\w+)/)?.[1] || m[1].match(/getComponent=\{\s*\(\)\s*=>\s*(?:require\([^)]*\)\.)?(\w+)/)?.[1];
+      if (name && comp) reg.push({ name, component: comp, navFile: s.file });
+    }
+    // react-native-navigation (Wix): Navigation.registerComponent(Screens.HOME, () => Home)
+    const rnn = /registerComponent\(\s*([\w.'"`-]+)\s*,\s*\(\)\s*=>\s*(?:\w+\()?(\w+)/g;
+    while ((m = rnn.exec(s.text))) reg.push({ name: m[1].replace(/["'`]/g, "").split(".").pop(), component: m[2], navFile: s.file });
+    if (/create\w*Navigator\(\s*\{[\s\S]*?screens\s*:/.test(s.text)) {
+      const blockRe = /screens\s*:\s*\{/g;
+      while ((m = blockRe.exec(s.text))) {
+        let depth = 1, i = blockRe.lastIndex; const st = i;
+        while (i < s.text.length && depth) { if (s.text[i] === "{") depth++; else if (s.text[i] === "}") depth--; i++; }
+        const body = s.text.slice(st, i - 1);
+        // top-level keys only
+        let d = 0, buf = "";
+        const entries = [];
+        for (const ch of body) { if ("({[".includes(ch)) d++; if (")}]".includes(ch)) d--; if (ch === "," && d === 0) { entries.push(buf); buf = ""; } else buf += ch; }
+        entries.push(buf);
+        for (const e of entries) {
+          const k = e.match(/^\s*["']?(\w+)["']?\s*:\s*([\s\S]*)$/); if (!k) continue;
+          const comp = k[2].match(/screen\s*:\s*(\w+)/)?.[1] || k[2].match(/^\s*(\w+)\s*$/)?.[1];
+          if (comp && !/^(true|false|null|undefined)$/.test(comp)) reg.push({ name: k[1], component: comp, navFile: s.file });
+        }
+      }
+    }
   }
+  const resolveFile = (fromFile, spec) => {
+    if (!spec.startsWith(".")) return null;
+    const base = fromFile.split("/").slice(0, -1).concat(spec.split("/")).reduce((acc, part) => (part === ".." ? acc.slice(0, -1) : part === "." ? acc : [...acc, part]), []).join("/");
+    return files.find((s) => s.file === base || new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(/index)?\\.(t|j)sx?$`).test(s.file)) || null;
+  };
+  const locate = (ident, navFile, hops = 0) => {
+    const nav = files.find((s) => s.file === navFile);
+    if (nav && hops < 3) {
+      const imp = nav.text.match(new RegExp(`import\\s+${ident}\\s+from\\s+["'\`]([^"'\`]+)["'\`]`)) || nav.text.match(new RegExp(`import\\s*\\{[^}]*\\b${ident}\\b[^}]*\\}\\s*from\\s+["'\`]([^"'\`]+)["'\`]`));
+      if (imp) { const f = resolveFile(navFile, imp[1]); if (f) return f; }
+      const wrap = nav.text.match(new RegExp(`const\\s+${ident}\\b[^=]*=\\s*(?:\\w+\\()?\\s*(\\w+)`));
+      if (wrap && wrap[1] !== ident) return locate(wrap[1], navFile, hops + 1);
+    }
+    return files.find((s) => new RegExp(`(function|class)\\s+${ident}\\b|const\\s+${ident}\\s*[:=]\\s*(\\([^)]*\\)|\\w+)\\s*=>`).test(s.text)) || null;
+  };
+  const seenRoute = new Set();
   for (const r of reg) {
-    const def = files.find((s) => new RegExp(`(function|const|class)\\s+${r.component}\\b`).test(s.text));
+    if (seenRoute.has(r.name + r.navFile)) continue; seenRoute.add(r.name + r.navFile);
+    const def = locate(r.component, r.navFile);
     const file = def ? def.file : r.navFile;
     screens.push({ route: r.name, groups: [], file, roles: rolesFor(file + " " + r.name, def ? def.text : "") });
   }
@@ -90,7 +136,17 @@ export function launchPath(p, map) {
     const guest = p.sources.some((s) => /(continue as guest|skip for now|guestMode|signInAnonymously|anonymous)/i.test(s.text));
     return { steps, loginWall, guest, gate };
   }
-  return { steps, loginWall: map.screens.some((s) => s.roles.includes("login")) && !p.sources.some((s) => /signInAnonymously|continue as guest/i.test(s.text)), guest: false, gate: [] };
+  // React Navigation: only call it a wall when the navigator starts on a sign-in screen, or switches on a signed-in check.
+  const gate = [];
+  for (const s of p.sources) {
+    if (!/\.Screen\b|createStackNavigator|createNativeStackNavigator/.test(s.text)) continue;
+    const init = s.text.match(/initialRouteName\s*[=:]\s*\{?\s*["'`]?([\w./-]*(login|signin|sign-in|auth|welcome)[\w./-]*)/i);
+    if (init) gate.push({ from: s.file, to: init[1], guarded: false });
+    if (/\b(isSignedIn|isLoggedIn|isAuthenticated|userToken|session|currentUser|user)\s*\?[\s\S]{0,400}name=["'](\w*(Login|SignIn|Auth|Welcome)\w*)["']|!\s*(isSignedIn|isLoggedIn|isAuthenticated|userToken|session|currentUser|user)\s*\?[\s\S]{0,200}name=["'](\w*(Login|SignIn|Auth|Welcome)\w*)/.test(s.text)) gate.push({ from: s.file, to: "sign-in (when signed out)", guarded: true });
+  }
+  const guest = p.sources.some((s) => /(continue as guest|skip for now|guestMode|signInAnonymously)/i.test(s.text));
+  if (gate.length) steps.push({ step: `Sends people without an account to ${gate[0].to}`, file: gate[0].from });
+  return { steps, loginWall: gate.length > 0, guest, gate };
 }
 
 // ---------- permission timing ----------
@@ -139,6 +195,8 @@ function timingOfFunction(name, text) {
 }
 
 function handlesDenial(lines, idx) {
+  // A helper that returns the result leaves the "denied" case to its caller.
+  if (/\breturn\b/.test(lines[idx]) || /^\s*return\s+\w+\s*;?\s*$/m.test(lines.slice(idx + 1, idx + 4).join("\n"))) return true;
   const after = lines.slice(idx, idx + 18).join("\n");
   return /granted|denied|blocked|canAskAgain|openSettings|NEVER_ASK_AGAIN/i.test(after);
 }
@@ -175,7 +233,7 @@ export function permissionTiming(p, map) {
 // ---------- paywalls ----------
 export function paywalls(p, map) {
   const files = map.screens.filter((s) => s.roles.includes("paywall")).map((s) => s.file);
-  for (const s of p.sources) if (/(paywall|Paywall)/.test(s.file) && /\.(t|j)sx$/.test(s.file) && !files.includes(s.file)) files.push(s.file);
+  for (const s of p.sources) if (/(paywall|Paywall)/.test(s.file.split("/").pop()) && /\.(t|j)sx$/.test(s.file) && !files.includes(s.file)) files.push(s.file);
   return files.map((f) => {
     const t = p.sources.find((s) => s.file === f)?.text || "";
     return {

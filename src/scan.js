@@ -119,6 +119,8 @@ export function formatReport(res) {
   L.push("# PreflightPass report");
   L.push(describeProfile(profile, project));
   L.push(`Rules dated ${RULES_VERSION} · ${project.fileCount} files read on this machine · nothing uploaded`);
+  if (project.monorepo) L.push(`Monorepo: scanned the app in ${project.monorepo.app}${project.monorepo.others.length ? ` (other apps found: ${project.monorepo.others.join(", ")}; pass a folder to scan one of those)` : ""}.`);
+  if (project.localPackages?.length) L.push(`Also read ${project.localPackages.length} workspace package${project.localPackages.length > 1 ? "s" : ""} the app uses: ${project.localPackages.slice(0, 8).join(", ")}${project.localPackages.length > 8 ? "…" : ""}.`);
   L.push("");
   if (res.changes) {
     const c = res.changes;

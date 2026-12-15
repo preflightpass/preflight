@@ -13,7 +13,7 @@ const SOURCE_EXT = new Set([".js", ".jsx", ".ts", ".tsx", ".dart", ".swift", ".k
 const MAX_FILES = 30000;
 const SERVER_PATH = /^(supabase|server|backend|functions|convex|api|cloud-functions|edge-functions|netlify|amplify\/backend)\/|\+api\.(t|j)sx?$/;
 // Tests, mocks, stories, debug tools and scripts aren't part of what reviewers run.
-const MOCK_PATH = /(^|\/)(__mocks__|mocks?|fixtures|stories|storybook|e2e|__e2e__|detox|maestro|scripts|tests?|__tests__|specs?|debug|dev-?tools?|web|desktop|electron|[A-Za-z]*Tests|[A-Za-z]*UITests)\/|(^|\/)[A-Z]\w*(Test|Playground|Sandbox|Storybook)\w*(\/|\.(t|j)sx?$)|(^|\/)(jest|babel|metro|webpack|vite|eslint|detox|playwright)\.config\.[cm]?[jt]s$|(^|\/)test\.[jt]sx?$|\.(mock|stories|fixture|test|spec|e2e)\.(t|j)sx?$|(Spec|Tests?)\.(swift|m|kt|java)$/;
+const MOCK_PATH = /(^|\/)(__mocks__|mocks?|fixtures|stories|storybook|e2e|__e2e__|detox|maestro|scripts|tests?|__tests__|specs?|debug|dev-?tools?|web|desktop|electron|[A-Za-z]*Tests|[A-Za-z]*UITests)\/|(^|\/)[A-Z]\w*(Test|Playground|Sandbox|Storybook)\w*(\/|\.(t|j)sx?$)|(^|\/)(jest|babel|metro|webpack|vite|vitest|eslint|detox|playwright)\.(config|setup)\.[cm]?[jt]s$|(^|\/)setupTests\.[jt]sx?$|(^|\/)test\.[jt]sx?$|\.(mock|stories|fixture|test|spec|e2e|testIds?)\.(t|j)sx?$|[a-z](Tests?|Spec)\.(t|j)sx?$|(^|\/)[^/]*(test-?utils?|test-?helpers?|TestUtils?|TestHelpers?|testData|test-?data|fakes?)[^/]*\.(t|j)sx?$|(Spec|Tests?)\.(swift|m|kt|java)$/;
 const MAX_FILE_BYTES = 400_000;
 
 function readIf(p) {
@@ -40,9 +40,84 @@ function findFirst(files, matcher) {
   return files.find((f) => matcher(f.split(path.sep).join("/")));
 }
 
+
+// ---------- monorepos ----------
+const isRN = (pkg) => { const d = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) }; return !!(d["react-native"] || d["expo"]); };
+const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
+
+// An app (not a native library): an Expo config, an Xcode project, or android/app.
+function isAppDir(d) {
+  if (["app.json", "app.config.ts", "app.config.js"].some((f) => fs.existsSync(path.join(d, f)))) return true;
+  if (fs.existsSync(path.join(d, "android", "app"))) return true;
+  try { return fs.readdirSync(path.join(d, "ios")).some((f) => f.endsWith(".xcodeproj")); } catch { return false; }
+}
+
+// Folders under root (up to 3 levels) that hold a React Native / Expo app.
+function findApps(root) {
+  const out = [];
+  const visit = (dir, depth) => {
+    if (depth > 3) return;
+    let entries; try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      if (!e.isDirectory() || SKIP_DIRS.has(e.name) || e.name.startsWith(".")) continue;
+      const d = path.join(dir, e.name);
+      const pkg = readJson(path.join(d, "package.json"));
+      const looksLikeApp = pkg && isRN(pkg) && isAppDir(d);
+      if (looksLikeApp) out.push(path.relative(root, d).split(path.sep).join("/"));
+      else visit(d, depth + 1);
+    }
+  };
+  visit(root, 1);
+  const rank = (r) => (/(^|\/)(mobile|native|expo|app|main-app|ios)$/i.test(r) ? 0 : 1) + (fs.existsSync(path.join(root, r, "ios")) ? 0 : 1);
+  return out.sort((a, b) => rank(a) - rank(b) || a.length - b.length);
+}
+
+// The workspace top above an app (package.json "workspaces" or pnpm-workspace.yaml), and its packages by name.
+function workspacePackages(appRoot) {
+  let top = null; let dir = appRoot;
+  for (let i = 0; i < 5; i++) {
+    const parent = path.dirname(dir); if (parent === dir) break; dir = parent;
+    const pkg = readJson(path.join(dir, "package.json"));
+    if (pkg?.workspaces || fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) { top = dir; break; }
+  }
+  if (!top) return { top: null, byName: {} };
+  const pkg = readJson(path.join(top, "package.json")) || {};
+  let globs = Array.isArray(pkg.workspaces) ? pkg.workspaces : pkg.workspaces?.packages || [];
+  const pnpm = readIf(path.join(top, "pnpm-workspace.yaml"));
+  if (pnpm) globs = globs.concat([...pnpm.matchAll(/^\s*-\s*['"]?([^'"\n#]+)['"]?/gm)].map((m) => m[1].trim()));
+  const byName = {};
+  const addDir = (d) => { const pj = readJson(path.join(d, "package.json")); if (pj?.name) byName[pj.name] = { dir: d, pkg: pj }; };
+  for (const g of globs) {
+    if (g.startsWith("!")) continue;
+    const parts = g.replace(/\/\*\*?$/, "");
+    const base = path.join(top, parts);
+    if (g.endsWith("*")) {
+      const walkPk = (d, depth) => { let es; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+        for (const e of es) if (e.isDirectory() && !SKIP_DIRS.has(e.name) && !e.name.startsWith(".")) { const sub = path.join(d, e.name); if (fs.existsSync(path.join(sub, "package.json"))) addDir(sub); else if (g.endsWith("**") && depth < 2) walkPk(sub, depth + 1); } };
+      walkPk(base, 0);
+    } else addDir(base);
+  }
+  return { top, byName };
+}
+
+// The folder tools should work in: the app itself, or the app inside a monorepo the user pointed at.
+export function appRoot(root) {
+  root = path.resolve(root);
+  const pkg = readJson(path.join(root, "package.json"));
+  const isApp = pkg && isRN(pkg) && isAppDir(root);
+  if (isApp || fs.existsSync(path.join(root, "pubspec.yaml")) || !fs.existsSync(root)) return { root, picked: null, others: [] };
+  const apps = findApps(root);
+  return apps.length ? { root: path.join(root, apps[0]), picked: apps[0], others: apps.slice(1), from: root } : { root, picked: null, others: [] };
+}
+
 export function loadProject(root) {
   root = path.resolve(root);
   if (!fs.existsSync(root)) throw new Error(`Folder not found: ${root}`);
+
+  // Pointed at a monorepo (or any folder that isn't the app itself)? Scan the app inside it.
+  let monorepo = null;
+  const ar = appRoot(root);
+  if (ar.picked) { monorepo = { pickedFrom: root, app: ar.picked, others: ar.others }; root = ar.root; }
 
   const files = [];
   walk(root, files);
@@ -51,6 +126,24 @@ export function loadProject(root) {
   let pkg = {};
   try { pkg = pkgRaw ? JSON.parse(pkgRaw) : {}; } catch { pkg = {}; }
   const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+
+  // In a workspace, the app's code often lives in local packages it depends on (packages/app, packages/ui…).
+  // Read those too, and their dependencies, so screens, purchases and permissions there are seen.
+  const ws = workspacePackages(root);
+  const localPkgs = [];
+  if (ws.top) {
+    const queue = Object.keys(deps).filter((n) => ws.byName[n]);
+    const seen = new Set();
+    while (queue.length && localPkgs.length < 40) {
+      const n = queue.shift(); if (seen.has(n)) continue; seen.add(n);
+      const w = ws.byName[n]; if (path.resolve(w.dir) === root) continue;
+      localPkgs.push({ name: n, dir: w.dir });
+      for (const [d, v] of Object.entries(w.pkg.dependencies || {})) {
+        if (ws.byName[d]) queue.push(d);
+        else if (!deps[d]) deps[d] = v;
+      }
+    }
+  }
 
   // Expo config: app.json is JSON; app.config.js/ts is code, so keep its text too.
   const appJsonRaw = readIf(path.join(root, "app.json"));
@@ -72,6 +165,7 @@ export function loadProject(root) {
 
   const sources = [];
   const serverSources = [];
+  let fileCountExtra = 0;
   for (const rel of files) {
     const ext = path.extname(rel);
     if (!SOURCE_EXT.has(ext)) continue;
@@ -91,6 +185,21 @@ export function loadProject(root) {
     if (SERVER_PATH.test(norm)) serverSources.push({ file: norm, text });
     else if (MOCK_PATH.test(norm)) continue;
     else sources.push({ file: norm, text });
+  }
+
+  for (const w of localPkgs) {
+    const list = []; walk(w.dir, list);
+    for (const rel of list) {
+      const ext = path.extname(rel); if (!SOURCE_EXT.has(ext) || [".swift", ".kt", ".java", ".dart"].includes(ext)) continue;
+      const inPkg = rel.split(path.sep).join("/");
+      if (MOCK_PATH.test(inPkg) || SERVER_PATH.test(inPkg) || /(^|\/)(ios|android)\//.test(inPkg)) continue;
+      const full = path.join(w.dir, rel);
+      let size = 0; try { size = fs.statSync(full).size; } catch { continue; }
+      if (size > MAX_FILE_BYTES) continue;
+      const text = readIf(full); if (text == null) continue;
+      sources.push({ file: path.relative(root, full).split(path.sep).join("/"), text, pkg: w.name });
+      fileCountExtra++;
+    }
   }
 
   let framework = "unknown";
@@ -114,7 +223,9 @@ export function loadProject(root) {
     pubspec: pubspecRaw,
     sources,
     serverSources,
-    fileCount: files.length,
+    fileCount: files.length + fileCountExtra,
+    monorepo,
+    localPackages: localPkgs.map((w) => w.name),
   };
 }
 

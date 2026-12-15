@@ -36,9 +36,9 @@
   "homepage": "https://preflight.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NomanAli65/preflight-mcp.git"
+    "url": "git+https://github.com/NomanAli65/preflight.git"
   },
   "bugs": {
-    "url": "https://github.com/NomanAli65/preflight-mcp/issues"
+    "url": "https://github.com/NomanAli65/preflight/issues"
   }
 }

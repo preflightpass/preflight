@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # No registry-url here on purpose: with it, setup-node writes a placeholder
-      # npm token that npm then uses instead of trusted publishing (OIDC), causing E401.
+      # registry-url is required: it writes the .npmrc that trusted publishing (OIDC) uses.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          registry-url: https://registry.npmjs.org
       - run: npm install -g npm@latest
       - run: npm ci
       - run: npm test

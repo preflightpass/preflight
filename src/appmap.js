@@ -111,21 +111,31 @@ const PERMISSION_CALLS = [
 // an event handler (runs on a tap), or the module top level.
 function enclosing(lines, idx) {
   let depth = 0;
-  for (let i = idx; i >= 0 && i > idx - 80; i--) {
+  for (let i = idx; i >= 0 && i > idx - 120; i--) {
     const line = lines[i];
-    for (let c = (i === idx ? line.length : line.length) - 1; c >= 0; c--) {
+    for (let c = line.length - 1; c >= 0; c--) {
       const ch = line[c];
       if (ch === "}") depth++;
       else if (ch === "{") {
-        if (depth === 0) {
-          const head = lines.slice(Math.max(0, i - 2), i + 1).join(" ");
-          if (/useEffect\s*\(|useFocusEffect\s*\(|componentDidMount|useLayoutEffect\s*\(/.test(head)) return "on screen open";
-          if (/\bon[A-Z]\w*\s*=\s*\{|handle[A-Z]\w*|const\s+(on|handle|pick|take|choose|start|enable|request|ask|allow)\w*\s*=|function\s+(on|handle|pick|take|choose|start|enable|request|ask|allow)\w*/.test(head)) return "on tap";
-        } else depth--;
+        if (depth > 0) { depth--; continue; }
+        const head = lines.slice(Math.max(0, i - 2), i + 1).join(" ");
+        if (/useEffect\s*\(|useFocusEffect\s*\(|componentDidMount|useLayoutEffect\s*\(/.test(head)) return { timing: "on screen open" };
+        if (/\bon[A-Z]\w*\s*=\s*\{\s*(async\s*)?\(/.test(lines[i])) return { timing: "on tap" };
+        const fn = lines[i].match(/(?:const|let)\s+(\w+)\s*=\s*(?:useCallback\(\s*)?(?:async\s*)?(?:\([^)]*\)|\w+)\s*(?::\s*[^=]+)?=>/) || lines[i].match(/function\s+(\w+)\s*\(/) || lines[i].match(/^\s*(?:async\s+)?(\w+)\s*\([^)]*\)\s*(?::[^{]+)?\{\s*$/);
+        if (fn && !/^(if|for|while|switch|catch|return)$/.test(fn[1])) return { fn: fn[1] };
       }
     }
   }
-  return "unknown";
+  return { timing: "unknown" };
+}
+
+// Decides when a named function runs: wired to a tap handler, called from an effect, or elsewhere.
+function timingOfFunction(name, text) {
+  const esc = name.replace(/[$]/g, "\\$");
+  if (new RegExp(`on[A-Z]\\w*\\s*=\\s*\\{\\s*(${esc}\\b|\\(?[^)]*\\)?\\s*=>\\s*\\{?\\s*(void\\s+|await\\s+)?${esc}\\()`).test(text)) return "on tap";
+  const effects = text.match(/use(Layout|Focus)?Effect\s*\(([\s\S]*?)\}\s*,\s*\[/g) || [];
+  if (effects.some((e) => new RegExp(`\\b${esc}\\(`).test(e))) return "on screen open";
+  return `in ${name}()`;
 }
 
 function handlesDenial(lines, idx) {
@@ -147,7 +157,9 @@ export function permissionTiming(p, map) {
     lines.forEach((line, i) => {
       for (const [re, what] of PERMISSION_CALLS) {
         if (!re.test(line) || /^\s*(\/\/|\*|import)/.test(line)) continue;
-        let timing = /use(Camera|Media)?Permissions\(/.test(line) ? "hook (check where it is requested)" : enclosing(lines, i);
+        let timing;
+        if (/use(Camera|Media)?Permissions\(/.test(line)) timing = "hook (check where it is requested)";
+        else { const e = enclosing(lines, i); timing = e.timing || timingOfFunction(e.fn, s.text); }
         if (timing === "on screen open" && launchFiles.has(s.file)) timing = "at launch";
         out.push({ what, file: s.file, line: i + 1, text: line.trim().slice(0, 140), timing, handlesDenial: handlesDenial(lines, i) });
         break;
@@ -169,7 +181,7 @@ export function paywalls(p, map) {
       hosted: /RevenueCatUI|presentPaywall|<Paywall\b|Superwall/.test(t),
       price: /priceString|localizedPrice|displayPrice|\.price\b|pricePerMonth|\$\d|€\d|£\d/.test(t),
       period: /(per |\/\s?)(week|month|year|wk|mo|yr)|weekly|monthly|yearly|annual|subscriptionPeriod|periodUnit/i.test(t),
-      terms: /terms of (use|service)|\bEULA\b|stdeula|\/terms/i.test(t),
+      terms: /terms of (use|service)|\bEULA\b|stdeula|\/terms|TERMS_URL|termsUrl|\.terms\b/i.test(t),
       privacy: /privacy/i.test(t),
       restore: /restorePurchases|restoreTransactions|restore purchases|getAvailablePurchases|Restore/i.test(t),
       close: /router\.back\(|navigation\.goBack\(|onClose|onDismiss|dismiss\(|["'`>](Not now|Skip|Maybe later|Close|Continue with free)["'`<]|name=["'`](close|x)["'`]|accessibilityLabel=["'`]Close/i.test(t),

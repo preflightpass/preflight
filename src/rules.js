@@ -394,7 +394,7 @@ export const RULES = [
       }
       if (!paywall.length) return [{ message: "Purchases are set up but no paywall screen was found to check.", evidence: [], fix: "Make sure the paywall shows title, length and price of each plan, and Terms and Privacy links.", severity: "warning", confidence: "low" }];
       const out = [];
-      const terms = grep(p, /(terms of (use|service)|\bEULA\b|stdeula|\/terms)/i, { files: paywall, limit: 1 });
+      const terms = grep(p, /(terms of (use|service)|\bEULA\b|stdeula|\/terms|TERMS_URL|termsUrl|\.terms\b)/i, { files: paywall, limit: 1 });
       const privacy = grep(p, /privacy/i, { files: paywall, limit: 1 });
       if (!terms.length || !privacy.length) out.push({ message: `Paywall found but missing ${[!terms.length && "a Terms of Use (EULA) link", !privacy.length && "a Privacy Policy link"].filter(Boolean).join(" and ")}.`, evidence: paywall.slice(0, 3).map((f) => ({ file: f.file })), fix: "Add tappable Terms of Use and Privacy Policy links on the paywall. If you use Apple's standard EULA, also link it in the App Store description." });
       const trial = grep(p, /free trial|try (it )?free|\d+[- ]day(s)? free/i, { files: paywall, limit: 1, code: true });

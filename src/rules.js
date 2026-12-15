@@ -159,7 +159,14 @@ export const RULES = [
     why: "Reviewers test purchases. Content unlocked without paying, or a purchase button that does nothing, is rejected.",
     ignoreIf: "the flag is only used in tests or a dev-only build.",
     run(p) {
-      const hits = grep(p, /\b(isPro|isPremium|hasPro|isSubscribed|isPaid|unlocked)\s*[:=]\s*true\b|TODO.*(storekit|revenuecat|purchase|paywall|iap)/i, { limit: 5 });
+      // A flag set to true right next to an entitlement check is the real purchase result, not a hand-made unlock.
+      const flags = grep(p, /\b(isPro|isPremium|hasPro|isSubscribed|isPaid|unlocked)\s*[:=]\s*true\b/i, { limit: 20, code: true }).filter((h) => {
+        const lines = p.sources.find((s) => s.file === h.file).text.split("\n");
+        const near = lines.slice(Math.max(0, h.line - 5), h.line + 1).join("\n");
+        return !/entitlements|customerInfo|\.active\b|isActive|expiration|GRANT|purchaseUpdated|receipt|status\s*===/i.test(near);
+      });
+      const todos = grep(p, /TODO.*(storekit|revenuecat|purchase|paywall|iap)/i, { limit: 3 });
+      const hits = [...flags.slice(0, 3), ...todos].slice(0, 5);
       if (!hits.length) return [];
       return [{ message: "Premium looks switched on by hand, or purchase code was left unfinished.", evidence: hits, fix: "Wire the flag to the real purchase result (e.g. RevenueCat customerInfo.entitlements.active) and remove debug unlocks from release builds." }];
     },
@@ -368,7 +375,7 @@ export const RULES = [
     ignoreIf: "the main features work without an account.",
     run(p, pr) {
       if (!pr.auth) return [];
-      const otp = grep(p, /(otp|one[- ]time|verification code|signInWithOtp|sendSms|phoneNumber)/i, { limit: 2 });
+      const otp = grep(p, /(\botp\b|one[- ]time (code|password)|verification code|signInWithOtp|sendSms|verifyOtp)/i, { limit: 2, code: true });
       return [{ message: `The app has sign-in.${otp.length ? " It also seems to use codes by SMS or email, which reviewers can't receive." : ""}`, evidence: otp, fix: "Create a demo account with realistic data, put it in App Review notes and Play Console > App access. For OTP logins, add a fixed test code for that account." }];
     },
   },
@@ -381,7 +388,7 @@ export const RULES = [
     ignoreIf: "the links are in a component this scan can't see; check the paywall on a device.",
     run(p, pr) {
       if (!pr.iap) return [];
-      const paywall = p.sources.filter((s) => /paywall|subscri|upgrade|premium|purchase|pro\b/i.test(s.file) || /Purchases\.(purchase|getOfferings)|RevenueCatUI|presentPaywall|requestSubscription|purchaseProduct/.test(s.text));
+      const paywall = p.sources.filter((s) => /\.(t|j)sx$/.test(s.file) && /<[A-Z]\w*[\s/>]/.test(s.text) && (/paywall|subscri|upgrade|premium|purchase|pro\b/i.test(s.file) || /Purchases\.(purchase|getOfferings)|RevenueCatUI|presentPaywall|requestSubscription|purchaseProduct/.test(s.text)));
       if (pr.hostedPaywall && grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }).length) {
         return [{ message: "Uses a RevenueCat hosted paywall; its links and price text come from the RevenueCat dashboard.", evidence: grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }), fix: "In the RevenueCat paywall editor, show Terms and Privacy links and keep the billed price at least as prominent as any trial.", severity: "info", confidence: "high" }];
       }
@@ -390,7 +397,7 @@ export const RULES = [
       const terms = grep(p, /(terms of (use|service)|\bEULA\b|stdeula|\/terms)/i, { files: paywall, limit: 1 });
       const privacy = grep(p, /privacy/i, { files: paywall, limit: 1 });
       if (!terms.length || !privacy.length) out.push({ message: `Paywall found but missing ${[!terms.length && "a Terms of Use (EULA) link", !privacy.length && "a Privacy Policy link"].filter(Boolean).join(" and ")}.`, evidence: paywall.slice(0, 3).map((f) => ({ file: f.file })), fix: "Add tappable Terms of Use and Privacy Policy links on the paywall. If you use Apple's standard EULA, also link it in the App Store description." });
-      const trial = grep(p, /free trial|try (it )?free|\d+[- ]day(s)? free/i, { files: paywall, limit: 1 });
+      const trial = grep(p, /free trial|try (it )?free|\d+[- ]day(s)? free/i, { files: paywall, limit: 1, code: true });
       if (trial.length) out.push({ message: "The paywall promotes a free trial. Reviewers reject paywalls where the trial is louder than the price billed after it.", evidence: trial, fix: "Show the renewal price next to the trial at the same size or larger, e.g. \"3 days free, then $4.99/week\".", severity: "warning" });
       return out;
     },

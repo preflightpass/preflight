@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your stores | PreflightPass</title>
+<meta name="description" content="Connect App Store Connect and Google Play to PreflightPass (read-only). Create read-only keys for Google Play and App Store Connect in about 15 minutes,...">
+<link rel="canonical" href="https://preflightpass.dev/guides/connect-app-store-connect-and-google-play">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:title" content="Connect your stores | PreflightPass">
+<meta property="og:description" content="Connect App Store Connect and Google Play to PreflightPass (read-only). Create read-only keys for Google Play and App Store Connect in about 15 minutes,...">
+<meta property="og:url" content="https://preflightpass.dev/guides/connect-app-store-connect-and-google-play">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07090C}
+a{color:#B8F35B}a:hover{color:#D4FF8A}
+a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
+.pf-card{transition:border-color .2s ease,transform .2s ease}
+.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
+.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
+.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
+.pf-art p{margin:0 0 16px}
+.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
+.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
+.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
+.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
+.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
+.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
+.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
+.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
+.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
+@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
+<header style="border-bottom: 1px solid #161B22">
+<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
+<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
+<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
+<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
+</div>
+</nav>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
+<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Setup</p>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8F35B">SETUP · STORES</p>
+<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">Connect App Store Connect and Google Play to PreflightPass (read-only)</h1>
+<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 16 December 2026 · Optional: PreflightPass works without it</p>
+<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
+<p>PreflightPass checks your code without any accounts. Connecting your stores is optional. It lets the readiness report read what's in App Store Connect and Play Console (your listing text, review notes, age rating, privacy URL, in-app purchases and testing tracks) instead of asking you about them. You can connect one store, both, or neither.</p>
+<h2>Safe by design</h2>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">Read-only.</strong> The keys you create below can read your app's details but can't change or publish anything.</li><li><strong style="color: #E8ECF1; font-weight: 600">Keys stay on your computer.</strong> PreflightPass saves only the path to each key file, in <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">~/.preflightpass/stores.json</code>. It talks straight to Apple and Google, and only when you ask it to sync.</li><li><strong style="color: #E8ECF1; font-weight: 600">No passwords.</strong> You never type your Apple ID or Google password into PreflightPass or a chat.</li><li><strong style="color: #E8ECF1; font-weight: 600">Never paste a key's contents into a chat.</strong> Give Claude the file path, never what's inside the file.</li></ul>
+<h2>Google Play (about 10 minutes)</h2>
+<p>Google Play uses a <strong style="color: #E8ECF1; font-weight: 600">service account</strong>: a robot user that you invite to Play Console with read-only access.</p>
+<h3>1. Pick a Google Cloud project</h3>
+<p>Open <a href="https://console.cloud.google.com">Google Cloud Console</a> and choose a project from the picker at the top. <strong style="color: #E8ECF1; font-weight: 600">An existing project is fine.</strong> You don't need a new one, and nothing else in the project is touched. If Google won't let you create a project, you've probably hit your project limit. Use an old one.</p>
+<h3>2. Turn on the Play API</h3>
+<p>In that project, go to <strong style="color: #E8ECF1; font-weight: 600">APIs &amp; Services → Library</strong>, search for <strong style="color: #E8ECF1; font-weight: 600">Google Play Android Developer API</strong> and click <strong style="color: #E8ECF1; font-weight: 600">Enable</strong>. If it says "Manage" instead, it's already on.</p>
+<h3>3. Create the service account</h3>
+<p>Go to <strong style="color: #E8ECF1; font-weight: 600">IAM &amp; Admin → Service Accounts → Create service account</strong>. Name it <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">preflightpass-readonly</code> and click <strong style="color: #E8ECF1; font-weight: 600">Done</strong>. Skip the optional "grant access" steps: Play access is given in Play Console, not here.</p>
+<p>If you already have a service account that uploads builds (for example for EAS Submit or fastlane), don't reuse it. That one can publish releases. A separate read-only account means PreflightPass can never change your app.</p>
+<h3>4. Download its JSON key</h3>
+<p>Click the new service account, open the <strong style="color: #E8ECF1; font-weight: 600">Keys</strong> tab, then <strong style="color: #E8ECF1; font-weight: 600">Add key → Create new key → JSON</strong>. A <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">.json</code> file downloads.</p>
+<p class="pf-note">If Google says "Service account key creation is disabled", an organization policy blocks keys. Google turns this on by default for Google Workspace organizations created since May 2024. Either use a project under your personal Google account, or ask your Workspace admin to allow keys for this one project (the policy is called "Disable service account key creation").</p>
+<h3>5. Invite it to Play Console</h3>
+<ol start="1"><li>Copy the service account's email from the Service Accounts page. It ends in <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">iam.gserviceaccount.com</code>.</li><li>In <a href="https://play.google.com/console">Play Console</a>, go to <strong style="color: #E8ECF1; font-weight: 600">Users and permissions → Invite new users</strong> and paste the email.</li><li>Open <strong style="color: #E8ECF1; font-weight: 600">App permissions → Add app</strong>, pick your app and tick only <strong style="color: #E8ECF1; font-weight: 600">View app information (read-only)</strong>. Leave Account permissions off.</li><li>Click <strong style="color: #E8ECF1; font-weight: 600">Invite user</strong>. There's nothing to accept: service accounts join straight away.</li></ol>
+<h3>6. Move the key somewhere safe</h3>
+<p>Keep it outside your app's project so it can never be committed:</p>
+<pre class="pf-pre"><code>mkdir -p ~/.preflightpass
+mv ~/Downloads/your-key-file.json ~/.preflightpass/play-service-account.json
+chmod 600 ~/.preflightpass/play-service-account.json</code></pre>
+<h3>7. Connect and sync</h3>
+<p>In Claude Code (or any MCP client), open your app's folder and say:</p>
+<pre class="pf-pre"><code>Connect my Google Play: service account at ~/.preflightpass/play-service-account.json
+Sync my stores
+Is my app ready for Google Play?</code></pre>
+<h2>App Store Connect (about 5 minutes)</h2>
+<p>Apple uses an <strong style="color: #E8ECF1; font-weight: 600">API key</strong>: a <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">.p8</code> file with a Key ID.</p>
+<ol start="1"><li>In App Store Connect, go to <strong style="color: #E8ECF1; font-weight: 600">Users and Access → Integrations → App Store Connect API</strong>. The first time, the Account Holder has to click <strong style="color: #E8ECF1; font-weight: 600">Request Access</strong>.</li><li>Under <strong style="color: #E8ECF1; font-weight: 600">Team Keys</strong>, click <strong style="color: #E8ECF1; font-weight: 600">Generate API Key</strong>. Give it any name and choose the <strong style="color: #E8ECF1; font-weight: 600">Developer</strong> access. An individual key, generated from your own user profile, works too.</li><li>Click <strong style="color: #E8ECF1; font-weight: 600">Download</strong> next to the new key. Apple lets you download the <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">.p8</code> file <strong style="color: #E8ECF1; font-weight: 600">only once</strong>, so keep it safe.</li><li>Copy the <strong style="color: #E8ECF1; font-weight: 600">Key ID</strong> from the list and the <strong style="color: #E8ECF1; font-weight: 600">Issuer ID</strong> shown above the list. Individual keys don't have an Issuer ID.</li><li>Move the file and connect:</li></ol>
+<pre class="pf-pre"><code>mkdir -p ~/.preflightpass
+mv ~/Downloads/AuthKey_*.p8 ~/.preflightpass/
+chmod 600 ~/.preflightpass/AuthKey_*.p8</code></pre>
+<p>Then in Claude Code:</p>
+<pre class="pf-pre"><code>Connect App Store Connect: key ID ABC123DEFG, issuer ID 69a6de7e-..., key at ~/.preflightpass/AuthKey_ABC123DEFG.p8
+Sync my stores</code></pre>
+<h2>What syncing gives you</h2>
+<div class="pf-tw"><table><thead><tr><th>Store</th><th>What PreflightPass reads</th></tr></thead><tbody><tr><td>App Store Connect</td><td>Name, subtitle, keywords and description; support and privacy policy URLs; whether the age rating and category are set; App Review Information (whether a demo account and notes are filled in, never the password); in-app purchase and subscription states</td></tr><tr><td>Google Play</td><td>Title, short and full description; contact details; which testing tracks exist (for the closed testing requirement on new personal accounts)</td></tr></tbody></table></div>
+<p>The listing is checked against the store rules and against your code, and readiness questions the consoles can answer are filled in for you.</p>
+<h2>If something goes wrong</h2>
+<div class="pf-tw"><table><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody><tr><td>Google: "The caller does not have permission"</td><td>Check the service account was invited with access to this app. New service accounts can take up to 24 hours to start working. If it still fails after a day, also tick <strong style="color: #E8ECF1; font-weight: 600">View app information and download bulk reports (read-only)</strong> under Account permissions.</td></tr><tr><td>Google: "Google Cloud Project already in use by another Developer account"</td><td>That project is used by a different Play developer account. Create the service account in a project only this Play account uses.</td></tr><tr><td>Google: "API has not been used in project"</td><td>Enable the Google Play Android Developer API (step 2) and wait a few minutes.</td></tr><tr><td>Google: key creation is disabled</td><td>See the note under step 4.</td></tr><tr><td>Apple: 401</td><td>Check the Key ID and Issuer ID. Leave the Issuer ID out only for an individual key. Revoked keys also fail.</td></tr><tr><td>Apple: 403</td><td>The key's role can't read this. Use Developer or higher.</td></tr><tr><td>"No file at …"</td><td>The path is wrong. Check it with <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">ls ~/.preflightpass</code>.</td></tr></tbody></table></div>
+<p>To disconnect, delete <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">~/.preflightpass/stores.json</code>, then revoke the key in App Store Connect or remove the service account in Play Console. Nothing in your stores changes either way.</p>
+</article>
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">PREFLIGHTPASS</p>
+<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Once connected, the readiness report reads your listing and console settings instead of asking.</p>
+<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+</div>
+<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
+<a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a><a href="/guides/app-store-guideline-3-1-2-subscriptions" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 3.1.2 Subscriptions →</a><a href="/guides/google-play-production-access" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Production access denied →</a><a href="/guides/app-store-guideline-2-1-app-completeness" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 2.1 App Completeness →</a><a href="/guides/app-store-guideline-5-1-1-v-account-deletion" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">5.1.1(v) Account deletion →</a>
+<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
+</div>
+</aside>
+</div>
+</main>
+<footer style="border-top: 1px solid #161B22; background: #0A0D11">
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
+<span>PreflightPass is not affiliated with Apple or Google.</span>
+<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
+</div>
+</footer>
+</div>
+</body>
+</html>

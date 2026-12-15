@@ -32,6 +32,7 @@ a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
 .pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
 .pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
 .pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
+.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
 .pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
 @media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
 </style>
@@ -55,7 +56,8 @@ a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
 <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8F35B">// guides</p>
 <h1 style="margin: 14px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 60px; line-height: 1; letter-spacing: -0.035em">Fix a rejection</h1>
 <p style="margin: 18px 0 0; font-size: 18px; line-height: 1.6; color: #9AA4B2; max-width: 620px">Step-by-step fixes for App Store and Google Play rejections, with reply templates and code for Expo and React Native. Each guide shows the date its rules were last checked.</p>
-<div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
+<h2 style="margin: 48px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">App Store</h2>
+<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
 <a href="/guides/app-store-guideline-4-3-spam" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
 <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 4.3</p>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 4.3 Spam</h3>
@@ -68,10 +70,79 @@ a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
 <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.</p>
 <span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
 </a>
+<a href="/guides/app-store-guideline-2-1-app-completeness" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 2.1</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 2.1 App Completeness</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Crashes, a demo account that fails, placeholder content and purchases the reviewer can't find.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/app-store-guideline-5-1-1-v-account-deletion" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 5.1.1(v)</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">5.1.1(v) Account deletion</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">What Apple counts as deletion, subscriptions, Sign in with Apple token revocation, and Expo code.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/app-store-guideline-4-8-login-services" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 4.8</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 4.8 Login Services</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">When Google or Facebook login needs a private alternative, the exceptions, and the Expo setup.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/app-store-guideline-2-3-accurate-metadata" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 2.3</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 2.3 Accurate Metadata</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Screenshots that pass, keyword mistakes, the 30-character name and when you don't need a new build.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/app-store-guideline-5-1-1-permissions" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 5.1.1</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">5.1.1 Permissions and purpose strings</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Rewrite vague camera, photos and location prompts, ask at the right moment, and handle "Don't Allow".</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/app-store-guideline-4-2-minimum-functionality" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 4.2</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 4.2 Minimum Functionality</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Why WebView wrappers and thin apps get rejected, and what makes an app more than a website.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/app-store-guideline-3-1-1-in-app-purchase" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 3.1.1</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 3.1.1 In-App Purchase</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/app-store-itms-91053-privacy-manifest" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · ITMS-91053</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">ITMS-91053 Privacy manifest</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">What the email means, the required-reason API categories, and the app.json fix for Expo.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+</div>
+<h2 style="margin: 56px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Google Play</h2>
+<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
 <a href="/guides/google-play-production-access" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
 <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Production access denied</h3>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Why 12 testers for 14 days wasn't enough, a 14-day plan, and answers to Google's questions.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/google-play-data-safety" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Data safety form rejected</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/google-play-target-api-level" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Target API level 36</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The current target API rule, what happens to older apps, and how to upgrade Expo or React Native.</p>
+<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
+</a>
+<a href="/guides/google-play-16-kb-page-size" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">16 KB page size</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Which Expo and React Native versions are ready, how to check your build, and what to do about old libraries.</p>
 <span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
 </a>
 </div>

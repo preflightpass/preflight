@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.1.1(v) Account deletion | PreflightPass</title>
+<meta name="description" content="Guideline 5.1.1(v): add account deletion your reviewer will accept. What Apple counts as deletion, subscriptions, Sign in with Apple token revocation, and...">
+<link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-5-1-1-v-account-deletion">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:title" content="5.1.1(v) Account deletion | PreflightPass">
+<meta property="og:description" content="Guideline 5.1.1(v): add account deletion your reviewer will accept. What Apple counts as deletion, subscriptions, Sign in with Apple token revocation, and...">
+<meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-5-1-1-v-account-deletion">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07090C}
+a{color:#B8F35B}a:hover{color:#D4FF8A}
+a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
+.pf-card{transition:border-color .2s ease,transform .2s ease}
+.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
+.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
+.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
+.pf-art p{margin:0 0 16px}
+.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
+.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
+.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
+.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
+.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
+.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
+.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
+.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
+.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
+@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
+<header style="border-bottom: 1px solid #161B22">
+<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
+<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
+<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
+<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
+</div>
+</nav>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
+<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Apple</p>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FF7A7A">APPLE · 5.1.1(v)</p>
+<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">Guideline 5.1.1(v): add account deletion your reviewer will accept</h1>
+<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 15 December 2026 · Apps that let people create an account</p>
+<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
+<p>If your app lets people create an account, Apple requires a way to delete that account from inside the app. A rejection under Guideline 5.1.1(v) means the reviewer looked for it and couldn't find it, or found something that isn't full deletion.</p>
+<h2>What the rejection looks like</h2>
+<p>The message starts with "Guideline 5.1.1(v) - Data Collection and Storage". It usually says the app supports account creation but doesn't include an option to initiate account deletion. Sometimes it says the option only deactivates the account, or that it sends people to email or a support form.</p>
+<h2>What Apple requires</h2>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">Inside the app.</strong> The option has to be in the app, typically in account settings, and easy to find.</li><li><strong style="color: #E8ECF1; font-weight: 600">Delete the account, not just disable it.</strong> You may offer deactivation as an extra choice, but full deletion must be available too.</li><li><strong style="color: #E8ECF1; font-weight: 600">Delete the data.</strong> The account record and personal data go, including content the person posted. Keep only what you're legally required to keep, and say what you keep.</li><li><strong style="color: #E8ECF1; font-weight: 600">Guest accounts count.</strong> If your app creates an account automatically, that account needs a deletion option too.</li><li><strong style="color: #E8ECF1; font-weight: 600">A website is allowed only as a direct link.</strong> If deletion happens on your site, link straight to the deletion page. Phone, email or chat flows aren't accepted unless your app is in a highly regulated field such as banking or healthcare.</li><li><strong style="color: #E8ECF1; font-weight: 600">Confirmation is fine, obstacles are not.</strong> Asking for a password or a code is allowed. Making deletion hard is not.</li><li><strong style="color: #E8ECF1; font-weight: 600">It doesn't have to be instant.</strong> A manual process is fine if you say how long it takes and confirm when it's done.</li><li><strong style="color: #E8ECF1; font-weight: 600">Everyone gets it,</strong> not only people in regions with privacy laws.</li></ul>
+<h2>Two details that catch people</h2>
+<p><strong style="color: #E8ECF1; font-weight: 600">Subscriptions.</strong> If the person has an auto-renewable subscription, tell them billing continues through Apple and point them to manage or cancel it before deleting. Apple suggests <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">showManageSubscriptions</code> on iOS 15 and later, or the link <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">https://apps.apple.com/account/subscriptions</code>.</p>
+<p><strong style="color: #E8ECF1; font-weight: 600">Sign in with Apple.</strong> If people signed in with Apple, your server should revoke their tokens with the Sign in with Apple REST API when the account is deleted.</p>
+<h2>Where to put it</h2>
+<p>Put a "Delete account" item at the bottom of Settings or Profile, below "Sign out". Use plain words. A red button labelled "Delete account" is easy for a reviewer to find. Avoid hiding it under "Privacy" or "Manage data".</p>
+<h2>Example in Expo / React Native</h2>
+<pre class="pf-pre"><code>import { Alert, Linking } from 'react-native';
+
+async function confirmDelete(hasSubscription: boolean) {
+  if (hasSubscription) {
+    Alert.alert(
+      'You have an active subscription',
+      'Deleting your account does not cancel billing. Cancel it in your App Store subscriptions first.',
+      [
+        { text: 'Manage subscription', onPress: () =&gt; Linking.openURL('https://apps.apple.com/account/subscriptions') },
+        { text: 'Continue', style: 'destructive', onPress: askAgain },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  } else {
+    askAgain();
+  }
+}
+
+function askAgain() {
+  Alert.alert('Delete account?', 'This removes your account and your data. It cannot be undone.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: deleteAccount },
+  ]);
+}
+
+async function deleteAccount() {
+  await api.delete('/me'); // server deletes data and revokes Sign in with Apple tokens
+  await signOut();
+}</code></pre>
+<p>On the server, delete the user record and their content, revoke Sign in with Apple tokens if used, and remove them from your email and analytics tools.</p>
+<h2>Checklist before you resubmit</h2>
+<ul class="pf-check"><li>"Delete account" is visible within two taps of the main screen</li><li>It deletes the account, not only disables it</li><li>People with a subscription are told billing continues through Apple</li><li>Sign in with Apple tokens are revoked on deletion</li><li>The privacy policy explains deletion and what data is kept by law</li><li>The demo account can be deleted, or the review notes say where the option is</li></ul>
+<h2>Review notes</h2>
+<pre class="pf-pre"><code>Account deletion: Profile &gt; Settings &gt; Delete account (bottom of the screen).
+It deletes the account and all user content. Please use a new test account
+if you try it, so the demo account stays available.</code></pre>
+<h2>Google Play asks for this too</h2>
+<p>Google Play also asks apps with accounts to offer deletion, both in the app and through a web link you add in Play Console. If you build it once for both stores, you avoid a second rejection later.</p>
+<h2>Sources</h2>
+<ul><li><a href="https://developer.apple.com/support/offering-account-deletion-in-your-app/">Offering account deletion in your app (Apple)</a></li><li><a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">App Review Guidelines, 5.1.1 Data Collection and Storage</a></li></ul>
+</article>
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">BEFORE YOU RESUBMIT</p>
+<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The free scan checks whether your app creates accounts without a way to delete them.</p>
+<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+</div>
+<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
+<a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a><a href="/guides/app-store-guideline-3-1-2-subscriptions" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 3.1.2 Subscriptions →</a><a href="/guides/app-store-guideline-2-1-app-completeness" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 2.1 App Completeness →</a><a href="/guides/app-store-guideline-4-8-login-services" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.8 Login Services →</a><a href="/guides/app-store-guideline-2-3-accurate-metadata" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 2.3 Accurate Metadata →</a>
+<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
+</div>
+</aside>
+</div>
+</main>
+<footer style="border-top: 1px solid #161B22; background: #0A0D11">
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
+<span>PreflightPass is not affiliated with Apple or Google.</span>
+<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
+</div>
+</footer>
+</div>
+</body>
+</html>

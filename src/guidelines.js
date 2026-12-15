@@ -177,7 +177,7 @@ export function evaluate(res, listingIssues, answers, why = {}) {
 
 const ICON = { fix: "❌ Fix", risk: "⚠️ Risk", ask: "❓ Answer", judge: "🧠 AI review", pass: "✅ Pass", na: "— N/A" };
 
-export function formatReadiness(res, listingIssues, answers, why = {}, synced = null) {
+export function formatReadiness(res, listingIssues, answers, why = {}, synced = null, hints = {}) {
   const { rows, questions } = evaluate(res, listingIssues, answers, why);
   const L = ["# PreflightPass readiness report", `Every guideline section, checked by code, your store listing, your answers or AI review (catalog checked ${CATALOG_VERIFIED}).`];
   L.push(synced ? `Store settings synced from ${synced}.` : "Store settings not synced: connect_stores + sync_stores can read your listing and console settings instead of asking. Setup guide: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play", "");
@@ -195,7 +195,7 @@ export function formatReadiness(res, listingIssues, answers, why = {}, synced = 
   if (questions.length) {
     L.push(`## ${questions.length} question${questions.length > 1 ? "s" : ""} to answer`);
     L.push("Ask the developer these, then save the answers with answer_questions (use the id). Don't guess the answers.");
-    questions.forEach((q) => L.push(`- **${q.id}**: ${q.text}${q.options ? ` (options: ${q.options.join(", ")})` : " (yes / no)"}`));
+    questions.forEach((q) => L.push(`- **${q.id}**: ${q.text}${q.options ? ` (options: ${q.options.join(", ")})` : " (yes / no)"}${hints[q.id] ? `\n  From your store: ${hints[q.id]}` : ""}`));
     L.push("");
   }
   const fixes = rows.filter((r) => r.status === "fix" || r.status === "risk");

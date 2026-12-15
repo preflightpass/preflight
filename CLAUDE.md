@@ -32,5 +32,5 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 2. Add rules from Noman's own rejection history.
 3. Publish to npm as preflight-dev-mcp, then install with `npx -y preflight-dev-mcp`.
 4. Licence key for the paid tier (small price).
-5. Done in 0.5.0: store sync. Next: test against a real App Store Connect and Play account; read build encryption and attached IAPs per version.
+5. Done in 0.5.0: store sync. Google Play sync confirmed working on Draip with a read-only service account (0.5.5). Next: test against a real App Store Connect account; read build encryption and attached IAPs per version.
 6. Flutter and native rules.

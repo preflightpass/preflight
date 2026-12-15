@@ -1158,7 +1158,7 @@ class Component extends DCLogic {
       needVerify: this.state.needVerify,
       sent: this.state.sent,
       sendBtn: 'border: 0; border-radius: 6px; padding: 12px 20px; min-height: 44px; font-weight: 600; font-size: 15px; transition: opacity .2s ease; background: #B8F35B; color: #07090C; opacity: 1',
-      sendForm: (e) => { if (e && e.preventDefault) e.preventDefault(); const f = e.target; const sub = 'PreflightPass: message from ' + f.name.value; const msg = f.message.value + '\n\n' + f.name.value + ' <' + f.email.value + '>'; const to = ['gmail.com', 'nomanali7296'].reverse().join(String.fromCharCode(64)); window.location.href = 'mai' + 'lto:' + to + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(msg); this.setState({ sent: true }); },
+      sendForm: (e) => { if (e && e.preventDefault) e.preventDefault(); const f = e.target; const sub = 'PreflightPass: message from ' + f.name.value; const msg = f.message.value + '\n\n' + f.name.value + ' <' + f.email.value + '>'; const to = ['__CONTACT_EMAIL__'].reverse().join(String.fromCharCode(64)); window.location.href = 'mai' + 'lto:' + to + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(msg); this.setState({ sent: true }); },
       tabs, rules, ticker, findings, status,
       scanning: step <= 5,
       statusDot: 'width: 8px; height: 8px; border-radius: 50%; background: ' + (step >= 6 ? '#B8F35B' : '#F5A524'),

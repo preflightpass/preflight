@@ -7,6 +7,8 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - src/project.js: reads the project from disk (package.json, app.json/app.config, Info.plist, AndroidManifest, gradle, sources)
 - src/appmap.js: screens, the reviewer's first minute, permission timing (tap vs screen open), paywall contents, WebView share
 - src/privacy.js: App Privacy and Data safety drafts from SDKs and code; required-reason API scan of node_modules
+- src/guidelines.js: every Apple guideline section and Google Play policy area, how each is covered (code, listing, question, AI review), questions and answers, readiness report
+- src/listing.js: store listing checks (EAS store.config.json, fastlane metadata, or pasted text)
 - src/review.js: mock_review brief and reviewer rubric for the host agent
 - src/rules.js: the rulebook. One object per rule: id, platform, guideline, severity (blocker/warning/info), confidence (high/medium/low), why, ignoreIf, verified date, run(project, profile) returning findings with file:line evidence and a fix
 - src/profile.js: detects what the app is (stores, auth, IAP, ads, AI, UGC, SDK versions) so rules only run where they apply

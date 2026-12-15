@@ -8,6 +8,9 @@ PreflightPass is an MCP server. It runs on your own machine inside Claude Code, 
 
 | Tool | What it does |
 |---|---|
+| `readiness_report` | The complete picture: every App Store guideline section and Google Play policy area for your app, each marked Fix, Risk, Answer needed, AI review, Pass or N/A. Code is checked by the scan, your store listing by `check_listing`, and things code can't show (kids, finance, IP, console settings) by short questions saved per app. |
+| `check_listing` | Checks your store listing text: length limits, other platforms named, brand names, promotional words, keyword stuffing, testimonials, and features the listing claims that the code doesn't have. Reads EAS `store.config.json` or fastlane metadata, or text you paste. |
+| `answer_questions` | Saves your answers to the readiness questions in `.preflight/answers.json`. |
 | `mock_review` | Reviews your app the way Apple or Google would. PreflightPass maps every screen, the reviewer's first minute from launch, when each permission is asked and whether declining is handled, what each paywall shows and what data leaves the device, all with file:line evidence. Your AI agent then judges each guideline area (Pass, Risk or Reject with a confidence), gives an approval chance, the three fixes that matter most and draft review notes. |
 | `privacy_forms` | Drafts Apple's App Privacy answers and Google Play's Data safety answers from your SDKs and code, and checks your libraries' native iOS code for required-reason APIs (prevents ITMS-91053). |
 | `verify_fix` | Re-runs only the checks you name and says PASS or what's still failing. |
@@ -56,6 +59,9 @@ In your agent, inside an app project:
 - **Safety:** user-generated content moderation (1.2), crypto rules, sensitive Android permissions, iPad testing
 
 ## How it thinks
+
+Every guideline is covered one of four ways: code (file:line evidence), the store listing text, a short question for what code can't show, or AI review with evidence in `mock_review`. Nothing is silently skipped: the readiness report lists every section.
+
 
 The facts are collected by plain code on your machine, so they're the same every run and nothing is uploaded. Server code (supabase/, functions/, backend/) and mocks are read only to understand the app, never flagged as if they shipped in it. The judgement in `mock_review` is made by the AI agent you already use, which can open the files to confirm.
 

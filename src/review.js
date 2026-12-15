@@ -7,6 +7,8 @@ import path from "node:path";
 import { describeProfile } from "./profile.js";
 import { appMap, RULES_VERSION } from "./rules.js";
 import { privacyForms } from "./privacy.js";
+import { listingFor, checkListing } from "./listing.js";
+import { readAnswers, QUESTIONS } from "./guidelines.js";
 
 const APPLE_AREAS = [
   ["2.1 App Completeness", "Crashes, broken flows, placeholder content, a demo account that works with data in it, purchases the reviewer can find. Look at the launch path, empty states and anything reached only after login."],
@@ -82,8 +84,22 @@ export function mockReview(res, { store = "apple" } = {}) {
   mine.slice(0, 25).forEach((f) => L.push(`- [${f.severity}/${f.confidence}] ${f.title} (${f.rule}, ${f.guideline})${f.evidence?.[0]?.file ? ` · ${f.evidence[0].file}${f.evidence[0].line ? ":" + f.evidence[0].line : ""}` : ""}`));
   L.push("");
 
+  const listing = listingFor(p.root);
+  const answers = readAnswers(p.root);
+  L.push("## 7. Store listing and the developer's answers");
+  if (listing) {
+    const li = checkListing(listing, p, pr);
+    L.push(`Listing (${listing.source || "pasted"}): ${[listing.apple?.name, listing.apple?.subtitle].filter(Boolean).join(" — ") || listing.google?.name || "no name"}`);
+    if (listing.apple?.description || listing.google?.description) L.push(`Description starts: "${(listing.apple?.description || listing.google?.description).slice(0, 300).replace(/\n/g, " ")}…"`);
+    li.filter((i) => i.severity !== "tip").forEach((i) => L.push(`- ${i.guideline}: ${i.message}`));
+  } else L.push("No listing yet. Ask the developer for it (or run check_listing) if you need to judge 2.3 metadata or 4.3.");
+  const qa = Object.entries(answers);
+  if (qa.length) qa.forEach(([k, v]) => L.push(`- ${k}: ${v} (${(QUESTIONS.find((q) => q.id === k)?.text || "").slice(0, 90)}…)`));
+  else L.push("No readiness answers saved yet (readiness_report lists the questions).");
+  L.push("");
+
   if (cases.length) {
-    L.push("## 7. This app's rejection history");
+    L.push("## 8. This app's rejection history");
     cases.forEach((c) => L.push(`- Round ${c.round} (${c.date.slice(0, 10)}): ${(c.ids || []).join(", ") || "unmatched"}`));
     L.push("Treat anything related to these as high risk: the same reviewer team may look again.");
     L.push("");

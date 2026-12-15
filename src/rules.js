@@ -9,7 +9,7 @@ import { buildAppMap } from "./appmap.js";
 // The app map is built once per scan and shared by the rules that need it.
 export const appMap = (p) => (p._appmap ||= buildAppMap(p));
 
-export const RULES_VERSION = "2026-12-15.2";
+export const RULES_VERSION = "2026-12-15.3";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
@@ -148,7 +148,14 @@ export const RULES = [
     why: "If the release build calls a local or tunnel address, the reviewer sees broken screens and rejects under 2.1.",
     ignoreIf: "these addresses only run in development (inside if (__DEV__) or a dev-only config).",
     run(p) {
-      const hits = grep(p, /https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|[a-z0-9-]+\.ngrok(-free)?\.(io|app)|[a-z0-9-]+\.loca\.lt)/i, { limit: 5 });
+      // Lines that name themselves as dev, debug, local or test setup, or sit next to a __DEV__ check, are skipped.
+      const hits = grep(p, /https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|[a-z0-9-]+\.ngrok(-free)?\.(io|app)|[a-z0-9-]+\.loca\.lt)/i, { limit: 30, code: true }).filter((h) => {
+        if (/\b\w*(dev|debug|local|test|anvil|emulator|mock|e2e|sandbox|staging)\w*\s*[:=(]|defaultLaunchURL|console\.(log|warn)/i.test(h.text)) return false;
+        if (/\.(startsWith|includes|endsWith|match|test)\(\s*['"`]https?:\/\/(localhost|127)|[!=]==?\s*['"`]https?:\/\/(localhost|127)/i.test(h.text)) return false;
+        const src = p.sources.find((s) => s.file === h.file); if (!src) return true;
+        const near = src.text.split("\n").slice(Math.max(0, h.line - 6), h.line).join("\n");
+        return !/__DEV__|isDev\b|IS_DEV|NODE_ENV\s*[!=]==?\s*['"](development|production)|isDebug|\.debug\b/.test(near);
+      }).slice(0, 5);
       if (!hits.length) return [];
       return [{ message: "The code contains local, LAN or tunnel URLs. Reviewers can't reach these.", evidence: hits, fix: "Point release builds at your production API (use an env variable per EAS profile) and keep local URLs behind __DEV__." }];
     },
@@ -160,7 +167,7 @@ export const RULES = [
     ignoreIf: "the flag is only used in tests or a dev-only build.",
     run(p) {
       // A flag set to true right next to an entitlement check is the real purchase result, not a hand-made unlock.
-      const flags = grep(p, /\b(isPro|isPremium|hasPro|isSubscribed|isPaid|unlocked)\s*[:=]\s*true\b/i, { limit: 20, code: true }).filter((h) => {
+      const flags = grep(p, /\b(isPro|isPremium|hasPro|hasPremium|isSubscribed|premiumUnlocked|proUnlocked)\s*[:=]\s*true\b/i, { limit: 20, code: true }).filter((h) => {
         const lines = p.sources.find((s) => s.file === h.file).text.split("\n");
         const near = lines.slice(Math.max(0, h.line - 5), h.line + 1).join("\n");
         return !/entitlements|customerInfo|\.active\b|isActive|expiration|GRANT|purchaseUpdated|receipt|status\s*===/i.test(near);
@@ -177,7 +184,7 @@ export const RULES = [
     why: "Apps that feel unfinished are rejected for completeness or inaccurate metadata.",
     ignoreIf: "the text only appears in dev screens, tests, or as an input placeholder hint.",
     run(p) {
-      const hits = grep(p, /lorem ipsum|coming soon|placeholder text|test@test|\bTBD\b|under construction/i, { limit: 6 });
+      const hits = grep(p, /lorem ipsum|coming soon|test@test|\bTBD\b|under construction/i, { limit: 6, code: true });
       if (!hits.length) return [];
       return [{ message: "Placeholder or unfinished text found.", evidence: hits, fix: "Replace with real content or hide the screen until it's finished." }];
     },
@@ -264,8 +271,8 @@ export const RULES = [
     ignoreIf: "users can't create accounts in the app (for example staff log in with accounts made elsewhere).",
     run(p, pr) {
       if (!pr.auth) return [];
-      const signup = grep(p, /(createUser|signUp|sign_up|register\(|createUserWithEmailAndPassword|auth\.signUp)/i, { limit: 2 });
-      const del = grep(p, /(delete\s*(my\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|removeAccount)/i, { limit: 1 });
+      const signup = grep(p, /(createUser\w*\(|signUp\(|sign_up|createUserWithEmailAndPassword|auth\.signUp|createAccount\()/i, { limit: 2, code: true });
+      const del = grep(p, /(delete\s*(my\s*|your\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|removeAccount|closeAccount|close\s*(my\s*|your\s*)?account|accountDeletion|requestAccountDeletion)/i, { limit: 1, server: true });
       if (del.length) return [];
       return [{ message: `Sign-in found (${hasDep(p, ...DEPS.auth).join(", ")})${signup.length ? " with sign-up code" : ""}, but nothing that deletes an account.`, evidence: signup, fix: "Add Delete account in settings that deletes the account on your server (not a sign-out or soft delete), and a web page for deletion requests for Google Play.", confidence: signup.length ? "high" : "medium" }];
     },
@@ -424,7 +431,7 @@ export const RULES = [
     why: "Digital content and features generally must use in-app purchase. Rules for linking out differ by storefront and change often.",
     ignoreIf: "you sell physical goods or real-world services, or you've confirmed the link is allowed in the storefronts you ship to.",
     run(p) {
-      const hits = grep(p, /checkout\.stripe\.com|buy\.stripe\.com|paypal\.me|lemonsqueezy\.com\/checkout|gumroad\.com\/l\/|\/pricing\b|\/checkout\b|cheaper on (our )?web(site)?|subscribe on (our )?web/i, { limit: 4 });
+      const hits = grep(p, /https?:\/\/(checkout\.stripe\.com|buy\.stripe\.com|paypal\.me|[\w.-]*lemonsqueezy\.com\/checkout|gumroad\.com\/l\/|[\w.-]+\/pricing\b)|cheaper on (our )?web(site)?|subscribe on (our )?web/i, { limit: 4, code: true });
       if (!hits.length) return [];
       return [{ message: "The app links to web checkout or web pricing.", evidence: hits, fix: "Use in-app purchase for digital content, or remove the links from the iOS build unless your storefront allows them." }];
     },

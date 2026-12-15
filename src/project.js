@@ -6,11 +6,14 @@ import path from "node:path";
 const SKIP_DIRS = new Set([
   "node_modules", ".git", ".expo", "Pods", "build", "dist", ".gradle",
   ".next", "coverage", "DerivedData", ".turbo", "web-build", ".preflight",
+  "__e2e__", "e2e", "__tests__", "__mocks__", "tests", "test", "jest", "storybook", ".storybook",
+  "fastlane", "patches", "docs", "vendor", "third-party", "fonts", "Carthage",
 ]);
 const SOURCE_EXT = new Set([".js", ".jsx", ".ts", ".tsx", ".dart", ".swift", ".kt", ".java"]);
-const MAX_FILES = 4000;
+const MAX_FILES = 30000;
 const SERVER_PATH = /^(supabase|server|backend|functions|convex|api|cloud-functions|edge-functions|netlify|amplify\/backend)\/|\+api\.(t|j)sx?$/;
-const MOCK_PATH = /(^|\/)(__mocks__|mocks?|fixtures|stories|storybook|e2e|scripts)\/|\.(mock|stories|fixture)\.(t|j)sx?$/;
+// Tests, mocks, stories, debug tools and scripts aren't part of what reviewers run.
+const MOCK_PATH = /(^|\/)(__mocks__|mocks?|fixtures|stories|storybook|e2e|__e2e__|detox|maestro|scripts|tests?|__tests__|specs?|debug|dev-?tools?|web|desktop|electron|[A-Za-z]*Tests|[A-Za-z]*UITests)\/|(^|\/)[A-Z]\w*(Test|Playground|Sandbox|Storybook)\w*(\/|\.(t|j)sx?$)|(^|\/)(jest|babel|metro|webpack|vite|eslint|detox|playwright)\.config\.[cm]?[jt]s$|(^|\/)test\.[jt]sx?$|\.(mock|stories|fixture|test|spec|e2e)\.(t|j)sx?$|(Spec|Tests?)\.(swift|m|kt|java)$/;
 const MAX_FILE_BYTES = 400_000;
 
 function readIf(p) {
@@ -57,7 +60,10 @@ export function loadProject(root) {
   const appConfigFile = ["app.config.ts", "app.config.js"].find((f) => fs.existsSync(path.join(root, f)));
   const appConfigText = [appJsonRaw || "", appConfigFile ? readIf(path.join(root, appConfigFile)) || "" : ""].join("\n");
 
-  const infoPlistRel = findFirst(files, (f) => /ios\/[^/]+\/Info\.plist$/.test(f));
+  // The main app's Info.plist, not a test target's or an extension's.
+  const plists = files.map((f) => f.split(path.sep).join("/")).filter((f) => /^ios\/.+\/Info\.plist$/.test(f) && !/(Tests|UITests|Extension|Widget|Intents|Notification|Share|Clip|Watch|Stickers)[^/]*\//i.test(f));
+  const score = (f) => { const t = readIf(path.join(root, f)) || ""; return (/UsageDescription/.test(t) ? 1e6 : 0) + t.length; };
+  const infoPlistRel = plists.sort((a, b) => score(b) - score(a))[0];
   const manifestRel = findFirst(files, (f) => /android\/app\/src\/main\/AndroidManifest\.xml$/.test(f));
   const gradleRel = findFirst(files, (f) => /android\/app\/build\.gradle(\.kts)?$/.test(f));
   const rootGradleRel = findFirst(files, (f) => /^android\/build\.gradle(\.kts)?$/.test(f));

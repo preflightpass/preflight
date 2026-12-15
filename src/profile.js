@@ -7,7 +7,7 @@ export const DEPS = {
   thirdPartyLogin: ["@react-native-google-signin/google-signin", "react-native-fbsdk-next", "expo-auth-session", "@clerk/clerk-expo", "react-native-auth0", "@auth0/auth0-react-native"],
   iap: ["react-native-purchases", "react-native-purchases-ui", "expo-iap", "react-native-iap", "@superwall/react-native-superwall", "expo-in-app-purchases", "react-native-adapty"],
   ads: ["react-native-google-mobile-ads", "react-native-fbads", "react-native-applovin-max", "react-native-unity-ads", "react-native-ironsource-mediation"],
-  tracking: ["react-native-fbsdk-next", "react-native-appsflyer", "react-native-adjust", "react-native-google-mobile-ads", "@react-native-firebase/analytics", "react-native-branch", "@amplitude/analytics-react-native", "mixpanel-react-native", "react-native-applovin-max"],
+  tracking: ["react-native-fbsdk-next", "react-native-appsflyer", "react-native-adjust", "react-native-google-mobile-ads", "react-native-branch", "react-native-applovin-max"],
   ai: ["openai", "@anthropic-ai/sdk", "@google/generative-ai", "@google/genai", "ai", "@ai-sdk/openai", "groq-sdk", "@mistralai/mistralai", "replicate", "@fal-ai/client"],
   chat: ["stream-chat", "stream-chat-expo", "stream-chat-react-native", "@sendbird/chat", "@sendbird/uikit-react-native", "react-native-gifted-chat", "@cometchat/chat-sdk-react-native", "react-native-agora", "twilio-chat"],
   location: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation", "react-native-background-geolocation"],

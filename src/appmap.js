@@ -31,7 +31,7 @@ function rolesFor(file, text) {
 
 export function findScreens(p) {
   const files = p.sources.filter((s) => SCREEN_EXT.test(s.file) && !/\.d\.ts$/.test(s.file));
-  const routerBase = ["app/", "src/app/"].find((b) => files.some((s) => s.file.startsWith(b) && /_layout\.(t|j)sx?$/.test(s.file)));
+  const routerBase = p.deps["expo-router"] ? ["app/", "src/app/"].find((b) => files.some((s) => new RegExp(`^${b}_layout\\.(t|j)sx?$`).test(s.file))) : null;
   const screens = [];
   if (routerBase) {
     for (const s of files) {
@@ -95,8 +95,8 @@ export function launchPath(p, map) {
 
 // ---------- permission timing ----------
 const PERMISSION_CALLS = [
-  [/requestCameraPermissionsAsync|requestCameraPermission\b|Camera\.requestCameraPermission|useCameraPermissions/, "camera"],
-  [/requestMediaLibraryPermissionsAsync|MediaLibrary\.requestPermissionsAsync|usePermissions\(\)/, "photos"],
+  [/requestCameraPermissionsAsync\(|requestCameraPermission\(|Camera\.requestCameraPermission\(|useCameraPermissions\(/, "camera"],
+  [/requestMediaLibraryPermissionsAsync\(|MediaLibrary\.requestPermissionsAsync\(|MediaLibrary\.usePermissions\(/, "photos"],
   [/requestForegroundPermissionsAsync|requestBackgroundPermissionsAsync|Geolocation\.requestAuthorization/, "location"],
   [/Notifications\.requestPermissionsAsync|requestPermission\(\)\s*;?\s*$|messaging\(\)\.requestPermission/, "notifications"],
   [/requestTrackingPermissionsAsync|requestTrackingPermission\b/, "tracking"],
@@ -161,6 +161,9 @@ export function permissionTiming(p, map) {
         if (/use(Camera|Media)?Permissions\(/.test(line)) timing = "hook (check where it is requested)";
         else { const e = enclosing(lines, i); timing = e.timing || timingOfFunction(e.fn, s.text); }
         if (timing === "on screen open" && launchFiles.has(s.file)) timing = "at launch";
+        // A camera, scanner or map screen asking on open is in context: the person just chose to open it.
+        const KIND_FILE = { camera: /camera|scan|qr|barcode|capture/i, photos: /photo|gallery|picker|media/i, location: /map|location|nearby|gps/i, microphone: /record|voice|audio|mic/i, contacts: /contact|invite|friends/i };
+        if (timing === "on screen open" && KIND_FILE[what]?.test(s.file.split("/").pop())) timing = "on opening its own screen";
         out.push({ what, file: s.file, line: i + 1, text: line.trim().slice(0, 140), timing, handlesDenial: handlesDenial(lines, i) });
         break;
       }

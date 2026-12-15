@@ -1,0 +1,75 @@
+// Recall test: start from the clean good-app, add one known problem, and check that the right rule
+// fires. Then check the clean app stays quiet for that rule. Run with: node test/recall.js
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { scan } from "../src/scan.js";
+import { RULES } from "../src/rules.js";
+
+const GOOD = new URL("./fixtures/good-app", import.meta.url).pathname;
+
+const write = (d, f, t) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); };
+const json = (d, f, fn) => { const p = path.join(d, f); const j = JSON.parse(fs.readFileSync(p, "utf8")); fn(j); fs.writeFileSync(p, JSON.stringify(j)); };
+const dep = (d, ...names) => json(d, "package.json", (j) => { for (const n of names) j.dependencies[n] = "*"; });
+const expo = (d, fn) => json(d, "app.json", (j) => fn(j.expo));
+const screen = (d, f, body) => write(d, `app/${f}`, body);
+
+const CASES = {
+  "ios-sdk-26": (d) => json(d, "package.json", (j) => { j.dependencies.expo = "~50.0.0"; }),
+  "android-16kb": (d) => json(d, "package.json", (j) => { j.dependencies.expo = "~50.0.0"; }),
+  "android-target-sdk": (d) => expo(d, (e) => { e.plugins = [["expo-build-properties", { android: { targetSdkVersion: 34 } }]]; }),
+  "privacy-manifest": (d) => expo(d, (e) => { delete e.ios.privacyManifests; }),
+  "export-compliance": (d) => expo(d, (e) => { delete e.ios.config; }),
+  "dev-urls": (d) => write(d, "src/api.ts", `export const API = "http://192.168.1.20:3000/api";`),
+  "hardcoded-unlock": (d) => write(d, "src/store.ts", `export const state = { isPremium: true };`),
+  "placeholder-content": (d) => screen(d, "about.tsx", `export default () => <Text>Lorem ipsum dolor sit amet</Text>;`),
+  "app-name": (d) => expo(d, (e) => { e.name = "my-app"; }),
+  "web-wrapper": (d) => { dep(d, "react-native-webview"); screen(d, "index.tsx", `import { WebView } from "react-native-webview";\nexport default () => <WebView source={{ uri: "https://tidylist.app" }} />;`); },
+  "ios-purpose-strings": (d) => dep(d, "expo-location"),
+  "location-always": (d) => { dep(d, "expo-location"); write(d, "src/track.ts", `import * as Location from "expo-location";\nexport const go = () => Location.startLocationUpdatesAsync("t", {});`); },
+  "health-data": (d) => dep(d, "react-native-health"),
+  "account-deletion": (d) => fs.rmSync(path.join(d, "app/settings.tsx")),
+  "privacy-policy-link": (d) => { write(d, "app/paywall.tsx", fs.readFileSync(path.join(d, "app/paywall.tsx"), "utf8").replace(/privacy/gi, "x")); },
+  "ai-data-consent": (d) => { dep(d, "openai"); write(d, "src/ai.ts", `import OpenAI from "openai";\nexport const ask = (img) => new OpenAI().chat.completions.create({ messages: [{ role: "user", content: img }] });`); },
+  "tracking-att": (d) => dep(d, "react-native-appsflyer"),
+  "android-ad-id": (d) => dep(d, "react-native-google-mobile-ads"),
+  "data-safety-sdks": (d) => dep(d, "@sentry/react-native"),
+  "exposed-secrets": (d) => write(d, "src/keys.ts", `export const KEY = "sk-proj-${"a1B2c3D4e5F6g7H8i9J0".repeat(2)}";`),
+  "ios-ats": (d) => expo(d, (e) => { e.ios.infoPlist.NSAppTransportSecurity = { NSAllowsArbitraryLoads: true }; }),
+  "android-cleartext": (d) => expo(d, (e) => { e.android = { usesCleartextTraffic: true }; }),
+  "sign-in-with-apple": (d) => { json(d, "package.json", (j) => { delete j.dependencies["expo-apple-authentication"]; j.dependencies["@react-native-google-signin/google-signin"] = "*"; }); },
+  "review-demo-account": (d) => screen(d, "login.tsx", `export default () => <Button onPress={() => supabase.auth.signInWithOtp({ email })} title="Send code" />;`),
+  "subscription-disclosures": (d) => { write(d, "app/paywall.tsx", fs.readFileSync(path.join(d, "app/paywall.tsx"), "utf8").replace(/Terms of Use|stdeula/g, "x")); },
+  "restore-purchases": (d) => { write(d, "app/paywall.tsx", fs.readFileSync(path.join(d, "app/paywall.tsx"), "utf8").replace(/restorePurchases|Restore Purchases/g, "x")); },
+  "external-payments": (d) => screen(d, "upgrade.tsx", `export default () => <Button onPress={() => Linking.openURL("https://buy.stripe.com/abc123")} title="Go Pro" />;`),
+  "ugc-moderation": (d) => { dep(d, "stream-chat-expo"); },
+  "crypto-regulated": (d) => dep(d, "ethers"),
+  "android-sensitive-permissions": (d) => expo(d, (e) => { e.android = { permissions: ["android.permission.READ_SMS"] }; }),
+  "permission-timing": (d) => { dep(d, "expo-location"); expo(d, (e) => { e.ios.infoPlist.NSLocationWhenInUseUsageDescription = "Show stores near you on the map."; }); screen(d, "stores.tsx", `import * as Location from "expo-location";\nexport default function Stores() {\n  useEffect(() => {\n    Location.requestForegroundPermissionsAsync().then((r) => { if (r.status !== "granted") setOff(true); });\n  }, []);\n  return <View />;\n}`); },
+  "permission-denied-path": (d) => { write(d, "app/index.tsx", fs.readFileSync(path.join(d, "app/index.tsx"), "utf8").replace(/if \(status !== "granted"\)[^\n]*\n/, "")); },
+  "login-first": (d) => { screen(d, "_layout.tsx", `import { Stack, Redirect } from "expo-router";\nexport default function Root() { const { session } = useAuth(); if (!session) return <Redirect href="/login" />; return <Stack />; }`); screen(d, "login.tsx", `export default () => <Text>Sign in</Text>;`); },
+  "paywall-price": (d) => { write(d, "app/paywall.tsx", fs.readFileSync(path.join(d, "app/paywall.tsx"), "utf8").replace("$2.99/month, renews monthly", "Go Pro today" + "</Text><Text>{String(PACKAGE_TYPE.MONTHLY)}")); },
+  "paywall-no-exit": (d) => { write(d, "app/paywall.tsx", fs.readFileSync(path.join(d, "app/paywall.tsx"), "utf8").replace(/router\.back\(\)|Not now/g, "x")); },
+  "ipad-review": (d) => expo(d, (e) => { e.ios.supportsTablet = true; }),
+};
+
+const ids = RULES.map((r) => r.id);
+const missingCases = ids.filter((id) => !CASES[id]);
+const baseF = scan(GOOD, { remember: false }).findings;
+const base = new Set(baseF.map((f) => f.rule));
+let pass = 0; const fails = [];
+for (const [id, mutate] of Object.entries(CASES)) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-recall-"));
+  fs.cpSync(GOOD, d, { recursive: true });
+  fs.rmSync(path.join(d, ".preflight"), { recursive: true, force: true });
+  mutate(d);
+  const gotF = scan(d, { remember: false }).findings;
+  const got = new Set(gotF.map((f) => f.rule));
+  fs.rmSync(d, { recursive: true, force: true });
+  // Info rules that already speak on the clean app pass when their findings change (new evidence).
+  const ok = got.has(id) && (!base.has(id) || JSON.stringify(gotF.filter((f) => f.rule === id)) !== JSON.stringify(baseF.filter((f) => f.rule === id)));
+  if (ok) pass++; else fails.push(`${id}: ${base.has(id) ? "fires on the clean app" : "did not fire"}`);
+}
+console.log(`RECALL: ${pass}/${Object.keys(CASES).length} rules caught their planted problem`);
+if (missingCases.length) console.log("No recall case for:", missingCases.join(", "));
+if (fails.length) { console.log("FAILED:\n- " + fails.join("\n- ")); process.exitCode = 1; }

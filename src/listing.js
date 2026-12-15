@@ -10,8 +10,11 @@ const read = (f) => { try { return fs.readFileSync(f, "utf8").trim(); } catch { 
 const BRANDS = ["chatgpt", "openai", "gpt-4", "gpt4", "gemini", "claude", "copilot", "midjourney", "instagram", "tiktok", "whatsapp", "facebook", "messenger", "snapchat", "youtube", "netflix", "spotify", "uber", "airbnb", "minecraft", "roblox", "fortnite", "pokemon", "pokémon", "disney", "marvel", "candy crush", "tinder", "bumble", "duolingo", "canva", "capcut", "telegram", "discord", "twitch", "zoom", "amazon", "google", "android", "iphone", "ipad", "apple watch", "siri", "airpods", "nike", "adidas", "fifa", "nba", "nfl"];
 const OTHER_PLATFORMS = /\b(android|google play|play store|galaxy store|windows phone|huawei appgallery)\b/i;
 const OTHER_PLATFORMS_GOOGLE = /\b(app store|iphone|ipad|ios app|apple watch)\b/i;
-const PROMO = /\b(free|#\s?1|no\.?\s?1|best|top|new|sale|discount|cheap|hot|download now|install now|\d+%\s?off)\b/i;
-const RANK_CLAIMS = /\b(#\s?1|number one|best app|top[- ]rated|award[- ]winning|million (users|downloads)|5[- ]stars?)\b/i;
+const PROMO = /(?:^|[^\w#])(free|#\s?1|no\.\s?1|best|top|new|sale|discount|cheap|hot|download now|install now|\d+%\s?off)(?![\w])/i;
+const PROMO_ALL = /(?:^|[^\w#])(free|#\s?1|no\.\s?1|best|top|new|sale|discount|cheap|hot|download now|install now|\d+%\s?off)(?![\w])/gi;
+const RANK_CLAIMS = /(#\s?1(?!\d)|\bno\.\s?1\b|\bnumber one\b|\bbest app\b|\btop[- ]rated\b|\baward[- ]winning\b|\bmillion (users|downloads)\b|\b5[- ]stars?\b)/i;
+const FIELD = { name: "name", subtitle: "subtitle", keywords: "keywords field", description: "description", promo: "promotional text", whatsNew: "release notes", short: "short description" };
+const label = (store, f) => (store === "google" && f === "name" ? "title" : store === "google" && f === "description" ? "full description" : FIELD[f] || f);
 const PLACEHOLDER = /\b(lorem|ipsum|todo|tbd|coming soon|placeholder|sample text|your app name)\b/i;
 
 // Claims in the description that the code should back up.
@@ -39,12 +42,14 @@ export function loadListing(root) {
   }
   const fl = path.join(root, "fastlane", "metadata");
   if (fs.existsSync(fl)) {
-    const locs = (() => { try { return fs.readdirSync(fl); } catch { return []; } })();
+    // Apple metadata sits in fastlane/metadata/<locale> or fastlane/metadata/ios/<locale>.
+    const iosBase = fs.existsSync(path.join(fl, "ios")) ? path.join(fl, "ios") : fl;
+    const locs = (() => { try { return fs.readdirSync(iosBase); } catch { return []; } })();
     const loc = locs.includes("en-US") ? "en-US" : locs.find((l) => /^[a-z]{2}(-[A-Z]{2})?$/.test(l));
     if (loc) {
-      const d = path.join(fl, loc);
+      const d = path.join(iosBase, loc);
       out.apple = { ...out.apple, name: out.apple.name || read(path.join(d, "name.txt")), subtitle: out.apple.subtitle || read(path.join(d, "subtitle.txt")), description: out.apple.description || read(path.join(d, "description.txt")), keywords: out.apple.keywords || read(path.join(d, "keywords.txt")), promo: out.apple.promo || read(path.join(d, "promotional_text.txt")), whatsNew: out.apple.whatsNew || read(path.join(d, "release_notes.txt")) };
-      out.source = out.source || `fastlane/metadata/${loc}`;
+      out.source = out.source || path.relative(root, d);
     }
     const ad = path.join(fl, "android");
     const alocs = (() => { try { return fs.readdirSync(ad); } catch { return []; } })();
@@ -75,15 +80,20 @@ export function checkListing(listing, p, pr) {
     for (const [f, v] of Object.entries(A)) {
       if (!v) continue;
       const m = v.match(OTHER_PLATFORMS);
-      if (m) add("apple", f, "2.3.10", "fix", `The ${f} mentions "${m[0]}". Apple rejects listings that name other platforms or stores.`, "Remove references to other platforms from the App Store listing.");
-      if (PLACEHOLDER.test(v)) add("apple", f, "2.1 / 2.3", "fix", `The ${f} contains placeholder text ("${v.match(PLACEHOLDER)[0]}").`, "Replace it with final text.");
+      if (m) add("apple", f, "2.3.10", "fix", `The ${label("apple", f)} mentions "${m[0]}". Apple rejects listings that name other platforms or stores.`, "Remove references to other platforms from the App Store listing.");
+      if (PLACEHOLDER.test(v)) add("apple", f, "2.1 / 2.3", "fix", `The ${label("apple", f)} contains placeholder text ("${v.match(PLACEHOLDER)[0]}").`, "Replace it with final text.");
     }
     for (const f of ["name", "subtitle", "keywords"]) {
       const v = (A[f] || "").toLowerCase();
       const brands = BRANDS.filter((b) => new RegExp(`(^|[^a-z])${b.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}([^a-z]|$)`).test(v));
-      if (brands.length) add("apple", f, "2.3.7 / 5.2.1", "fix", `The ${f} uses names other companies own: ${brands.join(", ")}.`, "Remove brand and competitor names unless you have permission. Describe what your app does instead.");
-      const promo = v.match(PROMO);
-      if (promo && f !== "keywords") add("apple", f, "2.3.7", "risk", `The ${f} contains "${promo[0]}". Prices and promotional words don't belong in the name or subtitle.`, "Keep the name and subtitle descriptive.");
+      if (brands.length) add("apple", f, "2.3.7 / 5.2.1", "fix", `The ${label("apple", f)} uses names other companies own: ${brands.join(", ")}.`, "Remove brand and competitor names unless you have permission. Describe what your app does instead.");
+      if (f !== "keywords") {
+        const words = [...new Set([...v.matchAll(PROMO_ALL)].map((m) => m[1].trim()))];
+        const hard = words.filter((w) => /^(free|#\s?1|no\.\s?1)$|%/.test(w)) .concat(RANK_CLAIMS.test(v) && !words.some((w) => /#/.test(w)) ? [v.match(RANK_CLAIMS)[0]] : []);
+        if (hard.length) add("apple", f, "2.3.7", "fix", `The ${label("apple", f)} contains ${hard.map((w) => `"${w}"`).join(", ")}. Apple rejects prices and ranking claims in the name and subtitle.`, "Remove them; say what the app does instead.");
+        const soft = words.filter((w) => !hard.includes(w));
+        if (soft.length) add("apple", f, "2.3.7", "risk", `The ${label("apple", f)} contains ${soft.map((w) => `"${w}"`).join(", ")}. Promotional words don't belong in the name or subtitle.`, "Keep the name and subtitle descriptive.");
+      }
     }
     if (A.keywords) {
       const words = A.keywords.toLowerCase().split(/[,\s]+/).filter(Boolean);
@@ -103,17 +113,18 @@ export function checkListing(listing, p, pr) {
     if (len(G.description) > 4000) add("google", "full description", "Metadata policy", "fix", `Full description is ${len(G.description)} characters; the limit is 4000.`, "Shorten it.");
     for (const [f, v] of Object.entries(G)) {
       if (!v) continue;
-      if (f !== "description" && (RANK_CLAIMS.test(v) || PROMO.test(v))) add("google", f, "Metadata policy", f === "name" ? "fix" : "risk", `The ${f === "name" ? "title" : f} contains a promotional or ranking word ("${(v.match(RANK_CLAIMS) || v.match(PROMO))[0]}").`, "Google doesn't allow price, ranking or promotional words like free, best, #1 or new in the title or short description.");
-      if (f === "name" && (/[A-Z]{5,}/.test(v.replace(/\b[A-Z]{2,4}\b/g, "")) || /\p{Extended_Pictographic}/u.test(v))) add("google", f, "Metadata policy", "fix", `The ${f === "name" ? "title" : f} uses all caps or emoji.`, "Use normal capitalisation and no emoji, unless all caps is part of your brand name.");
-      if (PLACEHOLDER.test(v)) add("google", f, "Metadata policy", "fix", `The ${f} contains placeholder text.`, "Replace it with final text.");
+      if (f !== "description" && (RANK_CLAIMS.test(v) || PROMO.test(v))) add("google", f, "Metadata policy", f === "name" ? "fix" : "risk", `The ${label("google", f)} contains a promotional or ranking word ("${(v.match(RANK_CLAIMS) || v.match(PROMO))[0]}").`, "Google doesn't allow price, ranking or promotional words like free, best, #1 or new in the title or short description.");
+      if (f === "name" && (/[A-Z]{5,}/.test(v.replace(/\b[A-Z]{2,4}\b/g, "")) || /\p{Extended_Pictographic}/u.test(v))) add("google", f, "Metadata policy", "fix", `The title uses all caps or emoji.`, "Use normal capitalisation and no emoji, unless all caps is part of your brand name.");
+      if (PLACEHOLDER.test(v)) add("google", f, "Metadata policy", "fix", `The ${label("google", f)} contains placeholder text.`, "Replace it with final text.");
       const brands = BRANDS.filter((b) => b !== "android" && b !== "google" && new RegExp(`(^|[^a-z])${b.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}([^a-z]|$)`).test(v.toLowerCase()));
-      if (brands.length && f !== "description") add("google", f, "Impersonation / Intellectual Property", "fix", `The ${f === "name" ? "title" : f} uses names other companies own: ${brands.join(", ")}.`, "Remove them unless you have permission.");
+      if (brands.length && f !== "description") add("google", f, "Impersonation / Intellectual Property", "fix", `The ${label("google", f)} uses names other companies own: ${brands.join(", ")}.`, "Remove them unless you have permission.");
     }
     if (G.description) {
       if (/"[^"]{10,}"\s*[-–—]\s*\w+/.test(G.description) || /\b(\d(\.\d)?\s?stars?|rated \d)\b/i.test(G.description)) add("google", "full description", "Metadata policy", "risk", "The description seems to include user testimonials or ratings.", "Google doesn't allow anonymous testimonials or rating claims in the description. Remove them.");
       const words = G.description.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
       const counts = {}; words.forEach((w) => (counts[w] = (counts[w] || 0) + 1));
-      const stuffed = Object.entries(counts).filter(([w, c]) => c >= 8 && c / words.length > 0.03).map(([w]) => w);
+      const STOP = new Set("your with that this from have will they them their there what when which about into more than also each other just like only over such then were been being does make made using used your youre wont dont cant every some most many much very".split(" "));
+      const stuffed = Object.entries(counts).filter(([w, c]) => !STOP.has(w) && c >= 8 && c / words.length > 0.03).map(([w]) => w);
       if (stuffed.length) add("google", "full description", "Metadata policy (repetitive text)", "risk", `Repeated many times: ${stuffed.join(", ")}.`, "Write for people, not search: remove repeated keywords.");
       if (OTHER_PLATFORMS_GOOGLE.test(G.description)) add("google", "full description", "Metadata policy", "tip", `The description mentions "${G.description.match(OTHER_PLATFORMS_GOOGLE)[0]}".`, "Fine if it's accurate, but most apps remove other-store references.");
     }

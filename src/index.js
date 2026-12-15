@@ -11,15 +11,16 @@ import { checkListing, formatListing, listingFor } from "./listing.js";
 import { QUESTIONS, readAnswers, saveAnswers, formatReadiness } from "./guidelines.js";
 import { readConfig, writeConfig, appleToken, googleToken, fetchApple, fetchGoogle, appIds, readSnapshot, writeSnapshot, derivedAnswers, setupGuide, formatSync, CONFIG_DIR } from "./stores.js";
 import { privacyForms } from "./privacy.js";
-import { loadProject } from "./project.js";
+import { appRoot, loadProject } from "./project.js";
 import { detectProfile } from "./profile.js";
 import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.5.1" });
+const server = new McpServer({ name: "preflightpass", version: "0.5.2" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
-const resolveRoot = (p) => path.resolve(p || process.cwd());
+// Pointing at a monorepo works: tools read and write .preflight/ in the app folder inside it.
+const resolveRoot = (p) => appRoot(p || process.cwd()).root;
 
 server.registerTool(
   "scan_project",
@@ -34,7 +35,9 @@ server.registerTool(
   },
   async ({ project_path, platform }) => {
     try {
-      return text(formatReport(scan(resolveRoot(project_path), { platform: platform || "auto" })));
+      const ar = appRoot(project_path || process.cwd());
+      const note = ar.picked ? `Monorepo: scanned the app in ${ar.picked}${ar.others.length ? ` (other apps: ${ar.others.join(", ")}; pass one of those folders to scan it)` : ""}.\n\n` : "";
+      return text(note + formatReport(scan(ar.root, { platform: platform || "auto" })));
     } catch (e) {
       return { ...text(`Scan failed: ${e.message}`), isError: true };
     }
@@ -247,7 +250,7 @@ server.registerTool(
         listing = { source: null, apple: apple || {}, google: google || {} };
         try { fs.mkdirSync(path.join(root, ".preflight"), { recursive: true }); fs.writeFileSync(path.join(root, ".preflight", "listing.json"), JSON.stringify({ apple: listing.apple, google: listing.google }, null, 2)); } catch {}
       } else {
-        listing = listingFor(root);
+        listing = listingFor(p.root);
         if (!listing) return text("No listing found in store.config.json, fastlane/metadata or earlier answers. Ask the developer to paste their App Store and/or Google Play listing (name, subtitle, description, keywords; Play title, short and full description), then call check_listing again with it.");
       }
       return text(formatListing(listing, checkListing(listing, p, pr)));
@@ -289,7 +292,7 @@ server.registerTool(
     try {
       const root = resolveRoot(project_path);
       const res = scan(root, { remember: false });
-      const listing = listingFor(root);
+      const listing = listingFor(res.project.root);
       const issues = listing ? checkListing(listing, res.project, res.profile) : null;
       const snap = readSnapshot(root);
       const d = snap ? derivedAnswers(snap, res.profile) : { answers: {}, why: {} };

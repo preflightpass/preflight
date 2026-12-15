@@ -1,1 +1,1 @@
-{"name": "tidylist", "dependencies": {"expo": "~54.0.0", "react-native": "0.81.0", "expo-camera": "*", "@supabase/supabase-js": "*", "expo-apple-authentication": "*", "react-native-purchases": "*"}}
+{"name": "tidylist", "dependencies": {"expo": "~54.0.0", "react-native": "0.81.0", "expo-camera": "*", "@supabase/supabase-js": "*", "expo-apple-authentication": "*", "react-native-purchases": "*", "expo-router": "*"}}

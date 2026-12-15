@@ -60,6 +60,8 @@ In your agent, inside an app project:
 - **Payments:** subscription disclosures, Restore Purchases, outside payment links
 - **Safety:** user-generated content moderation (1.2), crypto rules, sensitive Android permissions, iPad testing
 
+Works on monorepos too: point it at the repo and it finds the app (apps/mobile, packages/app-mobile…) and also reads the workspace packages the app imports.
+
 ## How it thinks
 
 Every guideline is covered one of four ways: code (file:line evidence), the store listing text, a short question for what code can't show, or AI review with evidence in `mock_review`. Nothing is silently skipped: the readiness report lists every section.

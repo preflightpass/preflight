@@ -17,16 +17,18 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - src/packet.js: review_packet (review notes, demo account, checklist, recording script)
 - src/rejections.js: explain_rejection (guideline map, reply draft, case history in .preflight/cases.json)
 - test/run.js + test/fixtures: end-to-end test over a real MCP client (npm test)
+- test/recall.js: plants one known problem per rule in a copy of good-app and checks that rule fires (every rule needs a case)
 
 ## Rules for changes
 - Code never leaves the user's machine. No network calls in scans. The only network calls are sync_stores/connect_stores, run on request, going straight to Apple and Google with the user's own read-only keys.
 - Every rule cites its guideline and carries a verified date; bump RULES_VERSION when rules change.
 - Prefer plain code checks over AI; keep results repeatable.
-- Avoid false alarms: test new rules against test/fixtures/good-app (should stay quiet) and bad-app.
+- Avoid false alarms: test new rules against test/fixtures/good-app (should stay quiet) and bad-app, add a recall case, and re-run the open-source sweep before a release.
+- Monorepos: appRoot() picks the app inside; loadProject also reads the workspace packages the app depends on.
 - Never ask for App Store Connect or Play Console passwords. Future console checks use the user's own read-only API keys, stored locally.
 
 ## Next
-1. Keep testing on real apps (Draip, critter-city-taxi done for 0.3.0; Bluesky, Expensify, Mattermost, Artsy eigen, Rainbow swept for 0.5.1) and fix false positives/negatives.
+1. Keep testing on real apps (Draip, critter-city-taxi done for 0.3.0; Bluesky, Expensify, Mattermost, Artsy eigen, Rainbow swept for 0.5.1; plus Rocket.Chat, BlueWallet, MetaMask, Zulip, IO, Uniswap, Showtime, Obytes, Joplin, Standard Notes for 0.5.2) and fix false positives/negatives.
 2. Add rules from Noman's own rejection history.
 3. Publish to npm as preflight-dev-mcp, then install with `npx -y preflight-dev-mcp`.
 4. Licence key for the paid tier (small price).

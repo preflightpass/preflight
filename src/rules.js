@@ -5,11 +5,13 @@
 import { grep, hasDep } from "./project.js";
 import { DEPS } from "./profile.js";
 import { buildAppMap } from "./appmap.js";
+import { manifestCheck } from "./privacy.js";
 
 // The app map is built once per scan and shared by the rules that need it.
 export const appMap = (p) => (p._appmap ||= buildAppMap(p));
 
-export const RULES_VERSION = "2026-12-15.3";
+const DEMO_FILES = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
+export const RULES_VERSION = "2026-12-15.7";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
@@ -125,8 +127,18 @@ export const RULES = [
     title: "No privacy manifest found", severity: "warning", confidence: "medium", verified: V,
     why: "Uploads using required-reason APIs get ITMS-91053 warnings; some SDKs without manifests block the upload with ITMS-91061.",
     ignoreIf: "your Expo SDK and libraries generate the manifest for you and your last upload had no ITMS-91053/91061 email.",
-    run(p) {
+    run(p, pr) {
       if (["flutter", "unknown"].includes(p.framework) || p.privacyManifest || /privacyManifests/.test(p.appConfigText)) return [];
+      // Expo SDK 50+ without an ios/ folder: prebuild writes a PrivacyInfo.xcprivacy covering React Native itself.
+      // What can still fail is a third-party library that uses required-reason APIs without its own manifest.
+      const managed = p.framework === "expo" && !p.infoPlist && (pr.expoSdk?.major || 0) >= 50;
+      if (managed) {
+        const mc = manifestCheck(p);
+        if (!mc.checked) return [{ message: "Expo writes a privacy manifest for React Native when it builds; libraries without their own manifest can still cause ITMS-91053. Install dependencies (npm install) and scan again to check them.", evidence: [], severity: "info", confidence: "medium", fix: "Run privacy_forms after npm install to list libraries that need entries in ios.privacyManifests." }];
+        const missing = mc.libs.filter((l) => !l.hasManifest && !/^(react-native|expo(-[\w-]+)?|@expo\/.+|react)$/.test(l.dep));
+        if (!missing.length) return [];
+        return [{ message: `${missing.length} librar${missing.length > 1 ? "ies use" : "y uses"} required-reason APIs without a privacy manifest: ${missing.slice(0, 5).map((l) => `${l.dep} (${l.uses.join(", ")})`).join("; ")}.`, evidence: missing.slice(0, 5).map((l) => ({ file: `node_modules/${l.dep}`, text: l.uses.join(", ") })), fix: "Update those libraries to versions that ship PrivacyInfo.xcprivacy, or declare their APIs in ios.privacyManifests.NSPrivacyAccessedAPITypes in app.json (reasons: UserDefaults CA92.1, FileTimestamp C617.1, SystemBootTime 35F9.1, DiskSpace E174.1)." }];
+      }
       return [{ message: "No PrivacyInfo.xcprivacy in ios/ and no ios.privacyManifests in the Expo config.", evidence: [], fix: "Add ios.privacyManifests to app.json with NSPrivacyAccessedAPITypes (UserDefaults CA92.1, FileTimestamp C617.1, SystemBootTime 35F9.1, DiskSpace E174.1 as needed), and update SDKs to versions that ship manifests." }];
     },
   },
@@ -148,9 +160,13 @@ export const RULES = [
     why: "If the release build calls a local or tunnel address, the reviewer sees broken screens and rejects under 2.1.",
     ignoreIf: "these addresses only run in development (inside if (__DEV__) or a dev-only config).",
     run(p) {
+      const DEMO_PATH = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
       // Lines that name themselves as dev, debug, local or test setup, or sit next to a __DEV__ check, are skipped.
       const hits = grep(p, /https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|[a-z0-9-]+\.ngrok(-free)?\.(io|app)|[a-z0-9-]+\.loca\.lt)/i, { limit: 30, code: true }).filter((h) => {
-        if (/\b\w*(dev|debug|local|test|anvil|emulator|mock|e2e|sandbox|staging)\w*\s*[:=(]|defaultLaunchURL|console\.(log|warn)/i.test(h.text)) return false;
+        if (/\b\w*(dev|debug|local|test|anvil|emulator|mock|e2e|sandbox|staging)\w*\s*[:=(]|defaultLaunchURL|\.(log|warn|info|debug)\(|baseUrl|window\.location/i.test(h.text)) return false;
+        if (DEMO_PATH.test(h.file)) return false;
+        // https://localhost with no port is a common WebView origin, not a server address.
+        if (!/http:\/\/|:\d{2,5}|\$\{/.test(h.text.match(/https?:\/\/[^\s'"`]+/)?.[0] || "")) return false;
         if (/\.(startsWith|includes|endsWith|match|test)\(\s*['"`]https?:\/\/(localhost|127)|[!=]==?\s*['"`]https?:\/\/(localhost|127)/i.test(h.text)) return false;
         const src = p.sources.find((s) => s.file === h.file); if (!src) return true;
         const near = src.text.split("\n").slice(Math.max(0, h.line - 6), h.line).join("\n");
@@ -170,7 +186,11 @@ export const RULES = [
       const flags = grep(p, /\b(isPro|isPremium|hasPro|hasPremium|isSubscribed|premiumUnlocked|proUnlocked)\s*[:=]\s*true\b/i, { limit: 20, code: true }).filter((h) => {
         const lines = p.sources.find((s) => s.file === h.file).text.split("\n");
         const near = lines.slice(Math.max(0, h.line - 5), h.line + 1).join("\n");
-        return !/entitlements|customerInfo|\.active\b|isActive|expiration|GRANT|purchaseUpdated|receipt|status\s*===/i.test(near);
+        if (/entitlements|customerInfo|\.active\b|isActive|expiration|GRANT|purchaseUpdated|receipt|status\s*===/i.test(near)) return false;
+        // "isSubscribed" also means a socket or event subscription: only count it in purchase code.
+        const text = lines.join("\n");
+        if (/isSubscribed/i.test(h.text) && !/purchase|entitlement|revenuecat|paywall|premium|in-?app|storekit|billing/i.test(text)) return false;
+        return true;
       });
       const todos = grep(p, /TODO.*(storekit|revenuecat|purchase|paywall|iap)/i, { limit: 3 });
       const hits = [...flags.slice(0, 3), ...todos].slice(0, 5);
@@ -184,7 +204,7 @@ export const RULES = [
     why: "Apps that feel unfinished are rejected for completeness or inaccurate metadata.",
     ignoreIf: "the text only appears in dev screens, tests, or as an input placeholder hint.",
     run(p) {
-      const hits = grep(p, /lorem ipsum|coming soon|test@test|\bTBD\b|under construction/i, { limit: 6, code: true });
+      const hits = grep(p, /lorem ipsum|coming soon|test@test|under construction/i, { limit: 20, code: true }).filter((h) => !DEMO_FILES.test(h.file) && !/\bplaceholder\s*[=:]|placeholderText/i.test(h.text)).slice(0, 6);
       if (!hits.length) return [];
       return [{ message: "Placeholder or unfinished text found.", evidence: hits, fix: "Replace with real content or hide the screen until it's finished." }];
     },
@@ -274,7 +294,10 @@ export const RULES = [
       const signup = grep(p, /(createUser\w*\(|signUp\(|sign_up|createUserWithEmailAndPassword|auth\.signUp|createAccount\()/i, { limit: 2, code: true });
       const del = grep(p, /(delete\s*(my\s*|your\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|removeAccount|closeAccount|close\s*(my\s*|your\s*)?account|accountDeletion|requestAccountDeletion)/i, { limit: 1, server: true });
       if (del.length) return [];
-      return [{ message: `Sign-in found (${hasDep(p, ...DEPS.auth).join(", ")})${signup.length ? " with sign-up code" : ""}, but nothing that deletes an account.`, evidence: signup, fix: "Add Delete account in settings that deletes the account on your server (not a sign-out or soft delete), and a web page for deletion requests for Google Play.", confidence: signup.length ? "high" : "medium" }];
+      const sdks = hasDep(p, ...DEPS.auth);
+      // Sign-in to an account made elsewhere (no auth SDK, no sign-up) doesn't need in-app deletion.
+      if (!sdks.length && !signup.length) return [];
+      return [{ message: `Sign-in found${sdks.length ? ` (${sdks.join(", ")})` : ""}${signup.length ? " with sign-up code" : ""}, but nothing that deletes an account.`, evidence: signup, fix: "Add Delete account in settings that deletes the account on your server (not a sign-out or soft delete), and a web page for deletion requests for Google Play.", confidence: signup.length ? "high" : "medium" }];
     },
   },
   {
@@ -341,7 +364,7 @@ export const RULES = [
     why: "Anyone can extract EXPO_PUBLIC_* values and hardcoded keys from the build and run up your AI or payment bills.",
     ignoreIf: "the key is publishable by design, such as a Supabase anon key, a RevenueCat public key or Firebase config.",
     run(p) {
-      const hits = grep(p, /EXPO_PUBLIC_[A-Z_]*(OPENAI|ANTHROPIC|GEMINI|GROQ|SECRET|PRIVATE|SERVICE_ROLE|STRIPE_SECRET)[A-Z_]*|\bsk-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|service_role/i, { limit: 5 });
+      const hits = grep(p, /EXPO_PUBLIC_[A-Z_]*(OPENAI|ANTHROPIC|GEMINI|GROQ|SECRET|PRIVATE|SERVICE_ROLE|STRIPE_SECRET)[A-Z_]*|\bsk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|\bsk_live_[A-Za-z0-9]{20,}|\bAKIA[0-9A-Z]{16}\b|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|service_role/, { limit: 5, code: true });
       if (!hits.length) return [];
       return [{ message: "Secret keys appear to be bundled into the app.", evidence: hits, fix: "Move AI and payment calls behind your server or an edge function, keep the key there, and rotate any key that has shipped." }];
     },
@@ -400,7 +423,9 @@ export const RULES = [
     ignoreIf: "the links are in a component this scan can't see; check the paywall on a device.",
     run(p, pr) {
       if (!pr.iap || !pr.subscriptions) return [];
-      const paywall = p.sources.filter((s) => /\.(t|j)sx$/.test(s.file) && /<[A-Z]\w*[\s/>]/.test(s.text) && (/paywall|subscri|upgrade|premium|purchase|pro\b/i.test(s.file) || /Purchases\.(purchase|getOfferings)|RevenueCatUI|presentPaywall|requestSubscription|purchaseProduct/.test(s.text)));
+      // Same paywall list as the app map: UI files named like a paywall that show purchase or price code.
+      const pwFiles = new Set(appMap(p).paywalls.filter((x) => x.ui).map((x) => x.file));
+      const paywall = p.sources.filter((s) => pwFiles.has(s.file));
       if (pr.hostedPaywall && grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }).length) {
         return [{ message: "Uses a RevenueCat hosted paywall; its links and price text come from the RevenueCat dashboard.", evidence: grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }), fix: "In the RevenueCat paywall editor, show Terms and Privacy links and keep the billed price at least as prominent as any trial.", severity: "info", confidence: "high" }];
       }
@@ -511,6 +536,7 @@ export const RULES = [
     run(p, pr) {
       const m = appMap(p);
       if (!m.launch.loginWall || m.launch.guest) return [];
+      if (pr.crypto) return []; // a wallet's lock screen unlocks local keys; it isn't an account wall
       const g = m.launch.gate.find((x) => /(sign|log|auth|welcome)/i.test(x.to));
       return [{ message: `On launch, people without an account are sent to ${g ? g.to : "a sign-in screen"} and there's no guest or "skip" option.`, evidence: g ? [{ file: g.from, text: `redirects to ${g.to}` }] : [], fix: "If some features work without an account, let people try them first and ask for sign-in when it's needed. Either way, put a working demo account in the review notes." }];
     },

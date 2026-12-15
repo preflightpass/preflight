@@ -284,8 +284,8 @@ export const RULES = [
     run(p, pr) {
       if (!pr.ai) return [];
       if (grep(p, /(consent|i agree|data (will be )?(sent|shared)|third[- ]party ai|processed by (openai|anthropic|google))/i, { limit: 1 }).length) return [];
-      const ev = grep(p, /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai/, { limit: 3 });
-      return [{ message: "AI features found, but no screen that names the AI provider and asks for consent.", evidence: ev.length ? ev : pkgEv(hasDep(p, ...DEPS.ai)), fix: "Before the first AI request, show who the provider is, what is sent, and an Agree button; store the answer; describe it in the privacy policy and tell the reviewer where to find it." }];
+      const ev = grep(p, /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai/, { limit: 3, server: true });
+      return [{ message: pr.aiOnServer && ev.length ? "Your backend sends data to a third-party AI, but the app has no screen that names the provider and asks for consent. Calling it from your server doesn't change Apple's rule: the person's data still reaches that provider." : "AI features found, but no screen that names the AI provider and asks for consent.", evidence: ev.length ? ev : pkgEv(hasDep(p, ...DEPS.ai)), fix: "Before the first AI request, show who the provider is, what is sent, and an Agree button; store the answer; describe it in the privacy policy and tell the reviewer where to find it." }];
     },
   },
   {

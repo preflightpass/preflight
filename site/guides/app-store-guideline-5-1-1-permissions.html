@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.1.1 Permissions and purpose strings | PreflightPass</title>
+<meta name="description" content="Guideline 5.1.1 permissions: purpose strings and access requests that pass. Rewrite vague camera, photos and location prompts, ask at the right moment, and...">
+<link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-5-1-1-permissions">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:title" content="5.1.1 Permissions and purpose strings | PreflightPass">
+<meta property="og:description" content="Guideline 5.1.1 permissions: purpose strings and access requests that pass. Rewrite vague camera, photos and location prompts, ask at the right moment, and...">
+<meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-5-1-1-permissions">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07090C}
+a{color:#B8F35B}a:hover{color:#D4FF8A}
+a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
+.pf-card{transition:border-color .2s ease,transform .2s ease}
+.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
+.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
+.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
+.pf-art p{margin:0 0 16px}
+.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
+.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
+.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
+.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
+.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
+.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
+.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
+.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
+.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
+@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
+<header style="border-bottom: 1px solid #161B22">
+<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
+<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
+<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
+<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
+</div>
+</nav>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
+<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Apple</p>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FF7A7A">APPLE · 5.1.1</p>
+<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">Guideline 5.1.1 permissions: purpose strings and access requests that pass</h1>
+<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 15 December 2026 · Camera, photos, location, microphone and contacts</p>
+<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
+<p>A rejection under Guideline 5.1.1 about permissions means the reviewer didn't like how your app asks for access to the camera, photos, location, contacts or microphone. Either the explanation was too vague, the app asked for more than it needed, or it blocked people who said no.</p>
+<h2>What the rejection looks like</h2>
+<p>Common forms:</p>
+<ul><li>"Guideline 5.1.1 - Legal - Privacy - Data Collection and Storage" with a note that the purpose string doesn't explain the use of the data clearly enough.</li><li>A note that the app requires access to something unrelated to the feature, or doesn't work if the person declines.</li><li>"Guideline 5.1.1(iv)" when the app pushes people to change their answer, for example with a screen that won't go away until they allow access.</li></ul>
+<h2>What Apple's guideline says</h2>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">Ask before you collect,</strong> and give people an easy way to withdraw consent. Paid features can't depend on someone granting access to their data.</li><li><strong style="color: #E8ECF1; font-weight: 600">Purpose strings must explain the use clearly.</strong> These are the sentences iOS shows in the permission prompt.</li><li><strong style="color: #E8ECF1; font-weight: 600">Ask only for what the feature needs.</strong> Where possible, use the system photo picker or share sheet instead of full access to Photos or Contacts.</li><li><strong style="color: #E8ECF1; font-weight: 600">Respect a "no".</strong> Don't trick or pressure people into granting access they don't need to give. Where you can, offer another way, such as typing an address when location is off. Apple's own example: don't require microphone access to post a photo.</li></ul>
+<h2>Write purpose strings that pass</h2>
+<p>A good purpose string says what you use, for which feature, and what the person gets. Vague strings get rejected.</p>
+<div class="pf-tw"><table><thead><tr><th>Rejected</th><th>Passes</th></tr></thead><tbody><tr><td>"This app needs camera access."</td><td>"Take photos of your clothes to add them to your wardrobe."</td></tr><tr><td>"We use your location."</td><td>"Show cafés near you on the map while the app is open."</td></tr><tr><td>"Allow photo access for a better experience."</td><td>"Choose a photo from your library to set as your profile picture."</td></tr><tr><td>"Microphone required."</td><td>"Record voice notes that are turned into text."</td></tr></tbody></table></div>
+<h2>Set them in Expo</h2>
+<p>Set strings once in app.json so every build carries them. Many Expo modules take their text as plugin options.</p>
+<pre class="pf-pre"><code>{
+  "expo": {
+    "ios": {
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take photos of your clothes to add them to your wardrobe.",
+        "NSPhotoLibraryUsageDescription": "Choose photos of your clothes from your library.",
+        "NSLocationWhenInUseUsageDescription": "Show cafés near you on the map while the app is open."
+      }
+    },
+    "plugins": [
+      ["expo-image-picker", { "photosPermission": "Choose photos of your clothes from your library." }]
+    ]
+  }
+}</code></pre>
+<p>Search your native build or <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">ios/</code> folder for strings you didn't write. Some libraries add default text like "Allow $(PRODUCT_NAME) to access your camera", which is too vague.</p>
+<h2>Ask at the right moment</h2>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">Ask when the feature is used,</strong> not on the first launch. Asking for camera access before the person taps "Take photo" looks like collecting for its own sake.</li><li><strong style="color: #E8ECF1; font-weight: 600">Don't ask for permissions you don't use.</strong> Remove modules you no longer need. A leftover location or contacts library can add a permission the reviewer will question.</li><li><strong style="color: #E8ECF1; font-weight: 600">Use the limited picker.</strong> If people only choose a photo, <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">expo-image-picker</code> shows the system picker, which doesn't need full library access.</li><li><strong style="color: #E8ECF1; font-weight: 600">Handle "Don't Allow".</strong> The feature can show a short note and a button to open Settings, but the rest of the app must keep working.</li></ul>
+<h2>Checklist before you resubmit</h2>
+<ul class="pf-check"><li>Every purpose string names the feature and what the person gets</li><li>No permission is requested before its feature is used</li><li>Every requested permission is used by this build</li><li>The app works when each permission is declined</li><li>Nothing paid is locked behind granting data access</li></ul>
+<h2>Reply template</h2>
+<pre class="pf-pre"><code>Hello App Review team,
+
+Thank you for the review. We updated how the app requests access:
+- Camera: the purpose string now explains it is used to [feature].
+  Access is requested only when the user taps [button].
+- [Permission] has been removed because the app no longer uses it.
+The app continues to work if access is declined.
+
+Build [version (build)] includes these changes.</code></pre>
+<h2>Sources</h2>
+<ul><li><a href="https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage">App Review Guidelines, 5.1.1 Data Collection and Storage</a></li><li><a href="https://docs.expo.dev/versions/latest/sdk/imagepicker/">Expo ImagePicker</a></li></ul>
+</article>
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">BEFORE YOU RESUBMIT</p>
+<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The free scan flags vague or missing purpose strings and background location you may not need.</p>
+<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+</div>
+<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
+<a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a><a href="/guides/app-store-guideline-3-1-2-subscriptions" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 3.1.2 Subscriptions →</a><a href="/guides/app-store-guideline-2-1-app-completeness" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 2.1 App Completeness →</a><a href="/guides/app-store-guideline-5-1-1-v-account-deletion" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">5.1.1(v) Account deletion →</a><a href="/guides/app-store-guideline-4-8-login-services" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.8 Login Services →</a>
+<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
+</div>
+</aside>
+</div>
+</main>
+<footer style="border-top: 1px solid #161B22; background: #0A0D11">
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
+<span>PreflightPass is not affiliated with Apple or Google.</span>
+<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
+</div>
+</footer>
+</div>
+</body>
+</html>

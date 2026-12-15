@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guideline 4.8 Login Services | PreflightPass</title>
+<meta name="description" content="Guideline 4.8 Login Services: when you need Sign in with Apple. When Google or Facebook login needs a private alternative, the exceptions, and the Expo setup.">
+<link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-4-8-login-services">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:title" content="Guideline 4.8 Login Services | PreflightPass">
+<meta property="og:description" content="Guideline 4.8 Login Services: when you need Sign in with Apple. When Google or Facebook login needs a private alternative, the exceptions, and the Expo setup.">
+<meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-4-8-login-services">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07090C}
+a{color:#B8F35B}a:hover{color:#D4FF8A}
+a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
+.pf-card{transition:border-color .2s ease,transform .2s ease}
+.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
+.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
+.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
+.pf-art p{margin:0 0 16px}
+.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
+.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
+.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
+.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
+.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
+.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
+.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
+.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
+.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
+@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
+<header style="border-bottom: 1px solid #161B22">
+<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
+<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
+<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
+<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
+</div>
+</nav>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
+<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Apple</p>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FF7A7A">APPLE · 4.8</p>
+<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">Guideline 4.8 Login Services: when you need Sign in with Apple</h1>
+<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 15 December 2026 · Apps with third-party or social login</p>
+<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
+<p>Guideline 4.8 is about login. If your app's main sign-in uses a third-party or social login, such as Google or Facebook, Apple wants you to also offer an equivalent login that respects privacy. For most apps, the answer is to add Sign in with Apple.</p>
+<h2>What the rejection looks like</h2>
+<p>The message starts with "Guideline 4.8 - Design - Login Services". It usually says the app uses a third-party login service but doesn't offer an equivalent option with the privacy features Apple lists.</p>
+<h2>What Apple's guideline says</h2>
+<p>If your app uses a third-party or social login as its primary way to create or sign in to an account, it must also offer another login option that:</p>
+<ul><li>limits the data it collects to the person's name and email address</li><li>lets people keep their email address private when they set up the account</li><li>doesn't collect what people do in your app for advertising without their consent</li></ul>
+<p>Sign in with Apple meets all three, which is why it's the usual fix. Another service that meets all three also counts.</p>
+<h2>When you don't need it</h2>
+<p>Apple lists exceptions. You don't need another option if:</p>
+<ul><li>your app only uses your own company's account system (email and password, phone number)</li><li>it's an education, enterprise or business app that needs an existing account at an organization</li><li>it uses a government or industry-backed citizen ID</li><li>it's a client for one specific third-party service, where people must sign in to that service's account directly (for example, a client app for a particular email or social network)</li></ul>
+<p>Email-and-password only? 4.8 doesn't apply. "Continue with Google" next to email and password? It does.</p>
+<h2>Fix it in Expo</h2>
+<ol start="1"><li>Install the module: <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">npx expo install expo-apple-authentication</code></li><li>In app.json, set <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">"ios": { "usesAppleSignIn": true }</code>.</li><li>Turn on the Sign in with Apple capability for your App ID. EAS Build can sync capabilities for you.</li><li>Show Apple's official button with the same size and position as your other login buttons.</li></ol>
+<pre class="pf-pre"><code>import * as AppleAuthentication from 'expo-apple-authentication';
+
+&lt;AppleAuthentication.AppleAuthenticationButton
+  buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+  cornerRadius={8}
+  style=&#123;&#123; width: '100%', height: 48 &#125;&#125;
+  onPress={async () =&gt; {
+    const cred = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+    });
+    await api.post('/auth/apple', { identityToken: cred.identityToken, fullName: cred.fullName });
+  &#125;&#125;
+/&gt;</code></pre>
+<p>If you use Firebase, Supabase or Clerk, they all support Sign in with Apple. Pass the identity token to their Apple provider instead of your own endpoint.</p>
+<h2>Details reviewers notice</h2>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">Equal placement.</strong> Don't hide the Apple button below the fold or make it smaller than Google's.</li><li><strong style="color: #E8ECF1; font-weight: 600">Don't ask for more afterwards.</strong> If someone signs in with Apple and chooses to hide their email, don't then force them to enter a real email or phone number before they can use the app.</li><li><strong style="color: #E8ECF1; font-weight: 600">The name comes once.</strong> Apple only sends the person's name the first time they sign in. Save it then.</li><li><strong style="color: #E8ECF1; font-weight: 600">Private relay emails.</strong> Hidden emails end in <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">privaterelay.appleid.com</code>. To email those users, register your sending domain with Apple.</li><li><strong style="color: #E8ECF1; font-weight: 600">Deletion.</strong> When someone deletes their account, revoke their Apple tokens. See the account deletion guide.</li></ul>
+<h2>Reply template</h2>
+<pre class="pf-pre"><code>Hello App Review team,
+
+Thank you for the review. We have added Sign in with Apple as an equivalent
+login option, shown on the same screen and at the same size as
+Google sign-in. It collects only name and email and supports
+Hide My Email.
+
+Build [version (build)] includes this change.</code></pre>
+<h2>Sources</h2>
+<ul><li><a href="https://developer.apple.com/app-store/review/guidelines/#login-services">App Review Guidelines, 4.8 Login Services</a></li><li><a href="https://docs.expo.dev/versions/latest/sdk/apple-authentication/">Expo AppleAuthentication</a></li></ul>
+</article>
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">BEFORE YOU RESUBMIT</p>
+<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The free scan flags Google or Facebook login without Sign in with Apple.</p>
+<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+</div>
+<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
+<a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a><a href="/guides/app-store-guideline-3-1-2-subscriptions" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 3.1.2 Subscriptions →</a><a href="/guides/app-store-guideline-2-1-app-completeness" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 2.1 App Completeness →</a><a href="/guides/app-store-guideline-5-1-1-v-account-deletion" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">5.1.1(v) Account deletion →</a><a href="/guides/app-store-guideline-2-3-accurate-metadata" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 2.3 Accurate Metadata →</a>
+<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
+</div>
+</aside>
+</div>
+</main>
+<footer style="border-top: 1px solid #161B22; background: #0A0D11">
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
+<span>PreflightPass is not affiliated with Apple or Google.</span>
+<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
+</div>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Target API level 36 | PreflightPass</title>
+<meta name="description" content="Google Play target API level 36: fix the upload error in Expo and React Native. The current target API rule, what happens to older apps, and how to upgrade...">
+<link rel="canonical" href="https://preflightpass.dev/guides/google-play-target-api-level">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:title" content="Target API level 36 | PreflightPass">
+<meta property="og:description" content="Google Play target API level 36: fix the upload error in Expo and React Native. The current target API rule, what happens to older apps, and how to upgrade...">
+<meta property="og:url" content="https://preflightpass.dev/guides/google-play-target-api-level">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07090C}
+a{color:#B8F35B}a:hover{color:#D4FF8A}
+a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
+.pf-card{transition:border-color .2s ease,transform .2s ease}
+.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
+.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
+.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
+.pf-art p{margin:0 0 16px}
+.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
+.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
+.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
+.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
+.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
+.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
+.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
+.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
+.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
+@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
+<header style="border-bottom: 1px solid #161B22">
+<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
+<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
+<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
+<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
+</div>
+</nav>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
+<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Google Play</p>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F5A524">GOOGLE PLAY</p>
+<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">Google Play target API level 36: fix the upload error in Expo and React Native</h1>
+<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 15 December 2026 · Android apps on Google Play</p>
+<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
+<p>Google Play only accepts apps that target a recent version of Android. If your app's target API level is too low, Play Console blocks the release with an error, or warns that your app will stop reaching new users. This guide covers the current requirement and how to meet it in Expo and React Native.</p>
+<h2>What the error looks like</h2>
+<p>When you upload a build, Play Console says your app currently targets API level [N] and must target at least API level 36 to be submitted. You may also see a warning on the dashboard about the target API level deadline.</p>
+<h2>The current requirement</h2>
+<div class="pf-tw"><table><thead><tr><th>Apps</th><th>Must target</th></tr></thead><tbody><tr><td>New apps and updates (since 31 August 2026)</td><td>Android 16, API level 36, or higher</td></tr><tr><td>Wear OS and Android Automotive OS</td><td>API level 35 or higher</td></tr><tr><td>Android TV and Android XR</td><td>API level 34 or higher</td></tr><tr><td>Existing apps, to stay visible to new users on newer Android versions</td><td>API level 35 or higher</td></tr></tbody></table></div>
+<p>Apps that target API 34 or lower are only offered to people whose devices run that Android version or older. Your current users keep the app, but new users on newer phones won't find it.</p>
+<p>Google lets you request an extension to 1 November 2026 through Play Console.</p>
+<h2>Fix it in Expo</h2>
+<p>Expo SDK 54 and later support Android API level 36. React Native 0.81 targets API level 36 by default.</p>
+<ol start="1"><li><strong style="color: #E8ECF1; font-weight: 600">Upgrade the SDK.</strong> Run <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">npx expo install expo@latest</code>, then <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">npx expo install --fix</code>, and follow the upgrade guide for each SDK version you skip.</li><li><strong style="color: #E8ECF1; font-weight: 600">Or set the target directly</strong> with <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">expo-build-properties</code>, if your SDK supports it:</li></ol>
+<pre class="pf-pre"><code>{
+  "expo": {
+    "plugins": [
+      ["expo-build-properties", {
+        "android": { "compileSdkVersion": 36, "targetSdkVersion": 36 }
+      }]
+    ]
+  }
+}</code></pre>
+<ol start="3"><li><strong style="color: #E8ECF1; font-weight: 600">Rebuild</strong> with <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">eas build --platform android --profile production</code> and upload the new app bundle.</li></ol>
+<h2>Bare React Native</h2>
+<p>Set the values in <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">android/build.gradle</code>:</p>
+<pre class="pf-pre"><code>buildscript {
+  ext {
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+  }
+}</code></pre>
+<p>Upgrading React Native itself is safer than only raising the number. The React Native Upgrade Helper shows the file changes between versions.</p>
+<h2>What changes when you target a newer Android</h2>
+<p>Raising the target turns on newer Android behaviour for your app. Test these after the upgrade:</p>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">Edge-to-edge.</strong> Android 16 shows apps edge-to-edge with no way to opt out. Check that headers and bottom buttons aren't hidden behind system bars. Use safe-area insets.</li><li><strong style="color: #E8ECF1; font-weight: 600">Permissions and background work.</strong> Check notifications, foreground services, exact alarms and photo access on a real device.</li><li><strong style="color: #E8ECF1; font-weight: 600">Libraries.</strong> Old native libraries may not build with the new SDK. Update them first.</li></ul>
+<h2>Checklist</h2>
+<ul class="pf-check"><li>Target and compile SDK set to 36</li><li>All native libraries updated for your Expo or React Native version</li><li>Tested on an Android 16 device or emulator</li><li>Screens checked for edge-to-edge layout</li><li>App also supports 16 KB page sizes (see the related guide)</li></ul>
+<h2>Sources</h2>
+<ul><li><a href="https://developer.android.com/google/play/requirements/target-sdk">Meet Google Play's target API level requirement</a></li><li><a href="https://reactnative.dev/blog/2025/08/12/react-native-0.81">React Native 0.81 release notes</a></li><li><a href="https://docs.expo.dev/versions/latest/sdk/build-properties/">Expo BuildProperties</a></li></ul>
+</article>
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">BEFORE YOU RESUBMIT</p>
+<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The free scan checks your target SDK against Google Play's current requirement.</p>
+<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+</div>
+<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
+<a href="/guides/google-play-production-access" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Production access denied →</a><a href="/guides/google-play-data-safety" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Data safety form rejected →</a><a href="/guides/google-play-16-kb-page-size" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">16 KB page size →</a><a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a><a href="/guides/app-store-guideline-3-1-2-subscriptions" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 3.1.2 Subscriptions →</a>
+<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
+</div>
+</aside>
+</div>
+</main>
+<footer style="border-top: 1px solid #161B22; background: #0A0D11">
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
+<span>PreflightPass is not affiliated with Apple or Google.</span>
+<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
+</div>
+</footer>
+</div>
+</body>
+</html>

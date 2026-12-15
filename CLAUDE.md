@@ -9,6 +9,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - src/privacy.js: App Privacy and Data safety drafts from SDKs and code; required-reason API scan of node_modules
 - src/guidelines.js: every Apple guideline section and Google Play policy area, how each is covered (code, listing, question, AI review), questions and answers, readiness report
 - src/listing.js: store listing checks (EAS store.config.json, fastlane metadata, or pasted text)
+- src/stores.js: read-only App Store Connect (ES256 JWT) and Google Play (service account) access; key paths in ~/.preflightpass/stores.json; snapshot in .preflight/store-snapshot.json; console facts auto-answer readiness questions
 - src/review.js: mock_review brief and reviewer rubric for the host agent
 - src/rules.js: the rulebook. One object per rule: id, platform, guideline, severity (blocker/warning/info), confidence (high/medium/low), why, ignoreIf, verified date, run(project, profile) returning findings with file:line evidence and a fix
 - src/profile.js: detects what the app is (stores, auth, IAP, ads, AI, UGC, SDK versions) so rules only run where they apply
@@ -18,7 +19,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - test/run.js + test/fixtures: end-to-end test over a real MCP client (npm test)
 
 ## Rules for changes
-- Code never leaves the user's machine. No network calls in scans.
+- Code never leaves the user's machine. No network calls in scans. The only network calls are sync_stores/connect_stores, run on request, going straight to Apple and Google with the user's own read-only keys.
 - Every rule cites its guideline and carries a verified date; bump RULES_VERSION when rules change.
 - Prefer plain code checks over AI; keep results repeatable.
 - Avoid false alarms: test new rules against test/fixtures/good-app (should stay quiet) and bad-app.
@@ -29,5 +30,5 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 2. Add rules from Noman's own rejection history.
 3. Publish to npm as preflight-dev-mcp, then install with `npx -y preflight-dev-mcp`.
 4. Licence key for the paid tier (small price).
-5. Read App Store Connect settings with the user's API key (IAP attached, EULA, privacy URL).
+5. Done in 0.5.0: store sync. Next: test against a real App Store Connect and Play account; read build encryption and attached IAPs per version.
 6. Flutter and native rules.

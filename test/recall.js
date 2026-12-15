@@ -50,6 +50,7 @@ const CASES = {
   "login-first": (d) => { screen(d, "_layout.tsx", `import { Stack, Redirect } from "expo-router";\nexport default function Root() { const { session } = useAuth(); if (!session) return <Redirect href="/login" />; return <Stack />; }`); screen(d, "login.tsx", `export default () => <Text>Sign in</Text>;`); },
   "paywall-price": (d) => { write(d, "app/paywall.tsx", fs.readFileSync(path.join(d, "app/paywall.tsx"), "utf8").replace("$2.99/month, renews monthly", "Go Pro today" + "</Text><Text>{String(PACKAGE_TYPE.MONTHLY)}")); },
   "paywall-no-exit": (d) => { write(d, "app/paywall.tsx", fs.readFileSync(path.join(d, "app/paywall.tsx"), "utf8").replace(/router\.back\(\)|Not now/g, "x")); },
+  "revenuecat-keys": (d) => { write(d, "src/purchases.ts", `import Purchases from "react-native-purchases";\nconst KEYS = { ios: "", android: "goog_AbCdEfGhIjKlMnOp" };\nPurchases.configure({ apiKey: Platform.OS === "ios" ? KEYS.ios : KEYS.android });`); },
   "ipad-review": (d) => expo(d, (e) => { e.ios.supportsTablet = true; }),
 };
 

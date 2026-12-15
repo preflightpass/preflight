@@ -51,7 +51,7 @@ In your agent, inside an app project:
 - "Make the review packet. Demo account is review@myapp.com / Test1234"
 - "Apple rejected us, here's the message: ..."
 
-## What it checks (36 rules, dated 2026-12-15)
+## What it checks (37 rules, dated 2026-12-15)
 
 - **Build and upload:** iOS 26 SDK requirement (Expo SDK 54+), Google Play 16 KB page sizes, target API 36, privacy manifest, export compliance setting
 - **Completeness:** local or tunnel URLs in release code, premium unlocked in code, placeholder content, placeholder app name, website wrappers

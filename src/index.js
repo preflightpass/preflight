@@ -2,6 +2,7 @@
 // PreflightPass MCP server: App Store and Google Play rejection checks that run locally.
 import fs from "node:fs";
 import path from "node:path";
+import { ensurePreflightDir } from "./util.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -17,7 +18,7 @@ import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.5.2" });
+const server = new McpServer({ name: "preflightpass", version: "0.5.3" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 // Pointing at a monorepo works: tools read and write .preflight/ in the app folder inside it.
 const resolveRoot = (p) => appRoot(p || process.cwd()).root;
@@ -248,7 +249,7 @@ server.registerTool(
       let listing;
       if (apple || google) {
         listing = { source: null, apple: apple || {}, google: google || {} };
-        try { fs.mkdirSync(path.join(root, ".preflight"), { recursive: true }); fs.writeFileSync(path.join(root, ".preflight", "listing.json"), JSON.stringify({ apple: listing.apple, google: listing.google }, null, 2)); } catch {}
+        try { ensurePreflightDir(path.join(root, ".preflight")); fs.writeFileSync(path.join(root, ".preflight", "listing.json"), JSON.stringify({ apple: listing.apple, google: listing.google }, null, 2)); } catch {}
       } else {
         listing = listingFor(p.root);
         if (!listing) return text("No listing found in store.config.json, fastlane/metadata or earlier answers. Ask the developer to paste their App Store and/or Google Play listing (name, subtitle, description, keywords; Play title, short and full description), then call check_listing again with it.");

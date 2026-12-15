@@ -7,6 +7,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { scan, formatReport, writeIgnore, readIgnores, addWatch } from "./scan.js";
 import { mockReview } from "./review.js";
+import { checkListing, formatListing, listingFor } from "./listing.js";
+import { QUESTIONS, readAnswers, saveAnswers, formatReadiness } from "./guidelines.js";
 import { privacyForms } from "./privacy.js";
 import { loadProject } from "./project.js";
 import { detectProfile } from "./profile.js";
@@ -14,7 +16,7 @@ import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.3.0" });
+const server = new McpServer({ name: "preflightpass", version: "0.4.0" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const resolveRoot = (p) => path.resolve(p || process.cwd());
 
@@ -219,6 +221,78 @@ server.registerTool(
       return text(lines.join("\n"));
     } catch (e) {
       return { ...text(`Check failed: ${e.message}`), isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "check_listing",
+  {
+    title: "Check the store listing text",
+    description:
+      "Checks the App Store and Google Play listing text against the stores' metadata rules: length limits, other platforms named, brand and competitor names, promotional words in the title, keyword stuffing, testimonials, placeholder text, and features the listing claims that the code doesn't have. Reads store.config.json (EAS metadata) or fastlane/metadata automatically; otherwise pass the text. Ask the developer to paste their listing if none is found.",
+    inputSchema: {
+      project_path: z.string().optional(),
+      apple: z.object({ name: z.string().optional(), subtitle: z.string().optional(), description: z.string().optional(), keywords: z.string().optional(), promo: z.string().optional(), whatsNew: z.string().optional() }).optional(),
+      google: z.object({ name: z.string().optional().describe("Title"), short: z.string().optional().describe("Short description"), description: z.string().optional().describe("Full description") }).optional(),
+    },
+  },
+  async ({ project_path, apple, google }) => {
+    try {
+      const root = resolveRoot(project_path);
+      const p = loadProject(root); const pr = detectProfile(p);
+      let listing;
+      if (apple || google) {
+        listing = { source: null, apple: apple || {}, google: google || {} };
+        try { fs.mkdirSync(path.join(root, ".preflight"), { recursive: true }); fs.writeFileSync(path.join(root, ".preflight", "listing.json"), JSON.stringify({ apple: listing.apple, google: listing.google }, null, 2)); } catch {}
+      } else {
+        listing = listingFor(root);
+        if (!listing) return text("No listing found in store.config.json, fastlane/metadata or earlier answers. Ask the developer to paste their App Store and/or Google Play listing (name, subtitle, description, keywords; Play title, short and full description), then call check_listing again with it.");
+      }
+      return text(formatListing(listing, checkListing(listing, p, pr)));
+    } catch (e) {
+      return { ...text(`Listing check failed: ${e.message}`), isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "answer_questions",
+  {
+    title: "Save the developer's answers",
+    description: `Save answers to readiness questions for this app (stored in .preflight/answers.json). Only save what the developer actually told you. Question ids: ${QUESTIONS.map((q) => q.id).join(", ")}. Answers are "yes" or "no", or one of the listed options.`,
+    inputSchema: {
+      answers: z.record(z.string(), z.string()).describe('For example {"kids": "no", "money": "none"}'),
+      project_path: z.string().optional(),
+    },
+  },
+  async ({ answers, project_path }) => {
+    const unknown = Object.keys(answers).filter((k) => !QUESTIONS.some((q) => q.id === k));
+    if (unknown.length) return { ...text(`Unknown question id(s): ${unknown.join(", ")}`), isError: true };
+    const bad = Object.entries(answers).filter(([k, v]) => { const q = QUESTIONS.find((x) => x.id === k); return !(q.options || ["yes", "no"]).includes(v); });
+    if (bad.length) return { ...text(`Invalid answer(s): ${bad.map(([k, v]) => `${k}="${v}" (options: ${(QUESTIONS.find((q) => q.id === k).options || ["yes", "no"]).join(", ")})`).join("; ")}`), isError: true };
+    const all = saveAnswers(resolveRoot(project_path), answers);
+    return text(`Saved ${Object.keys(answers).length} answer(s); ${Object.keys(all).length} saved for this app. Run readiness_report to see the updated picture.`);
+  }
+);
+
+server.registerTool(
+  "readiness_report",
+  {
+    title: "Full readiness report: every guideline",
+    description:
+      "The complete picture before submitting: every App Store guideline section and every Google Play policy area for the stores this app targets, each marked Fix, Risk, Answer needed, AI review, Pass or N/A, using the code scan, the store listing check, the developer's saved answers and judgement areas for mock_review. Lists the questions still to ask. Ask the developer those questions in plain words, save the answers with answer_questions, then run this again. Use this when the developer asks if the app is ready, or wants a complete check rather than only code.",
+    inputSchema: { project_path: z.string().optional() },
+  },
+  async ({ project_path }) => {
+    try {
+      const root = resolveRoot(project_path);
+      const res = scan(root, { remember: false });
+      const listing = listingFor(root);
+      const issues = listing ? checkListing(listing, res.project, res.profile) : null;
+      return text(formatReadiness(res, issues, readAnswers(root)));
+    } catch (e) {
+      return { ...text(`Readiness report failed: ${e.message}`), isError: true };
     }
   }
 );

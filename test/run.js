@@ -56,3 +56,18 @@ console.log("\nGOOD APP verdict:", goodScan.split("## Verdict")[1].split("\n").s
 console.log("GOOD APP findings:", (goodScan.match(/^### /gm) || []).length);
 fs.rmSync(`${good}/.preflight`, { recursive: true, force: true });
 await c2.close();
+
+// ---- readiness ----
+const c3 = new Client({ name: "test3", version: "1.0.0" });
+await c3.connect(new StdioClientTransport({ command: "node", args: ["src/index.js"] }));
+const call3 = async (name, args) => (await c3.callTool({ name, arguments: args })).content[0].text;
+const lst = await call3("check_listing", { project_path: app, apple: { name: "SnapFit - Best AI Outfit App like ChatGPT", subtitle: "Free Android stylist", keywords: "outfit,ai,outfit,chatgpt" }, google: { name: "SnapFit #1 FREE Outfit", short: "Best outfit app", description: "\"Love it!\" - Sarah" } });
+console.log("\nLISTING fixes:", (lst.match(/^- \*\*/gm) || []).length);
+const ans = await call3("answer_questions", { project_path: app, answers: { kids: "no", money: "none", category: "none" } });
+console.log("ANSWERS:", ans.split(";")[0]);
+const badAns = await c3.callTool({ name: "answer_questions", arguments: { project_path: app, answers: { kids: "maybe" } } });
+console.log("BAD ANSWER rejected:", badAns.isError === true);
+const ready = await call3("readiness_report", { project_path: app });
+console.log("READINESS:", ready.split("\n").filter((l) => l.startsWith("## ")).join(" | "));
+fs.rmSync(`${app}/.preflight`, { recursive: true, force: true });
+await c3.close();

@@ -17,7 +17,7 @@ import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.5.0" });
+const server = new McpServer({ name: "preflightpass", version: "0.5.1" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const resolveRoot = (p) => path.resolve(p || process.cwd());
 

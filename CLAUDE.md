@@ -26,7 +26,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - Never ask for App Store Connect or Play Console passwords. Future console checks use the user's own read-only API keys, stored locally.
 
 ## Next
-1. Keep testing on real apps (Draip, critter-city-taxi done for 0.3.0) and fix false positives/negatives.
+1. Keep testing on real apps (Draip, critter-city-taxi done for 0.3.0; Bluesky, Expensify, Mattermost, Artsy eigen, Rainbow swept for 0.5.1) and fix false positives/negatives.
 2. Add rules from Noman's own rejection history.
 3. Publish to npm as preflight-dev-mcp, then install with `npx -y preflight-dev-mcp`.
 4. Licence key for the paid tier (small price).

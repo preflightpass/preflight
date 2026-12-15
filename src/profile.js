@@ -49,6 +49,7 @@ export function detectProfile(p) {
     auth: has("auth"),
     thirdPartyLogin: hasDep(p, ...DEPS.thirdPartyLogin),
     iap: has("iap"),
+    subscriptions: has("iap") && grep(p, /\$rc_(monthly|annual|weekly|six_month|three_month|lifetime)|PACKAGE_TYPE\.(MONTHLY|ANNUAL|WEEKLY|SIX_MONTH|THREE_MONTH)|subscriptionPeriod|auto-?renew|\bper (week|month|year)\b|\/\s?(week|month|year|mo|yr)\b|free trial|requestSubscription|subscription(s)? (plan|group)|\b(monthly|yearly|annual|weekly) (plan|subscription)/i, { limit: 1, code: true }).length > 0,
     hostedPaywall: hasDep(p, "react-native-purchases-ui").length > 0,
     ads: has("ads"),
     tracking: hasDep(p, ...DEPS.tracking),

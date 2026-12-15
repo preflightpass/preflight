@@ -18,7 +18,7 @@ const PERMISSION_MAP = [
   { deps: ["expo-image-picker", "react-native-image-picker", "react-native-image-crop-picker", "expo-media-library"], key: "NSPhotoLibraryUsageDescription", plugin: "photosPermission", what: "photo library" },
   { deps: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation"], key: "NSLocationWhenInUseUsageDescription", plugin: "locationWhenInUsePermission", what: "location" },
   { deps: ["expo-contacts", "react-native-contacts"], key: "NSContactsUsageDescription", plugin: "contactsPermission", what: "contacts" },
-  { deps: ["expo-audio", "expo-av", "react-native-audio-recorder-player", "@react-native-voice/voice"], key: "NSMicrophoneUsageDescription", plugin: "microphonePermission", what: "microphone" },
+  { deps: ["expo-audio", "expo-av", "react-native-audio-recorder-player", "@react-native-voice/voice"], key: "NSMicrophoneUsageDescription", plugin: "microphonePermission", what: "microphone", use: /useAudioRecorder|Audio\.Recording|requestRecordingPermissionsAsync|startRecording|AudioRecorder|Voice\.start|getUserMedia/ },
   { deps: ["expo-calendar", "react-native-calendar-events"], key: "NSCalendarsUsageDescription", plugin: "calendarPermission", what: "calendar" },
   { deps: ["expo-local-authentication", "react-native-biometrics"], key: "NSFaceIDUsageDescription", plugin: "faceIDPermission", what: "Face ID" },
   { deps: ["expo-tracking-transparency", "react-native-tracking-transparency"], key: "NSUserTrackingUsageDescription", plugin: "userTrackingPermission", what: "tracking" },
@@ -223,6 +223,11 @@ export const RULES = [
       for (const map of PERMISSION_MAP) {
         const used = hasDep(p, ...map.deps); if (!used.length) continue;
         const v = texts[map.key] || texts[`plugin:${map.plugin}`];
+        // Playback-only libraries (audio) don't need the permission unless the code records.
+        if (map.use && !grep(p, map.use, { limit: 1, code: true }).length) {
+          if (v && isVague(v.value)) out.push({ message: `${map.key} is set to "${v.value}", but the app doesn't seem to record. Apple may ask why it's there.`, evidence: [{ file: v.file, text: v.value }], fix: `If the app never records, turn the permission off in the ${used[0]} plugin options (or remove the key); otherwise make the text specific.`, severity: "warning", confidence: "low" });
+          continue;
+        }
         if (!v) out.push({ message: `Uses ${used.join(", ")} (${map.what}) but no ${map.key} text was found, so a generic default may be shown.`, evidence: pkgEv(used), fix: `Add a specific ${map.key} (or the plugin's "${map.plugin}" option): what it's for, with an example.` });
         else if (isVague(v.value)) out.push({ message: `${map.key} is too vague: "${v.value}".`, evidence: [{ file: v.file, text: v.value }], fix: "Name the feature and why, e.g. \"Take a photo of your outfit to add it to your wardrobe.\"", confidence: "high" });
       }
@@ -387,7 +392,7 @@ export const RULES = [
     why: "Apple checks that the paywall shows each plan's name, length and price, plus working Terms (EULA) and Privacy links.",
     ignoreIf: "the links are in a component this scan can't see; check the paywall on a device.",
     run(p, pr) {
-      if (!pr.iap) return [];
+      if (!pr.iap || !pr.subscriptions) return [];
       const paywall = p.sources.filter((s) => /\.(t|j)sx$/.test(s.file) && /<[A-Z]\w*[\s/>]/.test(s.text) && (/paywall|subscri|upgrade|premium|purchase|pro\b/i.test(s.file) || /Purchases\.(purchase|getOfferings)|RevenueCatUI|presentPaywall|requestSubscription|purchaseProduct/.test(s.text)));
       if (pr.hostedPaywall && grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }).length) {
         return [{ message: "Uses a RevenueCat hosted paywall; its links and price text come from the RevenueCat dashboard.", evidence: grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }), fix: "In the RevenueCat paywall editor, show Terms and Privacy links and keep the billed price at least as prominent as any trial.", severity: "info", confidence: "high" }];
@@ -509,7 +514,7 @@ export const RULES = [
     why: "Apple requires the paywall to show what people will be billed and how often, clearly, before they subscribe.",
     ignoreIf: "the price and period come from a child component this scan didn't read; check the paywall on a device.",
     run(p, pr) {
-      if (!pr.iap) return [];
+      if (!pr.iap || !pr.subscriptions) return [];
       const out = [];
       for (const w of appMap(p).paywalls) {
         if (w.hosted || !w.ui) continue;

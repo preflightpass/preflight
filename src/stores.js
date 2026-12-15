@@ -147,7 +147,7 @@ export function writeSnapshot(root, snap) {
 // Turns console facts into answers for the readiness questions, so the developer isn't asked.
 const GOOD_PRODUCT = ["READY_TO_SUBMIT", "WAITING_FOR_REVIEW", "IN_REVIEW", "APPROVED", "READY_FOR_SALE"];
 export function derivedAnswers(snap, pr) {
-  const a = {}; const why = {};
+  const a = {}; const why = {}; const hints = {};
   const ap = snap?.apple; const gp = snap?.google;
   if (ap?.found) {
     const L = ap.listing || {};
@@ -168,9 +168,17 @@ export function derivedAnswers(snap, pr) {
   if (gp?.found) {
     const live = (gp.tracks || []).find((t) => t.track === "production" && t.releases.some((r) => r.status === "completed" || r.status === "inProgress"));
     if (live) { a.playTesting = "no"; why.playTesting = "The app already has a production release on Google Play."; }
+    else {
+      // Closed testing runs on "alpha" or on a custom track (Play Console's "Closed testing" tracks get their own names).
+      const closed = (gp.tracks || []).filter((t) => !["production", "beta", "internal"].includes(t.track) && t.releases.some((r) => r.status === "completed" || r.status === "inProgress"));
+      if (closed.length) {
+        const r = closed[0].releases.find((x) => x.status === "completed" || x.status === "inProgress");
+        hints.playTesting = `Play Console shows a closed test on track "${closed[0].track}" (${r.name || `build ${r.versionCodes?.join(",")}`}, ${r.status === "completed" ? "fully rolled out" : "rolling out"}). Google's API doesn't share the account type or tester count: if this is a personal account made after 13 November 2023, check Play Console > Test and release > Closed testing for 12 testers opted in, and count 14 days from when the 12th joined.`;
+      } else if ((gp.tracks || []).length) hints.playTesting = "No closed test with a release yet. New personal accounts need one with 12 testers for 14 days before production.";
+    }
     if (!gp.details?.contactEmail) { a.support = "no"; why.support = "Google Play has no contact email set."; }
   }
-  return { answers: a, why };
+  return { answers: a, why, hints };
 }
 
 export const GUIDE_URL = "https://preflightpass.dev/guides/connect-app-store-connect-and-google-play";

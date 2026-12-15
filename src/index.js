@@ -18,7 +18,7 @@ import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.5.4" });
+const server = new McpServer({ name: "preflightpass", version: "0.5.5" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 // Pointing at a monorepo works: tools read and write .preflight/ in the app folder inside it.
 const resolveRoot = (p) => appRoot(p || process.cwd()).root;
@@ -297,9 +297,9 @@ server.registerTool(
       const listing = listingFor(res.project.root);
       const issues = listing ? checkListing(listing, res.project, res.profile) : null;
       const snap = readSnapshot(root);
-      const d = snap ? derivedAnswers(snap, res.profile) : { answers: {}, why: {} };
+      const d = snap ? derivedAnswers(snap, res.profile) : { answers: {}, why: {}, hints: {} };
       const synced = snap ? `${[snap.apple?.found && "App Store Connect", snap.google?.found && "Google Play Console"].filter(Boolean).join(" and ") || "the stores"} on ${String(snap.synced).slice(0, 10)}` : null;
-      return text(formatReadiness(res, issues, { ...readAnswers(root), ...d.answers }, d.why, synced));
+      return text(formatReadiness(res, issues, { ...readAnswers(root), ...d.answers }, d.why, synced, d.hints));
     } catch (e) {
       return { ...text(`Readiness report failed: ${e.message}`), isError: true };
     }

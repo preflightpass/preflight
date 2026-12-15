@@ -1,0 +1,1 @@
+{"name": "snapfit", "dependencies": {"expo": "~52.0.0", "react-native": "0.76.0", "expo-camera": "*", "expo-image-picker": "*", "@supabase/supabase-js": "*", "@react-native-google-signin/google-signin": "*", "react-native-purchases": "*", "openai": "*", "react-native-google-mobile-ads": "*", "@react-native-firebase/analytics": "*", "react-native-webview": "*"}}

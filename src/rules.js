@@ -1,0 +1,468 @@
+// The rulebook. Plain code checks, so results are repeatable and run offline.
+// Each rule: id, platform (ios | android | both), guideline, title, severity (blocker | warning | info),
+// confidence (high | medium | low: how sure the code signal is), why (what happens if ignored),
+// ignoreIf (when it is genuinely fine), verified date, and run(project, profile) -> findings.
+import { grep, hasDep } from "./project.js";
+import { DEPS } from "./profile.js";
+
+export const RULES_VERSION = "2026-12-15";
+const V = "2026-12-15";
+
+// ---------- helpers ----------
+const PERMISSION_MAP = [
+  { deps: ["expo-camera", "react-native-vision-camera", "react-native-camera"], key: "NSCameraUsageDescription", plugin: "cameraPermission", what: "camera" },
+  { deps: ["expo-image-picker", "react-native-image-picker", "react-native-image-crop-picker", "expo-media-library"], key: "NSPhotoLibraryUsageDescription", plugin: "photosPermission", what: "photo library" },
+  { deps: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation"], key: "NSLocationWhenInUseUsageDescription", plugin: "locationWhenInUsePermission", what: "location" },
+  { deps: ["expo-contacts", "react-native-contacts"], key: "NSContactsUsageDescription", plugin: "contactsPermission", what: "contacts" },
+  { deps: ["expo-audio", "expo-av", "react-native-audio-recorder-player", "@react-native-voice/voice"], key: "NSMicrophoneUsageDescription", plugin: "microphonePermission", what: "microphone" },
+  { deps: ["expo-calendar", "react-native-calendar-events"], key: "NSCalendarsUsageDescription", plugin: "calendarPermission", what: "calendar" },
+  { deps: ["expo-local-authentication", "react-native-biometrics"], key: "NSFaceIDUsageDescription", plugin: "faceIDPermission", what: "Face ID" },
+  { deps: ["expo-tracking-transparency", "react-native-tracking-transparency"], key: "NSUserTrackingUsageDescription", plugin: "userTrackingPermission", what: "tracking" },
+  { deps: ["react-native-health", "@kingstinct/react-native-healthkit"], key: "NSHealthShareUsageDescription", plugin: "healthSharePermission", what: "health data" },
+];
+const VAGUE = [/allow \$\(PRODUCT_NAME\) to access/i, /^this app (needs|requires|uses)/i, /^(needed|required|access|permission)\.?$/i, /for (app )?functionality/i];
+const isVague = (s) => !s || s.length < 25 || VAGUE.some((r) => r.test(s));
+
+function permissionTexts(p) {
+  const found = {};
+  const add = (k, v, file) => { if (!found[k]) found[k] = { value: v, file }; };
+  if (p.infoPlist?.text) {
+    const re = /<key>(NS\w+UsageDescription)<\/key>\s*<string>([\s\S]*?)<\/string>/g;
+    let m; while ((m = re.exec(p.infoPlist.text))) add(m[1], m[2].trim(), p.infoPlist.file);
+  }
+  const cfg = p.appConfigText || ""; let m;
+  const re1 = /["']?(NS\w+UsageDescription)["']?\s*:\s*["'`]([^"'`]*)["'`]/g;
+  while ((m = re1.exec(cfg))) add(m[1], m[2].trim(), p.appConfigFile);
+  const re2 = /["']?(\w+Permission)["']?\s*:\s*["'`]([^"'`]*)["'`]/g;
+  while ((m = re2.exec(cfg))) add(`plugin:${m[1]}`, m[2].trim(), p.appConfigFile);
+  return found;
+}
+
+const SENSITIVE_ANDROID = {
+  "android.permission.READ_SMS": "SMS and Call Log policy: needs a declaration form and is rarely approved",
+  "android.permission.RECEIVE_SMS": "SMS and Call Log policy: needs a declaration form",
+  "android.permission.SEND_SMS": "SMS and Call Log policy: needs a declaration form",
+  "android.permission.READ_CALL_LOG": "SMS and Call Log policy: needs a declaration form",
+  "android.permission.ACCESS_BACKGROUND_LOCATION": "Background location: needs a declaration, an in-app prominent disclosure and a review video",
+  "android.permission.QUERY_ALL_PACKAGES": "Package visibility policy: needs a declaration and a core use case",
+  "android.permission.MANAGE_EXTERNAL_STORAGE": "All files access: needs a declaration and is rarely approved",
+  "android.permission.REQUEST_INSTALL_PACKAGES": "Request install packages policy: needs a declaration",
+  "android.permission.SYSTEM_ALERT_WINDOW": "Draws over other apps: reviewers look for a clear core use",
+  "android.permission.USE_EXACT_ALARM": "Exact alarm policy: only for alarm, timer and calendar apps",
+  "android.permission.SCHEDULE_EXACT_ALARM": "Exact alarms: declare the use in Play Console; most apps should use inexact alarms",
+  "android.permission.FOREGROUND_SERVICE_LOCATION": "Foreground service type: declare it in Play Console with a video",
+  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK": "Foreground service type: declare it in Play Console",
+  "android.permission.FOREGROUND_SERVICE_DATA_SYNC": "Foreground service type: declare it in Play Console",
+  "android.permission.READ_MEDIA_IMAGES": "Photo and video permissions policy: use the photo picker unless broad media access is core",
+  "android.permission.READ_MEDIA_VIDEO": "Photo and video permissions policy: use the photo picker unless broad media access is core",
+  "android.permission.BIND_ACCESSIBILITY_SERVICE": "Accessibility API policy: needs a declaration and a strict core use",
+};
+function androidPermissions(p) {
+  const set = new Map();
+  const add = (perm, file) => { if (!set.has(perm)) set.set(perm, file); };
+  if (p.manifest?.text) {
+    const re = /android:name="(android\.permission\.[A-Z_.]+|com\.google\.android\.gms\.permission\.AD_ID)"/g;
+    let m; while ((m = re.exec(p.manifest.text))) add(m[1], p.manifest.file);
+  }
+  const block = (p.appConfigText.match(/["']?android["']?\s*:\s*\{[\s\S]*?["']?permissions["']?\s*:\s*\[([\s\S]*?)\]/) || [])[1] || "";
+  const re2 = /["']((?:android\.permission\.)?[A-Z][A-Z_]{5,}|com\.google\.android\.gms\.permission\.AD_ID)["']/g;
+  let m; while ((m = re2.exec(block))) add(m[1].includes(".") ? m[1] : `android.permission.${m[1]}`, p.appConfigFile);
+  return set;
+}
+function targetSdk(p) {
+  for (const g of p.gradle) { const m = g.text.match(/targetSdk(?:Version)?\s*[=:]?\s*(\d{2})/); if (m) return { value: +m[1], file: g.file }; }
+  const m = p.appConfigText.match(/targetSdkVersion["']?\s*:\s*(\d{2})/);
+  return m ? { value: +m[1], file: p.appConfigFile } : null;
+}
+const infoText = (p) => (p.appConfigText || "") + "\n" + (p.infoPlist?.text || "");
+const pkgEv = (list) => [{ file: "package.json", text: list.join(", ") }];
+
+// ---------- rules ----------
+export const RULES = [
+  // ===== Build and upload requirements =====
+  {
+    id: "ios-sdk-26", platform: "ios", guideline: "App Store Connect upload requirement (iOS 26 SDK, April 2026)",
+    title: "Expo SDK too old to build with the required iOS 26 SDK", severity: "blocker", confidence: "medium", verified: V,
+    why: "Since April 2026, uploads must be built with Xcode 26 and the iOS 26 SDK. Older Expo SDKs often fail to build there or are refused at upload.",
+    ignoreIf: "you already build with Xcode 26 (for example a custom EAS image) and the upload succeeds.",
+    run(p, pr) {
+      if (p.framework !== "expo" || !pr.expoSdk || pr.expoSdk.major >= 54) return [];
+      return [{ message: `This project uses Expo SDK ${pr.expoSdk.major}. Expo recommends SDK 54 or later for the iOS 26 SDK requirement.`, evidence: [{ file: "package.json", text: `expo ${pr.expoSdk.raw}` }], fix: "Upgrade to Expo SDK 54 or later (npx expo install expo@latest && npx expo install --fix), then rebuild with EAS." }];
+    },
+  },
+  {
+    id: "android-16kb", platform: "android", guideline: "Google Play 16 KB page size requirement",
+    title: "Native libraries may not support 16 KB memory pages", severity: "blocker", confidence: "medium", verified: V,
+    why: "Since 1 November 2025, new apps and updates targeting Android 15+ must support 16 KB page sizes, or Play refuses the release.",
+    ignoreIf: "Play Console's App bundle explorer shows your bundle as 16 KB compatible.",
+    run(p, pr) {
+      const out = [];
+      if (p.framework === "expo" && pr.expoSdk) {
+        const e = pr.expoSdk;
+        if (e.major < 53 || (e.major === 53 && e.minor === 0 && e.patch < 14)) out.push({ message: `Expo ${e.raw} is older than the first version with 16 KB support (expo 53.0.14).`, evidence: [{ file: "package.json", text: `expo ${e.raw}` }], fix: "Upgrade to Expo SDK 53 (53.0.14+) or later and run npx expo install --fix. Check other native libraries too." });
+      } else if (pr.reactNative && pr.reactNative.major === 0 && pr.reactNative.minor < 77) {
+        out.push({ message: `React Native ${pr.reactNative.raw} predates built-in 16 KB support.`, evidence: [{ file: "package.json", text: `react-native ${pr.reactNative.raw}` }], fix: "Upgrade React Native (0.77 or later) and update native libraries, then check the bundle in Play Console." });
+      }
+      return out;
+    },
+  },
+  {
+    id: "android-target-sdk", platform: "android", guideline: "Google Play target API level",
+    title: "Target SDK below what Google Play requires", severity: "blocker", confidence: "high", verified: V,
+    why: "Since 31 August 2026, new apps and updates must target Android 16 (API 36) or Play won't accept them.",
+    ignoreIf: "you were granted an extension in Play Console and it hasn't expired.",
+    run(p) {
+      const t = targetSdk(p); if (!t || t.value >= 36) return [];
+      return [{ message: `targetSdk is ${t.value}; Google Play requires 36 or higher.`, evidence: [{ file: t.file, text: `targetSdk ${t.value}` }], fix: "Raise targetSdk to 36 (Expo: a current SDK or expo-build-properties android.targetSdkVersion) and test edge-to-edge and permission changes." }];
+    },
+  },
+  {
+    id: "privacy-manifest", platform: "ios", guideline: "Apple ITMS-91053 / ITMS-91061 (upload checks)",
+    title: "No privacy manifest found", severity: "warning", confidence: "medium", verified: V,
+    why: "Uploads using required-reason APIs get ITMS-91053 warnings; some SDKs without manifests block the upload with ITMS-91061.",
+    ignoreIf: "your Expo SDK and libraries generate the manifest for you and your last upload had no ITMS-91053/91061 email.",
+    run(p) {
+      if (["flutter", "unknown"].includes(p.framework) || p.privacyManifest || /privacyManifests/.test(p.appConfigText)) return [];
+      return [{ message: "No PrivacyInfo.xcprivacy in ios/ and no ios.privacyManifests in the Expo config.", evidence: [], fix: "Add ios.privacyManifests to app.json with NSPrivacyAccessedAPITypes (UserDefaults CA92.1, FileTimestamp C617.1, SystemBootTime 35F9.1, DiskSpace E174.1 as needed), and update SDKs to versions that ship manifests." }];
+    },
+  },
+  {
+    id: "export-compliance", platform: "ios", guideline: "App Store Connect export compliance",
+    title: "Encryption declaration not set", severity: "info", confidence: "high", verified: V,
+    why: "Without it, App Store Connect asks the export compliance question for every build, and the build waits until someone answers.",
+    ignoreIf: "your app uses non-exempt encryption (custom cryptography beyond HTTPS); then answer the questions properly instead.",
+    run(p) {
+      if (/ITSAppUsesNonExemptEncryption|usesNonExemptEncryption/.test(infoText(p))) return [];
+      return [{ message: "No ITSAppUsesNonExemptEncryption / ios.config.usesNonExemptEncryption setting found.", evidence: [], fix: "If the app only uses HTTPS and standard OS encryption, set ios.config.usesNonExemptEncryption: false in app.json (or ITSAppUsesNonExemptEncryption = NO in Info.plist)." }];
+    },
+  },
+
+  // ===== App completeness =====
+  {
+    id: "dev-urls", platform: "both", guideline: "Apple 2.1 (App Completeness)",
+    title: "Development or local server addresses in the app", severity: "blocker", confidence: "medium", verified: V,
+    why: "If the release build calls a local or tunnel address, the reviewer sees broken screens and rejects under 2.1.",
+    ignoreIf: "these addresses only run in development (inside if (__DEV__) or a dev-only config).",
+    run(p) {
+      const hits = grep(p, /https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|[a-z0-9-]+\.ngrok(-free)?\.(io|app)|[a-z0-9-]+\.loca\.lt)/i, { limit: 5 });
+      if (!hits.length) return [];
+      return [{ message: "The code contains local, LAN or tunnel URLs. Reviewers can't reach these.", evidence: hits, fix: "Point release builds at your production API (use an env variable per EAS profile) and keep local URLs behind __DEV__." }];
+    },
+  },
+  {
+    id: "hardcoded-unlock", platform: "both", guideline: "Apple 2.1 / 3.1.1",
+    title: "Premium unlocked in code, or purchases left as a TODO", severity: "blocker", confidence: "high", verified: V,
+    why: "Reviewers test purchases. Content unlocked without paying, or a purchase button that does nothing, is rejected.",
+    ignoreIf: "the flag is only used in tests or a dev-only build.",
+    run(p) {
+      const hits = grep(p, /\b(isPro|isPremium|hasPro|isSubscribed|isPaid|unlocked)\s*[:=]\s*true\b|TODO.*(storekit|revenuecat|purchase|paywall|iap)/i, { limit: 5 });
+      if (!hits.length) return [];
+      return [{ message: "Premium looks switched on by hand, or purchase code was left unfinished.", evidence: hits, fix: "Wire the flag to the real purchase result (e.g. RevenueCat customerInfo.entitlements.active) and remove debug unlocks from release builds." }];
+    },
+  },
+  {
+    id: "placeholder-content", platform: "both", guideline: "Apple 2.1 and 2.3.3",
+    title: "Placeholder or unfinished content", severity: "warning", confidence: "medium", verified: V,
+    why: "Apps that feel unfinished are rejected for completeness or inaccurate metadata.",
+    ignoreIf: "the text only appears in dev screens, tests, or as an input placeholder hint.",
+    run(p) {
+      const hits = grep(p, /lorem ipsum|coming soon|placeholder text|test@test|\bTBD\b|under construction/i, { limit: 6 });
+      if (!hits.length) return [];
+      return [{ message: "Placeholder or unfinished text found.", evidence: hits, fix: "Replace with real content or hide the screen until it's finished." }];
+    },
+  },
+  {
+    id: "app-name", platform: "both", guideline: "Apple 2.3 (Accurate Metadata) / Google Play metadata policy",
+    title: "App name looks like a placeholder or test build", severity: "warning", confidence: "high", verified: V,
+    why: "Names like \"my-app\" or containing \"test\" or \"beta\" read as unfinished and conflict with metadata rules.",
+    ignoreIf: "the store listing uses a different, final name and this is only the project name.",
+    run(p, pr) {
+      const n = pr.name || "";
+      if (!n || !/^(my-?app|app|untitled|expo-?app|new-?app)$|\b(test|beta|demo|debug)\b/i.test(n)) return [];
+      return [{ message: `The app name is "${n}".`, evidence: [{ file: p.appConfigFile || "package.json", text: n }], fix: "Set the final display name (expo.name) that matches your store listing." }];
+    },
+  },
+  {
+    id: "web-wrapper", platform: "ios", guideline: "Apple 4.2 (Minimum Functionality)",
+    title: "App may be a thin wrapper around a website", severity: "warning", confidence: "low", verified: V,
+    why: "Apple rejects apps that are mainly a repackaged website.",
+    ignoreIf: "the WebView is a small part of the app (help pages, checkout for physical goods) and the core features are native.",
+    run(p) {
+      if (!hasDep(p, "react-native-webview").length) return [];
+      const remote = grep(p, /<WebView[\s\S]{0,200}?uri:\s*["'`]https?:\/\//, { limit: 3 });
+      const screens = p.sources.filter((s) => /\/(app|screens|src\/screens)\//.test(s.file) && /\.(t|j)sx$/.test(s.file)).length;
+      if (!remote.length || screens > 8) return [];
+      return [{ message: `A WebView loads a remote site and the app has only about ${screens} screens.`, evidence: remote, fix: "Make the core feature native, and explain in review notes what the app does that the website can't." }];
+    },
+  },
+
+  // ===== Privacy and data =====
+  {
+    id: "ios-purpose-strings", platform: "ios", guideline: "Apple 5.1.1(ii)",
+    title: "Permission purpose strings missing or vague", severity: "blocker", confidence: "medium", verified: V,
+    why: "Apple rejects permission prompts that don't explain clearly why the app needs access.",
+    ignoreIf: "the library is installed but the app never asks for that permission.",
+    run(p) {
+      const texts = permissionTexts(p); const out = [];
+      for (const map of PERMISSION_MAP) {
+        const used = hasDep(p, ...map.deps); if (!used.length) continue;
+        const v = texts[map.key] || texts[`plugin:${map.plugin}`];
+        if (!v) out.push({ message: `Uses ${used.join(", ")} (${map.what}) but no ${map.key} text was found, so a generic default may be shown.`, evidence: pkgEv(used), fix: `Add a specific ${map.key} (or the plugin's "${map.plugin}" option): what it's for, with an example.` });
+        else if (isVague(v.value)) out.push({ message: `${map.key} is too vague: "${v.value}".`, evidence: [{ file: v.file, text: v.value }], fix: "Name the feature and why, e.g. \"Take a photo of your outfit to add it to your wardrobe.\"", confidence: "high" });
+      }
+      return out;
+    },
+  },
+  {
+    id: "location-always", platform: "both", guideline: "Apple 5.1.1 / Google Play background location policy",
+    title: "Background location without the required setup", severity: "warning", confidence: "medium", verified: V,
+    why: "Background location needs extra purpose text on iOS and a declaration, prominent disclosure and video on Google Play. Reviewers reject it when the use isn't clear.",
+    ignoreIf: "the app only uses location while it's open.",
+    run(p) {
+      const bg = grep(p, /startLocationUpdatesAsync|startGeofencingAsync|isIosBackgroundLocationEnabled|isAndroidBackgroundLocationEnabled|BackgroundGeolocation/, { limit: 3 });
+      if (!bg.length) return [];
+      const always = /NSLocationAlwaysAndWhenInUseUsageDescription|locationAlwaysAndWhenInUsePermission/.test(infoText(p));
+      return [{ message: `The app tracks location in the background${always ? "" : " but no \"Always\" purpose string was found"}.`, evidence: bg, fix: "Add NSLocationAlwaysAndWhenInUseUsageDescription, show an in-app disclosure before asking, and prepare the Play Console declaration and video. Ask yourself whether foreground location is enough." }];
+    },
+  },
+  {
+    id: "health-data", platform: "both", guideline: "Apple 5.1.3 (Health) / Google Play Health apps policy",
+    title: "Health data access needs extra care", severity: "warning", confidence: "medium", verified: V,
+    why: "Health data has strict rules: clear purpose text, no advertising use, no storing it in iCloud, and a Health apps declaration on Google Play.",
+    ignoreIf: "the health library is installed but not used in this release.",
+    run(p, pr) {
+      if (!pr.health) return [];
+      const write = /NSHealthUpdateUsageDescription|healthUpdatePermission/.test(infoText(p));
+      return [{ message: `Uses ${hasDep(p, ...DEPS.health).join(", ")}${write ? "" : "; no NSHealthUpdateUsageDescription found (needed if you write data)"}.`, evidence: pkgEv(hasDep(p, ...DEPS.health)), fix: "Add both Health purpose strings, keep health data out of ads and iCloud, enable the HealthKit capability, and complete Play Console's Health apps declaration (and Health Connect permissions) for Android." }];
+    },
+  },
+  {
+    id: "account-deletion", platform: "both", guideline: "Apple 5.1.1(v) and Google Play account deletion policy",
+    title: "Accounts can be created but no in-app account deletion found", severity: "blocker", confidence: "medium", verified: V,
+    why: "Both stores require apps that let users create accounts to let them delete them. Google also needs a web link for deletion requests.",
+    ignoreIf: "users can't create accounts in the app (for example staff log in with accounts made elsewhere).",
+    run(p, pr) {
+      if (!pr.auth) return [];
+      const signup = grep(p, /(createUser|signUp|sign_up|register\(|createUserWithEmailAndPassword|auth\.signUp)/i, { limit: 2 });
+      const del = grep(p, /(delete\s*(my\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|removeAccount)/i, { limit: 1 });
+      if (del.length) return [];
+      return [{ message: `Sign-in found (${hasDep(p, ...DEPS.auth).join(", ")})${signup.length ? " with sign-up code" : ""}, but nothing that deletes an account.`, evidence: signup, fix: "Add Delete account in settings that deletes the account on your server (not a sign-out or soft delete), and a web page for deletion requests for Google Play.", confidence: signup.length ? "high" : "medium" }];
+    },
+  },
+  {
+    id: "privacy-policy-link", platform: "both", guideline: "Apple 5.1.1(i) / Google Play User Data policy",
+    title: "No privacy policy link found in the app", severity: "warning", confidence: "low", verified: V,
+    why: "Both stores require a privacy policy link in the store listing, and Apple also wants it reachable inside the app.",
+    ignoreIf: "the link is inside a web page or settings screen this scan can't read, or loaded from your server.",
+    run(p, pr) {
+      if (!(pr.auth || pr.tracking.length || pr.ads || pr.ai || pr.iap)) return [];
+      if (grep(p, /privacy/i, { limit: 1 }).length) return [];
+      return [{ message: "The app collects or processes user data, but no \"privacy\" text or link was found in the code.", evidence: [], fix: "Add a Privacy Policy link in settings (and on sign-up and the paywall)." }];
+    },
+  },
+  {
+    id: "ai-data-consent", platform: "both", guideline: "Apple 5.1.1(i) and 5.1.2(i)",
+    title: "Sends data to a third-party AI without a visible consent step", severity: "blocker", confidence: "medium", verified: V,
+    why: "Apple requires telling users their data goes to a third-party AI and getting consent first. Reviewers also reject when they can't find that screen.",
+    ignoreIf: "the AI runs fully on the device, or only your own model processes the data with no third party.",
+    run(p, pr) {
+      if (!pr.ai) return [];
+      if (grep(p, /(consent|i agree|data (will be )?(sent|shared)|third[- ]party ai|processed by (openai|anthropic|google))/i, { limit: 1 }).length) return [];
+      const ev = grep(p, /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai/, { limit: 3 });
+      return [{ message: "AI features found, but no screen that names the AI provider and asks for consent.", evidence: ev.length ? ev : pkgEv(hasDep(p, ...DEPS.ai)), fix: "Before the first AI request, show who the provider is, what is sent, and an Agree button; store the answer; describe it in the privacy policy and tell the reviewer where to find it." }];
+    },
+  },
+  {
+    id: "tracking-att", platform: "ios", guideline: "Apple 5.1.2 (App Tracking Transparency)",
+    title: "Tracking or ad SDKs without App Tracking Transparency", severity: "warning", confidence: "medium", verified: V,
+    why: "If an SDK tracks users or reads the advertising ID without the ATT prompt, Apple rejects under 5.1.2.",
+    ignoreIf: "every SDK is configured not to track or read the IDFA, and your App Privacy answers say you don't track.",
+    run(p, pr) {
+      if (!pr.tracking.length) return [];
+      if (hasDep(p, "expo-tracking-transparency", "react-native-tracking-transparency").length || /NSUserTrackingUsageDescription|userTrackingPermission/.test(infoText(p))) return [];
+      return [{ message: `Uses ${pr.tracking.join(", ")} with no App Tracking Transparency prompt.`, evidence: pkgEv(pr.tracking), fix: "Add expo-tracking-transparency and request permission once the app is visible, or turn off IDFA and tracking in each SDK. Match the App Privacy answers.", confidence: pr.ads ? "high" : "medium" }];
+    },
+  },
+  {
+    id: "android-ad-id", platform: "android", guideline: "Google Play advertising ID declaration",
+    title: "Advertising ID needs a Play Console declaration", severity: "info", confidence: "high", verified: V,
+    why: "Apps targeting Android 13+ that use the advertising ID must declare it; apps that don't use it shouldn't include the AD_ID permission.",
+    ignoreIf: "you've already completed the Advertising ID declaration in Play Console.",
+    run(p, pr) {
+      const perms = androidPermissions(p);
+      const hasAdId = perms.has("com.google.android.gms.permission.AD_ID");
+      if (!pr.ads && !pr.tracking.length && !hasAdId) return [];
+      if (pr.ads || pr.tracking.length) return [{ message: `Ad or analytics SDKs (${[...new Set([...hasDep(p, ...DEPS.ads), ...pr.tracking])].join(", ")}) can use the advertising ID.`, evidence: [], fix: "Answer the Advertising ID question in Play Console > App content, and mirror it in the Data safety form." }];
+      return [{ message: "The AD_ID permission is declared but no ad or tracking SDK was found.", evidence: [{ file: perms.get("com.google.android.gms.permission.AD_ID"), text: "AD_ID" }], fix: "Remove it (tools:node=\"remove\" in the manifest, or blockedPermissions in app.json) or declare why you use it.", severity: "warning" }];
+    },
+  },
+  {
+    id: "data-safety-sdks", platform: "android", guideline: "Google Play Data safety (User Data policy)",
+    title: "SDKs that must be reflected in the Data safety form", severity: "info", confidence: "high", verified: V,
+    why: "Google treats SDK data collection as yours. A form that leaves it out gets an \"Invalid Data safety form\" notice.",
+    ignoreIf: "your Data safety form already lists these data types.",
+    run(p) {
+      const map = { "@react-native-firebase/analytics": "App activity, device or other IDs", "@react-native-firebase/crashlytics": "Crash logs, diagnostics, device or other IDs", "@sentry/react-native": "Crash logs, diagnostics", "react-native-google-mobile-ads": "Device or other IDs, app interactions", "react-native-fbsdk-next": "Device or other IDs, app activity", "react-native-appsflyer": "Device or other IDs, app activity", "react-native-adjust": "Device or other IDs, app activity", "@amplitude/analytics-react-native": "App activity, device or other IDs", "mixpanel-react-native": "App activity, device or other IDs", "posthog-react-native": "App activity, device or other IDs", "react-native-onesignal": "Device or other IDs", "expo-notifications": "Device or other IDs (push token), if sent to a server", "react-native-purchases": "Purchase history", "expo-location": "Location", "expo-contacts": "Contacts" };
+      const list = Object.keys(map).filter((d) => p.deps[d]); if (!list.length) return [];
+      return [{ message: "These SDKs collect or send data.", evidence: list.map((d) => ({ file: "package.json", text: `${d}: ${map[d]}` })), fix: "Declare each data type in Play Console > App content > Data safety, and in App Store Connect > App Privacy." }];
+    },
+  },
+  {
+    id: "exposed-secrets", platform: "both", guideline: "Security (not a review rule, but a real risk)",
+    title: "Secret API keys shipped inside the app", severity: "warning", confidence: "high", verified: V,
+    why: "Anyone can extract EXPO_PUBLIC_* values and hardcoded keys from the build and run up your AI or payment bills.",
+    ignoreIf: "the key is publishable by design, such as a Supabase anon key, a RevenueCat public key or Firebase config.",
+    run(p) {
+      const hits = grep(p, /EXPO_PUBLIC_[A-Z_]*(OPENAI|ANTHROPIC|GEMINI|GROQ|SECRET|PRIVATE|SERVICE_ROLE|STRIPE_SECRET)[A-Z_]*|\bsk-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|service_role/i, { limit: 5 });
+      if (!hits.length) return [];
+      return [{ message: "Secret keys appear to be bundled into the app.", evidence: hits, fix: "Move AI and payment calls behind your server or an edge function, keep the key there, and rotate any key that has shipped." }];
+    },
+  },
+  {
+    id: "ios-ats", platform: "ios", guideline: "Apple App Transport Security",
+    title: "App Transport Security turned off", severity: "warning", confidence: "high", verified: V,
+    why: "Allowing all insecure HTTP loads weakens security, and reviewers may ask you to justify it.",
+    ignoreIf: "the app must open user-entered web addresses (a browser or RSS reader); explain it in review notes.",
+    run(p) {
+      if (!/NSAllowsArbitraryLoads["']?\s*(:\s*true|<\/key>\s*<true\/>)/.test(infoText(p))) return [];
+      return [{ message: "NSAllowsArbitraryLoads is set to true.", evidence: [{ file: p.infoPlist?.file || p.appConfigFile }], fix: "Use HTTPS everywhere and remove it, or allow only the specific domains that need HTTP (NSExceptionDomains)." }];
+    },
+  },
+  {
+    id: "android-cleartext", platform: "android", guideline: "Google Play security / Android network security",
+    title: "Cleartext (HTTP) traffic allowed", severity: "warning", confidence: "high", verified: V,
+    why: "Unencrypted traffic exposes user data and is flagged in Play's pre-launch security reports.",
+    ignoreIf: "it's only enabled in debug builds.",
+    run(p) {
+      const t = (p.manifest?.text || "") + p.appConfigText;
+      if (!/usesCleartextTraffic["']?\s*(=|:)\s*["']?true/.test(t)) return [];
+      return [{ message: "usesCleartextTraffic is true.", evidence: [{ file: p.manifest?.file || p.appConfigFile }], fix: "Use HTTPS and remove it from release builds, or allow specific domains with a network security config." }];
+    },
+  },
+
+  // ===== Sign-in =====
+  {
+    id: "sign-in-with-apple", platform: "ios", guideline: "Apple 4.8 (Login Services)",
+    title: "Third-party login without an equivalent privacy-focused option", severity: "warning", confidence: "medium", verified: V,
+    why: "If you offer Google or Facebook login, Apple requires an equivalent login option that limits data collection, such as Sign in with Apple.",
+    ignoreIf: "the app only uses your own accounts, is an education or enterprise app with existing accounts, uses government or industry ID, or is a client for one specific third-party service.",
+    run(p, pr) {
+      if (!pr.thirdPartyLogin.length) return [];
+      if (hasDep(p, "expo-apple-authentication", "@invertase/react-native-apple-authentication").length || grep(p, /appleAuth|AppleAuthentication|signInWithApple/i, { limit: 1 }).length) return [];
+      return [{ message: `Uses ${pr.thirdPartyLogin.join(", ")} with no Sign in with Apple found.`, evidence: pkgEv(pr.thirdPartyLogin), fix: "Add Sign in with Apple (expo-apple-authentication) as an equal option on iOS." }];
+    },
+  },
+  {
+    id: "review-demo-account", platform: "both", guideline: "Apple 2.1 (Information Needed) and Google Play app access",
+    title: "Login-gated app: reviewer needs a working demo account", severity: "info", confidence: "high", verified: V,
+    why: "Reviewers reject when they can't get past login or land on an empty account.",
+    ignoreIf: "the main features work without an account.",
+    run(p, pr) {
+      if (!pr.auth) return [];
+      const otp = grep(p, /(otp|one[- ]time|verification code|signInWithOtp|sendSms|phoneNumber)/i, { limit: 2 });
+      return [{ message: `The app has sign-in.${otp.length ? " It also seems to use codes by SMS or email, which reviewers can't receive." : ""}`, evidence: otp, fix: "Create a demo account with realistic data, put it in App Review notes and Play Console > App access. For OTP logins, add a fixed test code for that account." }];
+    },
+  },
+
+  // ===== Payments =====
+  {
+    id: "subscription-disclosures", platform: "ios", guideline: "Apple 3.1.2(c)",
+    title: "Paywall missing subscription terms or links", severity: "blocker", confidence: "medium", verified: V,
+    why: "Apple checks that the paywall shows each plan's name, length and price, plus working Terms (EULA) and Privacy links.",
+    ignoreIf: "the links are in a component this scan can't see; check the paywall on a device.",
+    run(p, pr) {
+      if (!pr.iap) return [];
+      const paywall = p.sources.filter((s) => /paywall|subscri|upgrade|premium|purchase|pro\b/i.test(s.file) || /Purchases\.(purchase|getOfferings)|RevenueCatUI|presentPaywall|requestSubscription|purchaseProduct/.test(s.text));
+      if (pr.hostedPaywall && grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }).length) {
+        return [{ message: "Uses a RevenueCat hosted paywall; its links and price text come from the RevenueCat dashboard.", evidence: grep(p, /RevenueCatUI|presentPaywall/, { files: paywall, limit: 1 }), fix: "In the RevenueCat paywall editor, show Terms and Privacy links and keep the billed price at least as prominent as any trial.", severity: "info", confidence: "high" }];
+      }
+      if (!paywall.length) return [{ message: "Purchases are set up but no paywall screen was found to check.", evidence: [], fix: "Make sure the paywall shows title, length and price of each plan, and Terms and Privacy links.", severity: "warning", confidence: "low" }];
+      const out = [];
+      const terms = grep(p, /(terms of (use|service)|\bEULA\b|stdeula|\/terms)/i, { files: paywall, limit: 1 });
+      const privacy = grep(p, /privacy/i, { files: paywall, limit: 1 });
+      if (!terms.length || !privacy.length) out.push({ message: `Paywall found but missing ${[!terms.length && "a Terms of Use (EULA) link", !privacy.length && "a Privacy Policy link"].filter(Boolean).join(" and ")}.`, evidence: paywall.slice(0, 3).map((f) => ({ file: f.file })), fix: "Add tappable Terms of Use and Privacy Policy links on the paywall. If you use Apple's standard EULA, also link it in the App Store description." });
+      const trial = grep(p, /free trial|try (it )?free|\d+[- ]day(s)? free/i, { files: paywall, limit: 1 });
+      if (trial.length) out.push({ message: "The paywall promotes a free trial. Reviewers reject paywalls where the trial is louder than the price billed after it.", evidence: trial, fix: "Show the renewal price next to the trial at the same size or larger, e.g. \"3 days free, then $4.99/week\".", severity: "warning" });
+      return out;
+    },
+  },
+  {
+    id: "restore-purchases", platform: "ios", guideline: "Apple 3.1.1 (restorable purchases)",
+    title: "No Restore Purchases option found", severity: "blocker", confidence: "medium", verified: V,
+    why: "Apps selling subscriptions or non-consumable purchases must let users restore them; reviewers look for the button.",
+    ignoreIf: "you only sell consumables (like coins) that can't be restored.",
+    run(p, pr) {
+      if (!pr.iap || pr.hostedPaywall) return [];
+      if (grep(p, /restorePurchases|restoreTransactions|restore purchases|getAvailablePurchases/i, { limit: 1 }).length) return [];
+      return [{ message: "In-app purchases found but no restore option.", evidence: pkgEv(hasDep(p, ...DEPS.iap)), fix: "Add a Restore Purchases button on the paywall and in settings (RevenueCat: Purchases.restorePurchases())." }];
+    },
+  },
+  {
+    id: "external-payments", platform: "ios", guideline: "Apple 3.1.1 and 3.1.1(a)",
+    title: "Links or buttons to pay outside the App Store", severity: "warning", confidence: "medium", verified: V,
+    why: "Digital content and features generally must use in-app purchase. Rules for linking out differ by storefront and change often.",
+    ignoreIf: "you sell physical goods or real-world services, or you've confirmed the link is allowed in the storefronts you ship to.",
+    run(p) {
+      const hits = grep(p, /checkout\.stripe\.com|buy\.stripe\.com|paypal\.me|lemonsqueezy\.com\/checkout|gumroad\.com\/l\/|\/pricing\b|\/checkout\b|cheaper on (our )?web(site)?|subscribe on (our )?web/i, { limit: 4 });
+      if (!hits.length) return [];
+      return [{ message: "The app links to web checkout or web pricing.", evidence: hits, fix: "Use in-app purchase for digital content, or remove the links from the iOS build unless your storefront allows them." }];
+    },
+  },
+
+  // ===== Safety =====
+  {
+    id: "ugc-moderation", platform: "both", guideline: "Apple 1.2 (User-Generated Content) / Google Play UGC policy",
+    title: "User content without report, block and filter tools", severity: "blocker", confidence: "medium", verified: V,
+    why: "Apps where users post, chat or share generated content must let users report content, block abusive users, filter objectionable material, and publish contact info.",
+    ignoreIf: "users can't see each other's content (private notes, a 1:1 AI chat only the user sees).",
+    run(p, pr) {
+      const aiShare = pr.ugc.aiImage.length && pr.ugc.shares.length;
+      if (!pr.ugc.likely && !aiShare) return [];
+      const report = grep(p, /\b(report(Content|User|Post|Message)?|flag(Content|Post)?)\b/i, { limit: 1 });
+      const block = grep(p, /\bblock(User|ed[A-Z]\w*)?\b|\bmute(User)?\b/i, { limit: 1 });
+      const missing = [!report.length && "report", !block.length && "block"].filter(Boolean);
+      if (!missing.length) return [];
+      return [{ message: `Looks like users can share content with each other${pr.ugc.sdk.length ? ` (${pr.ugc.sdk.join(", ")})` : ""}, but no ${missing.join(" or ")} feature was found.`, evidence: [...pr.ugc.code, ...pr.ugc.aiImage].slice(0, 3), fix: "Add Report on every post or message, Block on every user profile, a content filter, and a support contact. Describe your moderation (and response time) in review notes.", confidence: pr.ugc.sdk.length ? "high" : "medium" }];
+    },
+  },
+  {
+    id: "crypto-regulated", platform: "both", guideline: "Apple 3.1.5 / Google Play financial services policy",
+    title: "Crypto features have extra store rules", severity: "info", confidence: "medium", verified: V,
+    why: "Wallets, exchanges and crypto trading usually must come from an organization account with the right licences, and some features are restricted.",
+    ignoreIf: "the library is unused or only shows public prices.",
+    run(p, pr) {
+      if (!pr.crypto) return [];
+      return [{ message: `Uses ${hasDep(p, ...DEPS.crypto).join(", ")}.`, evidence: pkgEv(hasDep(p, ...DEPS.crypto)), fix: "Check Apple 3.1.5 and Google's financial services policy; publish from an organization account and have licences ready if you offer exchange or wallet features." }];
+    },
+  },
+
+  // ===== Android permissions =====
+  {
+    id: "android-sensitive-permissions", platform: "android", guideline: "Google Play permissions policies",
+    title: "Sensitive Android permissions that need a declaration", severity: "warning", confidence: "high", verified: V,
+    why: "These permissions trigger declaration forms in Play Console. Without a clear core use, the release is rejected.",
+    ignoreIf: "the core feature truly needs it and you've prepared the declaration (and video where asked).",
+    run(p) {
+      const out = [];
+      for (const [perm, file] of androidPermissions(p)) {
+        if (SENSITIVE_ANDROID[perm]) out.push({ message: `${perm.replace("android.permission.", "")}: ${SENSITIVE_ANDROID[perm]}.`, evidence: [{ file, text: perm }], fix: "Remove it if the core feature doesn't need it (a library may have added it; use blockedPermissions in app.json), or prepare the declaration." });
+      }
+      return out;
+    },
+  },
+
+  // ===== Review readiness =====
+  {
+    id: "ipad-review", platform: "ios", guideline: "Apple 2.4.1 (iPad compatibility)",
+    title: "App runs on iPad; reviewers often test there", severity: "info", confidence: "high", verified: V,
+    why: "Broken layouts or purchases that don't load on iPad are a common 2.1 rejection.",
+    ignoreIf: "you've tested the main flow and purchases on an iPad.",
+    run(p, pr) {
+      if (!pr.tablet) return [];
+      return [{ message: "supportsTablet is true, so the app is offered on iPad.", evidence: [{ file: p.appConfigFile, text: "supportsTablet: true" }], fix: "Test the full flow on an iPad simulator, including purchases, or set supportsTablet to false if you don't design for iPad." }];
+    },
+  },
+];
+
+export const SEVERITY_ORDER = { blocker: 0, warning: 1, info: 2 };
+export const CONFIDENCE_ORDER = { high: 0, medium: 1, low: 2 };

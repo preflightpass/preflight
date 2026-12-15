@@ -130,7 +130,7 @@ export function saveAnswers(root, add) {
 // ---------- evaluate ----------
 const RANK = { fix: 4, risk: 3, ask: 2, judge: 1, pass: 0 };
 
-export function evaluate(res, listingIssues, answers) {
+export function evaluate(res, listingIssues, answers, why = {}) {
   const { project: p, profile: pr, findings, ignored } = res;
   const bucket = (f) => (f.watched && f.severity !== "info") || (f.severity === "blocker" && f.confidence !== "low") ? "fix" : f.severity === "info" ? "pass" : "risk";
   const qById = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
@@ -158,6 +158,7 @@ export function evaluate(res, listingIssues, answers) {
         const a = answers[h.q];
         if (a === undefined) { needed.add(h.q); raise("ask", `Answer needed: ${h.q}`); continue; }
         if (h.type === "askIf" && !h.values.includes(a)) continue;
+        if (why[h.q]) { if (q.risky(a)) raise(q.severity, `${why[h.q]} ${q.fix}`); else notes.push({ s: "pass", r: why[h.q] }); continue; }
         if (q.risky(a)) raise(q.severity, `You answered "${a}" to ${h.q}: ${q.fix}`);
         else notes.push({ s: "pass", r: `You answered "${a}" to ${h.q}` });
       } else if (h.type === "kidsAds") {
@@ -175,9 +176,10 @@ export function evaluate(res, listingIssues, answers) {
 
 const ICON = { fix: "❌ Fix", risk: "⚠️ Risk", ask: "❓ Answer", judge: "🧠 AI review", pass: "✅ Pass", na: "— N/A" };
 
-export function formatReadiness(res, listingIssues, answers) {
-  const { rows, questions } = evaluate(res, listingIssues, answers);
-  const L = ["# PreflightPass readiness report", `Every guideline section, checked by code, your store listing, your answers or AI review (catalog checked ${CATALOG_VERIFIED}).`, ""];
+export function formatReadiness(res, listingIssues, answers, why = {}, synced = null) {
+  const { rows, questions } = evaluate(res, listingIssues, answers, why);
+  const L = ["# PreflightPass readiness report", `Every guideline section, checked by code, your store listing, your answers or AI review (catalog checked ${CATALOG_VERIFIED}).`];
+  L.push(synced ? `Store settings synced from ${synced}.` : "Store settings not synced: connect_stores + sync_stores can read your listing and console settings instead of asking.", "");
   for (const store of ["apple", "google"]) {
     const mine = rows.filter((r) => r.store === store);
     if (!mine.length) continue;

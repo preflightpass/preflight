@@ -143,6 +143,13 @@ export function formatListing(listing, issues) {
 
 // The listing from project files, or text the developer pasted earlier (.preflight/listing.json).
 export function listingFor(root) {
+  // A listing synced from App Store Connect / Play Console is the real one, so it comes first.
+  try {
+    const snap = JSON.parse(fs.readFileSync(path.join(root, ".preflight", "store-snapshot.json"), "utf8"));
+    const a = snap.apple?.found ? snap.apple.listing || {} : null;
+    const g = snap.google?.found ? snap.google.listing || {} : null;
+    if (a || g) return { source: `${[a && "App Store Connect", g && "Google Play Console"].filter(Boolean).join(" and ")} (synced ${String(snap.synced || "").slice(0, 10)})`, apple: a ? { name: a.name, subtitle: a.subtitle, description: a.description, keywords: a.keywords, promo: a.promo, whatsNew: a.whatsNew } : {}, google: g ? { name: g.name, short: g.short, description: g.description } : {} };
+  } catch {}
   const fromFiles = loadListing(root);
   if (fromFiles.source) return fromFiles;
   try { const saved = JSON.parse(fs.readFileSync(path.join(root, ".preflight", "listing.json"), "utf8")); return { source: ".preflight/listing.json (pasted earlier)", ...saved }; } catch { return null; }

@@ -8,6 +8,8 @@ PreflightPass is an MCP server. It runs on your own machine inside Claude Code, 
 
 | Tool | What it does |
 |---|---|
+| `connect_stores` | One-time setup for read-only access to your own App Store Connect and Google Play Console with API keys. Keys stay on your computer; only their paths are saved. |
+| `sync_stores` | Reads your real listing and console settings: name, subtitle, keywords, descriptions, support and privacy URLs, age rating, category, demo account filled or not, in-app purchase states, Play contact details and release tracks. After a sync, the listing check uses it and the readiness report stops asking console questions. |
 | `readiness_report` | The complete picture: every App Store guideline section and Google Play policy area for your app, each marked Fix, Risk, Answer needed, AI review, Pass or N/A. Code is checked by the scan, your store listing by `check_listing`, and things code can't show (kids, finance, IP, console settings) by short questions saved per app. |
 | `check_listing` | Checks your store listing text: length limits, other platforms named, brand names, promotional words, keyword stuffing, testimonials, and features the listing claims that the code doesn't have. Reads EAS `store.config.json` or fastlane metadata, or text you paste. |
 | `answer_questions` | Saves your answers to the readiness questions in `.preflight/answers.json`. |

@@ -9,6 +9,7 @@ import { scan, formatReport, writeIgnore, readIgnores, addWatch } from "./scan.j
 import { mockReview } from "./review.js";
 import { checkListing, formatListing, listingFor } from "./listing.js";
 import { QUESTIONS, readAnswers, saveAnswers, formatReadiness } from "./guidelines.js";
+import { readConfig, writeConfig, appleToken, googleToken, fetchApple, fetchGoogle, appIds, readSnapshot, writeSnapshot, derivedAnswers, setupGuide, formatSync, CONFIG_DIR } from "./stores.js";
 import { privacyForms } from "./privacy.js";
 import { loadProject } from "./project.js";
 import { detectProfile } from "./profile.js";
@@ -16,7 +17,7 @@ import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.4.0" });
+const server = new McpServer({ name: "preflightpass", version: "0.5.0" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const resolveRoot = (p) => path.resolve(p || process.cwd());
 
@@ -290,9 +291,89 @@ server.registerTool(
       const res = scan(root, { remember: false });
       const listing = listingFor(root);
       const issues = listing ? checkListing(listing, res.project, res.profile) : null;
-      return text(formatReadiness(res, issues, readAnswers(root)));
+      const snap = readSnapshot(root);
+      const d = snap ? derivedAnswers(snap, res.profile) : { answers: {}, why: {} };
+      const synced = snap ? `${[snap.apple?.found && "App Store Connect", snap.google?.found && "Google Play Console"].filter(Boolean).join(" and ") || "the stores"} on ${String(snap.synced).slice(0, 10)}` : null;
+      return text(formatReadiness(res, issues, { ...readAnswers(root), ...d.answers }, d.why, synced));
     } catch (e) {
       return { ...text(`Readiness report failed: ${e.message}`), isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "connect_stores",
+  {
+    title: "Connect App Store Connect and Google Play (read-only)",
+    description:
+      "Set up read-only access to the developer's own App Store Connect and Google Play Console with their API keys, so sync_stores can read the real store listing and console settings. Call with no arguments to get the setup steps and current status. Then call with the key details the developer gives you. Only file paths and IDs are saved (in ~/.preflightpass/stores.json); the key files stay where they are. Never ask for or accept an account password, and never print the contents of a key file.",
+    inputSchema: {
+      apple: z.object({ key_id: z.string(), key_path: z.string().describe("Path to the .p8 file"), issuer_id: z.string().optional().describe("Issuer ID for team keys; leave out for individual keys") }).optional(),
+      google: z.object({ service_account_path: z.string().describe("Path to the service account JSON key file") }).optional(),
+    },
+  },
+  async ({ apple, google }) => {
+    const cfg = readConfig();
+    if (!apple && !google) {
+      const status = `Current: App Store Connect ${cfg.apple ? `connected (key ${cfg.apple.key_id})` : "not connected"} · Google Play ${cfg.google ? `connected (${cfg.google.email || "service account"})` : "not connected"}.`;
+      return text(setupGuide() + "\n\n" + status);
+    }
+    const lines = ["# Store connections"];
+    const insideProject = (p) => !path.resolve(p).startsWith(CONFIG_DIR) && fs.existsSync(path.join(path.dirname(path.resolve(p)), "package.json"));
+    if (apple) {
+      try {
+        const kp = path.resolve(apple.key_path.replace(/^~/, process.env.HOME || ""));
+        if (!fs.existsSync(kp)) throw new Error(`no file at ${kp}`);
+        const c = { ...apple, key_path: kp };
+        const r = await fetch("https://api.appstoreconnect.apple.com/v1/apps?limit=1", { headers: { authorization: `Bearer ${appleToken(c)}` } });
+        if (!r.ok) throw new Error(`Apple answered ${r.status}. Check the key ID${apple.issuer_id ? ", issuer ID" : ""} and that the key isn't revoked.`);
+        cfg.apple = c; lines.push(`- App Store Connect: connected with key ${apple.key_id}.`);
+        if (insideProject(kp)) lines.push("  Warning: the .p8 file is inside a project folder. Move it out (for example to ~/.preflightpass/) so it can't be committed.");
+      } catch (e) { lines.push(`- App Store Connect: not connected: ${e.message}`); }
+    }
+    if (google) {
+      try {
+        const sp = path.resolve(google.service_account_path.replace(/^~/, process.env.HOME || ""));
+        if (!fs.existsSync(sp)) throw new Error(`no file at ${sp}`);
+        const { email } = await googleToken({ service_account_path: sp });
+        cfg.google = { service_account_path: sp, email }; lines.push(`- Google Play: connected as ${email}. Make sure this email has View app information access in Play Console.`);
+        if (insideProject(sp)) lines.push("  Warning: the JSON key is inside a project folder. Move it out so it can't be committed.");
+      } catch (e) { lines.push(`- Google Play: not connected: ${e.message}`); }
+    }
+    writeConfig(cfg);
+    lines.push("", "Next: run sync_stores in the app's folder.");
+    return text(lines.join("\n"));
+  }
+);
+
+server.registerTool(
+  "sync_stores",
+  {
+    title: "Read the store listing and console settings",
+    description:
+      "Reads this app's real App Store Connect and Google Play Console data with the keys from connect_stores: listing text (name, subtitle, description, keywords; Play title and descriptions), support and privacy URLs, age rating and category set, App Review Information (whether a demo account and notes are filled; never the password), in-app purchase states, Play contact details and release tracks. Saves it to .preflight/store-snapshot.json so check_listing and readiness_report use it and stop asking console questions. Read-only: nothing is changed in either console.",
+    inputSchema: { project_path: z.string().optional() },
+  },
+  async ({ project_path }) => {
+    const root = resolveRoot(project_path);
+    const cfg = readConfig();
+    if (!cfg.apple && !cfg.google) return text("No stores connected yet. Run connect_stores first (with no arguments it shows the setup steps).");
+    try {
+      const p = loadProject(root); const pr = detectProfile(p);
+      const ids = appIds(p);
+      const snap = { synced: new Date().toISOString() };
+      if (cfg.apple && pr.ios) {
+        if (!ids.bundleId) snap.apple = { error: "no bundle identifier found in app.json or Info.plist" };
+        else try { snap.apple = await fetchApple(cfg.apple, ids.bundleId); } catch (e) { snap.apple = { error: e.message }; }
+      }
+      if (cfg.google && pr.android) {
+        if (!ids.pkg) snap.google = { error: "no Android package found in app.json or build.gradle" };
+        else try { snap.google = await fetchGoogle(cfg.google, ids.pkg); } catch (e) { snap.google = { error: e.message }; }
+      }
+      writeSnapshot(root, snap);
+      return text(formatSync(snap));
+    } catch (e) {
+      return { ...text(`Sync failed: ${e.message}`), isError: true };
     }
   }
 );

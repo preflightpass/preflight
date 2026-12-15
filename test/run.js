@@ -71,3 +71,4 @@ const ready = await call3("readiness_report", { project_path: app });
 console.log("READINESS:", ready.split("\n").filter((l) => l.startsWith("## ")).join(" | "));
 fs.rmSync(`${app}/.preflight`, { recursive: true, force: true });
 await c3.close();
+await import("./stores.js");

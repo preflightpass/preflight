@@ -1,6 +1,23 @@
 // Maps rejection text from Apple or Google to what it usually means and what to do next.
 // The advice comes from patterns seen in real rejections; it is guidance, not a guarantee.
 
+// Which code checks relate to each rejection reason, so a past rejection can raise their priority.
+export const RULES_FOR = {
+  "2.1": ["dev-urls", "hardcoded-unlock", "placeholder-content", "review-demo-account", "ipad-review", "paywall-no-exit", "login-first"],
+  "2.1(b)": ["restore-purchases", "subscription-disclosures", "paywall-price"],
+  "2.1-info": ["review-demo-account"],
+  "2.3": ["placeholder-content", "app-name"],
+  "3.1.1": ["external-payments", "hardcoded-unlock", "restore-purchases"],
+  "3.1.2": ["subscription-disclosures", "paywall-price", "restore-purchases"],
+  "4.2": ["web-wrapper"],
+  "4.8": ["sign-in-with-apple"],
+  "5.1.1": ["ios-purpose-strings", "account-deletion", "privacy-policy-link", "permission-timing", "permission-denied-path", "login-first", "location-always"],
+  "5.1.2": ["tracking-att", "ai-data-consent"],
+  "play-data-safety": ["data-safety-sdks", "android-ad-id"],
+  "play-prominent-disclosure": ["location-always", "android-sensitive-permissions"],
+  "play-target-api": ["android-target-sdk", "android-16kb"],
+};
+
 export const GUIDELINES = [
   {
     id: "2.1", match: /\b2\.1(\(a\))?\b|app completeness|performance - app completeness/i, store: "apple",

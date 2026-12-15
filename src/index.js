@@ -1,16 +1,20 @@
 #!/usr/bin/env node
-// Preflight MCP server: App Store and Google Play rejection checks that run locally.
+// PreflightPass MCP server: App Store and Google Play rejection checks that run locally.
 import fs from "node:fs";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { scan, formatReport, writeIgnore, readIgnores } from "./scan.js";
+import { scan, formatReport, writeIgnore, readIgnores, addWatch } from "./scan.js";
+import { mockReview } from "./review.js";
+import { privacyForms } from "./privacy.js";
+import { loadProject } from "./project.js";
+import { detectProfile } from "./profile.js";
 import { reviewPacket } from "./packet.js";
-import { explain } from "./rejections.js";
+import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflight", version: "0.2.0" });
+const server = new McpServer({ name: "preflightpass", version: "0.3.0" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const resolveRoot = (p) => path.resolve(p || process.cwd());
 
@@ -88,6 +92,9 @@ server.registerTool(
     let out = result.text;
     if (file) {
       history.push({ round: history.length + 1, date: new Date().toISOString(), ids: result.ids, text: rejection_text.slice(0, 4000) });
+      const watched = [];
+      for (const id of result.ids) if (RULES_FOR[id]) { addWatch(resolveRoot(project_path), RULES_FOR[id], id); watched.push(...RULES_FOR[id]); }
+      if (watched.length) out += `\n\nFrom now on, scans treat these checks as blockers for this app: ${[...new Set(watched)].join(", ")}. Run verify_fix with them after your changes.`;
       try {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, JSON.stringify(history, null, 2));
@@ -105,7 +112,7 @@ server.registerTool(
   {
     title: "Mark a finding as fine for this app",
     description:
-      "Record that a Preflight finding does not apply to this app, with the reason, so later scans list it under 'Ignored by you' instead of as a problem. Only call this after the developer confirms the finding's 'safe to ignore if' condition is true. Saved in .preflight/ignore.json. Pass remove: true to bring a finding back.",
+      "Record that a PreflightPass finding does not apply to this app, with the reason, so later scans list it under 'Ignored by you' instead of as a problem. Only call this after the developer confirms the finding's 'safe to ignore if' condition is true. Saved in .preflight/ignore.json. Pass remove: true to bring a finding back.",
     inputSchema: {
       rule_id: z.string().describe("The rule id shown in the report, e.g. sign-in-with-apple."),
       reason: z.string().optional().describe("Why it's fine, in the developer's words. Required unless remove is true."),
@@ -128,15 +135,91 @@ server.registerTool(
 server.registerTool(
   "rules_info",
   {
-    title: "Show Preflight's rules",
-    description: "List every rule Preflight checks, with its guideline, store and severity, plus any findings ignored for this project.",
+    title: "Show PreflightPass's rules",
+    description: "List every rule PreflightPass checks, with its guideline, store and severity, plus any findings ignored for this project.",
     inputSchema: { project_path: z.string().optional() },
   },
   async ({ project_path }) => {
     const ig = readIgnores(resolveRoot(project_path));
-    const lines = [`Preflight rules dated ${RULES_VERSION} (${RULES.length} rules):`];
+    const lines = [`PreflightPass rules dated ${RULES_VERSION} (${RULES.length} rules):`];
     RULES.forEach((r) => lines.push(`- ${r.id} · ${r.platform === "both" ? "both stores" : r.platform} · ${r.severity} · ${r.guideline}${ig[r.id] ? ` · IGNORED: ${ig[r.id].reason}` : ""}`));
     return text(lines.join("\n"));
+  }
+);
+
+server.registerTool(
+  "mock_review",
+  {
+    title: "Review the app like a store reviewer",
+    description:
+      "Runs a mock App Store and/or Google Play review. Collects every fact a reviewer looks at, with file:line evidence: the screens and what each is for, the reviewer's first minute from launch, when each permission is asked and whether declining is handled, what each paywall shows, what data leaves the device, earlier code findings and this app's rejection history. Returns that brief plus the reviewer's rubric. YOU (the agent) then act as the reviewer: open the cited files to confirm, judge each guideline area as Pass/Risk/Reject with a confidence and evidence, give an overall verdict and approval chance, the three fixes that matter most, and draft review notes. Use this when the developer asks whether the app will pass review, before submitting, or after a rejection.",
+    inputSchema: {
+      project_path: z.string().optional(),
+      store: z.enum(["apple", "google", "both"]).optional().describe("Which review to simulate. Default: the stores the project targets."),
+    },
+  },
+  async ({ project_path, store }) => {
+    try {
+      const res = scan(resolveRoot(project_path), { remember: false });
+      const s = store || (res.profile.ios && res.profile.android ? "both" : res.profile.android ? "google" : "apple");
+      return text(mockReview(res, { store: s }));
+    } catch (e) {
+      return { ...text(`Mock review failed: ${e.message}`), isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "privacy_forms",
+  {
+    title: "Draft App Privacy, Data safety and privacy manifest",
+    description:
+      "Drafts Apple's App Privacy answers and Google Play's Data safety answers from the app's SDKs and code (accounts, AI calls, photo uploads, ads, analytics, purchases, push), and checks installed libraries' native iOS code for required-reason APIs that need privacy manifest declarations (prevents ITMS-91053). Show the tables to the developer and ask them to confirm each line; never present the draft as final.",
+    inputSchema: { project_path: z.string().optional() },
+  },
+  async ({ project_path }) => {
+    try {
+      const p = loadProject(resolveRoot(project_path));
+      return text(privacyForms(p, detectProfile(p)).text);
+    } catch (e) {
+      return { ...text(`Privacy forms failed: ${e.message}`), isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "verify_fix",
+  {
+    title: "Check that a fix worked",
+    description: "Re-run only the given checks (rule ids from the report) and say for each whether it now passes, with the remaining evidence if not. Use after changing code for a finding.",
+    inputSchema: {
+      rule_ids: z.array(z.string()).min(1),
+      project_path: z.string().optional(),
+    },
+  },
+  async ({ rule_ids, project_path }) => {
+    const bad = rule_ids.filter((id) => !RULES.some((r) => r.id === id));
+    if (bad.length) return { ...text(`Unknown rule id(s): ${bad.join(", ")}. Valid ids: ${RULES.map((r) => r.id).join(", ")}`), isError: true };
+    try {
+      const res = scan(resolveRoot(project_path), { only: rule_ids });
+      const lines = ["# Fix check"];
+      for (const id of rule_ids) {
+        const left = res.findings.filter((f) => f.rule === id);
+        const ign = res.ignored.some((f) => f.rule === id);
+        const skipped = res.skipped.includes(id);
+        if (skipped) lines.push(`- ${id}: not checked (this app doesn't target that store)`);
+        else if (ign) lines.push(`- ${id}: ignored by you`);
+        else if (!left.length) lines.push(`- ${id}: PASS`);
+        else {
+          lines.push(`- ${id}: STILL FAILING: ${left[0].message}`);
+          left.flatMap((f) => f.evidence || []).slice(0, 4).forEach((e) => e.file && lines.push(`  - ${e.file}${e.line ? `:${e.line}` : ""}${e.text ? `  ${e.text}` : ""}`));
+          lines.push(`  Fix: ${left[0].fix}`);
+        }
+      }
+      return text(lines.join("\n"));
+    } catch (e) {
+      return { ...text(`Check failed: ${e.message}`), isError: true };
+    }
   }
 );
 

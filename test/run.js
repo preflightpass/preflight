@@ -35,3 +35,24 @@ const r2 = await call("explain_rejection", { project_path: app, rejection_text: 
 We noticed your app shares a similar binary, metadata, and/or concept as apps already submitted to the App Store, with only minor differences.` });
 console.log("\nROUND 2 (tail):\n" + r2.split("\n").slice(-16).join("\n"));
 await client.close();
+
+// ---- 0.3.0 tools ----
+const c2 = new Client({ name: "test2", version: "1.0.0" });
+await c2.connect(new StdioClientTransport({ command: "node", args: ["src/index.js"] }));
+const call2 = async (name, args) => (await c2.callTool({ name, arguments: args })).content[0].text;
+const mock = await call2("mock_review", { project_path: app });
+console.log("\nMOCK REVIEW (sections):", mock.split("\n").filter((l) => l.startsWith("## ")).join(" | "));
+console.log("MOCK first minute:", mock.split("## 2.")[1].split("## 3.")[0].trim().split("\n").join(" / "));
+const forms = await call2("privacy_forms", { project_path: app });
+console.log("\nPRIVACY FORMS (lines):", forms.split("\n").length, "| has Apple table:", forms.includes("| Data type | Purpose"), "| has Google table:", forms.includes("| Data type | Collected"));
+const v = await call2("verify_fix", { project_path: app, rule_ids: ["permission-timing", "sign-in-with-apple", "subscription-disclosures"] });
+console.log("\nVERIFY:\n" + v);
+const again = await call2("scan_project", { project_path: app });
+console.log("\nMEMORY + WATCH:", again.split("\n").filter((l) => l.startsWith("Since your last scan") || l.startsWith("You were rejected")).slice(0, 3).join(" | "));
+const good = new URL("./fixtures/good-app", import.meta.url).pathname;
+fs.rmSync(`${good}/.preflight`, { recursive: true, force: true });
+const goodScan = await call2("scan_project", { project_path: good });
+console.log("\nGOOD APP verdict:", goodScan.split("## Verdict")[1].split("\n").slice(1, 3).join(" | "));
+console.log("GOOD APP findings:", (goodScan.match(/^### /gm) || []).length);
+fs.rmSync(`${good}/.preflight`, { recursive: true, force: true });
+await c2.close();

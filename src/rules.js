@@ -4,8 +4,12 @@
 // ignoreIf (when it is genuinely fine), verified date, and run(project, profile) -> findings.
 import { grep, hasDep } from "./project.js";
 import { DEPS } from "./profile.js";
+import { buildAppMap } from "./appmap.js";
 
-export const RULES_VERSION = "2026-12-15";
+// The app map is built once per scan and shared by the rules that need it.
+export const appMap = (p) => (p._appmap ||= buildAppMap(p));
+
+export const RULES_VERSION = "2026-12-15.2";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
@@ -93,7 +97,7 @@ export const RULES = [
   {
     id: "android-16kb", platform: "android", guideline: "Google Play 16 KB page size requirement",
     title: "Native libraries may not support 16 KB memory pages", severity: "blocker", confidence: "medium", verified: V,
-    why: "Since 1 November 2025, new apps and updates targeting Android 15+ must support 16 KB page sizes, or Play refuses the release.",
+    why: "Apps targeting Android 15+ must support 16 KB page sizes on 64-bit devices. Play Console already warns, and from 1 February 2027 updates that don't support them can't be released.",
     ignoreIf: "Play Console's App bundle explorer shows your bundle as 16 KB compatible.",
     run(p, pr) {
       const out = [];
@@ -189,7 +193,12 @@ export const RULES = [
     ignoreIf: "the WebView is a small part of the app (help pages, checkout for physical goods) and the core features are native.",
     run(p) {
       if (!hasDep(p, "react-native-webview").length) return [];
+      const m = appMap(p);
       const remote = grep(p, /<WebView[\s\S]{0,200}?uri:\s*["'`]https?:\/\//, { limit: 3 });
+      if (m.screens.length) {
+        if (m.webview.entryIsWeb || m.webview.share >= 0.5) return [{ message: `${m.webview.web.length} of ${m.screens.length} screens are WebViews${m.webview.entryIsWeb ? ", including the first screen people see" : ""}.`, evidence: m.webview.web.slice(0, 4).map((file) => ({ file })), fix: "Make the core feature native, and explain in review notes what the app does that the website can't.", confidence: "medium" }];
+        return [];
+      }
       const screens = p.sources.filter((s) => /\/(app|screens|src\/screens)\//.test(s.file) && /\.(t|j)sx$/.test(s.file)).length;
       if (!remote.length || screens > 8) return [];
       return [{ message: `A WebView loads a remote site and the app has only about ${screens} screens.`, evidence: remote, fix: "Make the core feature native, and explain in review notes what the app does that the website can't." }];
@@ -452,6 +461,68 @@ export const RULES = [
   },
 
   // ===== Review readiness =====
+  // ===== Reviewer path (from the app map) =====
+  {
+    id: "permission-timing", platform: "both", guideline: "Apple 5.1.1(ii) and (iv) / Google Play permissions policy",
+    title: "Permission asked before the feature is used", severity: "warning", confidence: "medium", verified: V,
+    why: "Reviewers question access requested when a screen opens or the app launches, before the person has asked for the feature. It also makes the purpose string harder to believe.",
+    ignoreIf: "the screen exists only to use that feature (for example a scanner screen the person opened on purpose) and the purpose string says so.",
+    run(p) {
+      const hits = appMap(p).permissions.filter((x) => ["at launch", "on screen open"].includes(x.timing) && !["notifications", "tracking"].includes(x.what));
+      if (!hits.length) return [];
+      return [{ message: `${hits.length} permission request${hits.length > 1 ? "s run" : " runs"} automatically: ${[...new Set(hits.map((h) => `${h.what} (${h.timing})`))].join(", ")}.`, evidence: hits.slice(0, 5), fix: "Ask when the person taps the button that needs it (\"Take photo\", \"Find nearby\"). Show a short line explaining why just before the system prompt." }];
+    },
+  },
+  {
+    id: "permission-denied-path", platform: "both", guideline: "Apple 5.1.1(iv)",
+    title: "No handling when a permission is declined", severity: "warning", confidence: "low", verified: V,
+    why: "Apple expects the app to keep working, or offer another way, when someone declines access. Reviewers often tap Don't Allow.",
+    ignoreIf: "the result is checked elsewhere (for example a shared hook) and the screen shows a message and a way forward.",
+    run(p) {
+      const hits = appMap(p).permissions.filter((x) => !x.handlesDenial && !/^hook/.test(x.timing) && !["notifications", "tracking"].includes(x.what));
+      if (!hits.length) return [];
+      return [{ message: `${hits.length} permission request${hits.length > 1 ? "s don't" : " doesn't"} visibly check for a "denied" result nearby.`, evidence: hits.slice(0, 5), fix: "After each request, handle status !== 'granted': explain what won't work, offer an alternative (manual entry, pick a photo instead) and optionally a button to open Settings." }];
+    },
+  },
+  {
+    id: "login-first", platform: "both", guideline: "Apple 5.1.1(v) (account sign-in)",
+    title: "App asks for an account before showing anything", severity: "warning", confidence: "low", verified: V,
+    why: "Apple asks apps to let people use features that don't need an account without signing in. A login wall also means the reviewer sees nothing without your demo account.",
+    ignoreIf: "the core of the app needs an account (messaging, syncing personal data, a service people already have an account with).",
+    run(p, pr) {
+      const m = appMap(p);
+      if (!m.launch.loginWall || m.launch.guest) return [];
+      const g = m.launch.gate.find((x) => /(sign|log|auth|welcome)/i.test(x.to));
+      return [{ message: `On launch, people without an account are sent to ${g ? g.to : "a sign-in screen"} and there's no guest or "skip" option.`, evidence: g ? [{ file: g.from, text: `redirects to ${g.to}` }] : [], fix: "If some features work without an account, let people try them first and ask for sign-in when it's needed. Either way, put a working demo account in the review notes." }];
+    },
+  },
+  {
+    id: "paywall-price", platform: "ios", guideline: "Apple 3.1.2(c)",
+    title: "Paywall doesn't show the price or billing period", severity: "blocker", confidence: "medium", verified: V,
+    why: "Apple requires the paywall to show what people will be billed and how often, clearly, before they subscribe.",
+    ignoreIf: "the price and period come from a child component this scan didn't read; check the paywall on a device.",
+    run(p, pr) {
+      if (!pr.iap) return [];
+      const out = [];
+      for (const w of appMap(p).paywalls) {
+        if (w.hosted || !w.ui) continue;
+        const miss = [!w.price && "the price", !w.period && "the billing period"].filter(Boolean);
+        if (miss.length) out.push({ message: `${w.file} doesn't appear to show ${miss.join(" or ")}.`, evidence: [{ file: w.file }], fix: "Show each plan's price from the store product (product.priceString) with its period, for example \"$4.99 per week\", at least as large as any trial text." });
+      }
+      return out;
+    },
+  },
+  {
+    id: "paywall-no-exit", platform: "both", guideline: "Apple 2.1 / 3.1.2 (reviewer access)",
+    title: "Paywall without a visible way to close it", severity: "info", confidence: "low", verified: V,
+    why: "A paywall the reviewer can't close blocks the review unless the demo account already has premium. Many rejections start there.",
+    ignoreIf: "the app is intentionally hard-paywalled and your review notes give a demo account with an active subscription or explain the sandbox purchase.",
+    run(p) {
+      const list = appMap(p).paywalls.filter((w) => w.ui && !w.hosted && !w.close);
+      if (!list.length) return [];
+      return [{ message: `${list.length} paywall screen${list.length > 1 ? "s have" : " has"} no close, back or "Not now" action that this scan could find.`, evidence: list.map((w) => ({ file: w.file })), fix: "Add a close button or \"Not now\" link, or state in the review notes how the reviewer can reach the paid features." }];
+    },
+  },
   {
     id: "ipad-review", platform: "ios", guideline: "Apple 2.4.1 (iPad compatibility)",
     title: "App runs on iPad; reviewers often test there", severity: "info", confidence: "high", verified: V,

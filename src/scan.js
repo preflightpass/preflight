@@ -28,7 +28,22 @@ function inlineIgnores(project) {
 }
 
 // ---------- scan ----------
-export function scan(root, { platform = "auto" } = {}) {
+// ---------- memory between scans ----------
+const memFile = (root, name) => path.join(root, ".preflight", name);
+function readMem(root, name) { try { return JSON.parse(fs.readFileSync(memFile(root, name), "utf8")); } catch { return null; } }
+function writeMem(root, name, data) {
+  try { fs.mkdirSync(path.join(root, ".preflight"), { recursive: true }); fs.writeFileSync(memFile(root, name), JSON.stringify(data, null, 2)); } catch {}
+}
+export const readWatch = (root) => readMem(root, "watch.json") || {};
+export function addWatch(root, ruleIds, guideline) {
+  const w = readWatch(root);
+  for (const id of ruleIds) w[id] = { guideline, date: new Date().toISOString().slice(0, 10) };
+  writeMem(root, "watch.json", w);
+  return w;
+}
+const keyOf = (f) => `${f.rule}|${f.message}`;
+
+export function scan(root, { platform = "auto", only = null, remember = true } = {}) {
   const project = loadProject(root);
   const profile = detectProfile(project);
   const fileIgnores = readIgnores(project.root);
@@ -37,13 +52,15 @@ export function scan(root, { platform = "auto" } = {}) {
   const ignored = [];
   const skipped = [];
 
+  const watch = readWatch(project.root);
   for (const rule of RULES) {
+    if (only && !only.includes(rule.id)) continue;
     const wantIos = platform === "ios" || platform === "both" || (platform === "auto" && profile.ios);
     const wantAndroid = platform === "android" || platform === "both" || (platform === "auto" && profile.android);
     if ((rule.platform === "ios" && !wantIos) || (rule.platform === "android" && !wantAndroid)) { skipped.push(rule.id); continue; }
     let results = [];
     try { results = rule.run(project, profile) || []; } catch (e) {
-      results = [{ message: `Rule failed to run: ${e.message}`, evidence: [], fix: "Report this to Preflight.", severity: "info", confidence: "low" }];
+      results = [{ message: `Rule failed to run: ${e.message}`, evidence: [], fix: "Report this to PreflightPass.", severity: "info", confidence: "low" }];
     }
     for (const r of results) {
       const f = {
@@ -53,18 +70,30 @@ export function scan(root, { platform = "auto" } = {}) {
         severity: r.severity || rule.severity,
         confidence: r.confidence || rule.confidence,
       };
+      if (watch[rule.id]) f.watched = watch[rule.id];
       if (fileIgnores[rule.id]) ignored.push({ ...f, ignoredBecause: fileIgnores[rule.id].reason });
       else if (codeIgnores.has(rule.id)) ignored.push({ ...f, ignoredBecause: "preflight-ignore comment in code" });
       else findings.push(f);
     }
   }
   findings.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || CONFIDENCE_ORDER[a.confidence] - CONFIDENCE_ORDER[b.confidence]);
-  return { project, profile, findings, ignored, skipped, verdict: verdict(profile, findings) };
+  let changes = null;
+  if (!only) {
+    const last = readMem(project.root, "last-scan.json");
+    const now = findings.map(keyOf);
+    if (last) {
+      const before = new Set(last.keys), after = new Set(now);
+      changes = { since: last.date, fixed: last.keys.filter((k) => !after.has(k)).map((k) => k.split("|")[0]), added: now.filter((k) => !before.has(k)).map((k) => k.split("|")[0]) };
+    }
+    if (remember) writeMem(project.root, "last-scan.json", { date: new Date().toISOString(), rulesVersion: RULES_VERSION, keys: now });
+  }
+  return { project, profile, findings, ignored, skipped, changes, verdict: verdict(profile, findings) };
 }
 
 // A blocker the code proves (high/medium confidence) must be fixed. A low-confidence blocker
 // or any warning needs a human look. Notes are reminders.
 function bucket(f) {
+  if (f.watched && f.severity !== "info") return "fix";
   if (f.severity === "blocker" && f.confidence !== "low") return "fix";
   if (f.severity === "info") return "note";
   return "check";
@@ -87,10 +116,16 @@ const CONF = { high: "sure", medium: "likely", low: "possible" };
 export function formatReport(res) {
   const { project, profile, findings, ignored, verdict: v } = res;
   const L = [];
-  L.push("# Preflight report");
+  L.push("# PreflightPass report");
   L.push(describeProfile(profile, project));
   L.push(`Rules dated ${RULES_VERSION} · ${project.fileCount} files read on this machine · nothing uploaded`);
   L.push("");
+  if (res.changes) {
+    const c = res.changes;
+    const uniq = (a) => [...new Set(a)];
+    L.push(`Since your last scan (${c.since.slice(0, 10)}): ${c.fixed.length ? `${c.fixed.length} fixed (${uniq(c.fixed).join(", ")})` : "nothing fixed"} · ${c.added.length ? `${c.added.length} new (${uniq(c.added).join(", ")})` : "nothing new"}`);
+    L.push("");
+  }
   L.push("## Verdict");
   Object.entries(v).forEach(([store, text]) => L.push(`- ${store}: ${text}`));
   L.push("");
@@ -109,6 +144,7 @@ export function formatReport(res) {
       n++;
       L.push(`### ${n}. ${f.title}`);
       L.push(`${f.guideline} · ${f.platform === "both" ? "both stores" : f.platform === "ios" ? "App Store" : "Google Play"} · confidence: ${CONF[f.confidence]} · rule: ${f.rule}`);
+      if (f.watched) L.push(`You were rejected under ${f.watched.guideline} before (${f.watched.date}). Treat this as a blocker.`);
       L.push(f.message);
       if (f.evidence?.length) f.evidence.forEach((e) => e.file && L.push(`- ${e.file}${e.line ? `:${e.line}` : ""}${e.text ? `  ${e.text}` : ""}`));
       L.push(`Why it matters: ${f.why}`);
@@ -124,6 +160,7 @@ export function formatReport(res) {
     L.push("");
   }
   L.push("---");
-  L.push("To mark a finding as fine for this app, use ignore_finding with the rule id and your reason, or add a comment `preflight-ignore: <rule-id>` in the code. Preflight can't see App Store Connect or Play Console settings; review_packet lists those checks.");
+  L.push("Next: run mock_review for a full reviewer-style judgement, privacy_forms for App Privacy and Data safety drafts, and verify_fix after each fix.");
+  L.push("To mark a finding as fine for this app, use ignore_finding with the rule id and your reason, or add a comment `preflight-ignore: <rule-id>` in the code. PreflightPass can't see App Store Connect or Play Console settings; review_packet lists those checks.");
   return L.join("\n");
 }

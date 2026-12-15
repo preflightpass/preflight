@@ -1,0 +1,44 @@
+{
+  "name": "preflight-dev-mcp",
+  "version": "0.2.0",
+  "description": "Find App Store and Google Play rejections before the reviewer does. Local MCP server for Claude Code, Codex and Gemini CLI.",
+  "main": "src/index.js",
+  "keywords": [
+    "mcp",
+    "app-store",
+    "google-play",
+    "app-review",
+    "rejection",
+    "expo",
+    "react-native",
+    "claude-code"
+  ],
+  "author": "Noman Ali",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "bin": {
+    "preflight-dev-mcp": "src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/run.js"
+  },
+  "homepage": "https://preflight.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NomanAli65/preflight-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NomanAli65/preflight-mcp/issues"
+  }
+}

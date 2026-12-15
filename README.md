@@ -1,8 +1,8 @@
-# Preflight
+# PreflightPass
 
 Find App Store and Google Play rejections before the reviewer does, and prepare the reviewer so they approve.
 
-Preflight is an MCP server. It runs on your own machine inside Claude Code, Codex or Gemini CLI. Your code is never uploaded.
+PreflightPass is an MCP server. It runs on your own machine inside Claude Code, Codex or Gemini CLI. Your code is never uploaded.
 
 ## Tools
 

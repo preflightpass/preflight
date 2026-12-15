@@ -5,7 +5,7 @@ import path from "node:path";
 
 const SKIP_DIRS = new Set([
   "node_modules", ".git", ".expo", "Pods", "build", "dist", ".gradle",
-  ".next", "coverage", "DerivedData", ".turbo", "web-build", ".preflightpass",
+  ".next", "coverage", "DerivedData", ".turbo", "web-build", ".preflight",
 ]);
 const SOURCE_EXT = new Set([".js", ".jsx", ".ts", ".tsx", ".dart", ".swift", ".kt", ".java"]);
 const MAX_FILES = 4000;

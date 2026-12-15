@@ -97,7 +97,7 @@ export function launchPath(p, map) {
 const PERMISSION_CALLS = [
   [/requestCameraPermissionsAsync|requestCameraPermission\b|Camera\.requestCameraPermission|useCameraPermissions/, "camera"],
   [/requestMediaLibraryPermissionsAsync|MediaLibrary\.requestPermissionsAsync|usePermissions\(\)/, "photos"],
-  [/requestForegroundPermissionsAsync|requestBackgroundPermissionsAsync|getCurrentPositionAsync|Geolocation\.requestAuthorization/, "location"],
+  [/requestForegroundPermissionsAsync|requestBackgroundPermissionsAsync|Geolocation\.requestAuthorization/, "location"],
   [/Notifications\.requestPermissionsAsync|requestPermission\(\)\s*;?\s*$|messaging\(\)\.requestPermission/, "notifications"],
   [/requestTrackingPermissionsAsync|requestTrackingPermission\b/, "tracking"],
   [/Contacts\.requestPermissionsAsync/, "contacts"],
@@ -130,7 +130,7 @@ function enclosing(lines, idx) {
 
 function handlesDenial(lines, idx) {
   const after = lines.slice(idx, idx + 18).join("\n");
-  return /(!==?\s*["'`]granted|===?\s*["'`]denied|!\s*(granted|status\.granted|perm\w*\.granted)|canAskAgain|openSettings|Linking\.openSettings|RESULTS\.(DENIED|BLOCKED)|PERMISSIONS?_DENIED|NEVER_ASK_AGAIN)/.test(after);
+  return /granted|denied|blocked|canAskAgain|openSettings|NEVER_ASK_AGAIN/i.test(after);
 }
 
 export function permissionTiming(p, map) {

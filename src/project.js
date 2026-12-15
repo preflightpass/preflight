@@ -9,6 +9,8 @@ const SKIP_DIRS = new Set([
 ]);
 const SOURCE_EXT = new Set([".js", ".jsx", ".ts", ".tsx", ".dart", ".swift", ".kt", ".java"]);
 const MAX_FILES = 4000;
+const SERVER_PATH = /^(supabase|server|backend|functions|convex|api|cloud-functions|edge-functions|netlify|amplify\/backend)\/|\+api\.(t|j)sx?$/;
+const MOCK_PATH = /(^|\/)(__mocks__|mocks?|fixtures|stories|storybook|e2e|scripts)\/|\.(mock|stories|fixture)\.(t|j)sx?$/;
 const MAX_FILE_BYTES = 400_000;
 
 function readIf(p) {
@@ -63,6 +65,7 @@ export function loadProject(root) {
   const pubspecRaw = readIf(path.join(root, "pubspec.yaml"));
 
   const sources = [];
+  const serverSources = [];
   for (const rel of files) {
     const ext = path.extname(rel);
     if (!SOURCE_EXT.has(ext)) continue;
@@ -76,7 +79,12 @@ export function loadProject(root) {
     try { size = fs.statSync(full).size; } catch { continue; }
     if (size > MAX_FILE_BYTES) continue;
     const text = readIf(full);
-    if (text != null) sources.push({ file: norm, text });
+    if (text == null) continue;
+    // Server code (edge functions, backends) and mocks aren't shipped in the app: keep them apart
+    // so rules about the app binary don't flag them, while profile detection can still see them.
+    if (SERVER_PATH.test(norm)) serverSources.push({ file: norm, text });
+    else if (MOCK_PATH.test(norm)) continue;
+    else sources.push({ file: norm, text });
   }
 
   let framework = "unknown";
@@ -99,18 +107,20 @@ export function loadProject(root) {
     privacyManifest: privacyManifestRel ? { file: privacyManifestRel } : null,
     pubspec: pubspecRaw,
     sources,
+    serverSources,
     fileCount: files.length,
   };
 }
 
 // Search helpers that return file:line evidence.
-export function grep(project, regex, { limit = 5, files } = {}) {
+export function grep(project, regex, { limit = 5, files, code = false, server = false } = {}) {
   const hits = [];
-  const pool = files || project.sources;
+  const pool = files || (server ? [...project.sources, ...(project.serverSources || [])] : project.sources);
   for (const s of pool) {
     const lines = s.text.split("\n");
     for (let i = 0; i < lines.length; i++) {
       regex.lastIndex = 0;
+      if (code && /^\s*(\/\/|\*|\/\*)/.test(lines[i])) continue;
       if (regex.test(lines[i])) {
         hits.push({ file: s.file, line: i + 1, text: lines[i].trim().slice(0, 160) });
         if (hits.length >= limit) return hits;

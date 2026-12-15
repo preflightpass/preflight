@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Preflight MCP server: App Store and Google Play rejection checks that run locally.
+// PreflightPass MCP server: App Store and Google Play rejection checks that run locally.
 import fs from "node:fs";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -10,7 +10,7 @@ import { reviewPacket } from "./packet.js";
 import { explain } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflight", version: "0.2.0" });
+const server = new McpServer({ name: "preflightpass", version: "0.3.0" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const resolveRoot = (p) => path.resolve(p || process.cwd());
 
@@ -70,7 +70,7 @@ server.registerTool(
   {
     title: "Explain a rejection and draft the reply",
     description:
-      "Paste the full rejection message from App Store Connect or Google Play. Returns what each cited guideline usually means, what to check, whether to reply or send a new build, and a numbered reply draft quoting the reviewer. If project_path is given, the round is saved in .preflight/cases.json so later rounds can spot newly added reasons.",
+      "Paste the full rejection message from App Store Connect or Google Play. Returns what each cited guideline usually means, what to check, whether to reply or send a new build, and a numbered reply draft quoting the reviewer. If project_path is given, the round is saved in .preflightpass/cases.json so later rounds can spot newly added reasons.",
     inputSchema: {
       rejection_text: z.string().min(10),
       project_path: z.string().optional().describe("Save this round to the project's case history."),
@@ -80,7 +80,7 @@ server.registerTool(
     let history = [];
     let file = null;
     if (project_path) {
-      file = path.join(resolveRoot(project_path), ".preflight", "cases.json");
+      file = path.join(resolveRoot(project_path), ".preflightpass", "cases.json");
       try { history = JSON.parse(fs.readFileSync(file, "utf8")); } catch { history = []; }
     }
     const previous = history.flatMap((h) => h.ids || []);
@@ -91,7 +91,7 @@ server.registerTool(
       try {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, JSON.stringify(history, null, 2));
-        out += `\n\nSaved as round ${history.length} in .preflight/cases.json (add .preflight/ to .gitignore if you don't want it committed).`;
+        out += `\n\nSaved as round ${history.length} in .preflightpass/cases.json (add .preflightpass/ to .gitignore if you don't want it committed).`;
       } catch (e) {
         out += `\n\nCould not save case history: ${e.message}`;
       }
@@ -105,7 +105,7 @@ server.registerTool(
   {
     title: "Mark a finding as fine for this app",
     description:
-      "Record that a Preflight finding does not apply to this app, with the reason, so later scans list it under 'Ignored by you' instead of as a problem. Only call this after the developer confirms the finding's 'safe to ignore if' condition is true. Saved in .preflight/ignore.json. Pass remove: true to bring a finding back.",
+      "Record that a PreflightPass finding does not apply to this app, with the reason, so later scans list it under 'Ignored by you' instead of as a problem. Only call this after the developer confirms the finding's 'safe to ignore if' condition is true. Saved in .preflightpass/ignore.json. Pass remove: true to bring a finding back.",
     inputSchema: {
       rule_id: z.string().describe("The rule id shown in the report, e.g. sign-in-with-apple."),
       reason: z.string().optional().describe("Why it's fine, in the developer's words. Required unless remove is true."),
@@ -118,7 +118,7 @@ server.registerTool(
     if (!remove && !reason) return { ...text("Give a reason so the decision is clear later."), isError: true };
     try {
       const all = writeIgnore(resolveRoot(project_path), rule_id, remove ? null : reason);
-      return text(remove ? `${rule_id} will be checked again.` : `${rule_id} is now ignored for this app: ${reason}. ${Object.keys(all).length} finding(s) ignored in total (.preflight/ignore.json).`);
+      return text(remove ? `${rule_id} will be checked again.` : `${rule_id} is now ignored for this app: ${reason}. ${Object.keys(all).length} finding(s) ignored in total (.preflightpass/ignore.json).`);
     } catch (e) {
       return { ...text(`Could not save: ${e.message}`), isError: true };
     }
@@ -128,13 +128,13 @@ server.registerTool(
 server.registerTool(
   "rules_info",
   {
-    title: "Show Preflight's rules",
-    description: "List every rule Preflight checks, with its guideline, store and severity, plus any findings ignored for this project.",
+    title: "Show PreflightPass's rules",
+    description: "List every rule PreflightPass checks, with its guideline, store and severity, plus any findings ignored for this project.",
     inputSchema: { project_path: z.string().optional() },
   },
   async ({ project_path }) => {
     const ig = readIgnores(resolveRoot(project_path));
-    const lines = [`Preflight rules dated ${RULES_VERSION} (${RULES.length} rules):`];
+    const lines = [`PreflightPass rules dated ${RULES_VERSION} (${RULES.length} rules):`];
     RULES.forEach((r) => lines.push(`- ${r.id} · ${r.platform === "both" ? "both stores" : r.platform} · ${r.severity} · ${r.guideline}${ig[r.id] ? ` · IGNORED: ${ig[r.id].reason}` : ""}`));
     return text(lines.join("\n"));
   }

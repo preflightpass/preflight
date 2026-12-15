@@ -4,7 +4,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import fs from "node:fs";
 
 const app = process.argv[2] || new URL("./fixtures/bad-app", import.meta.url).pathname;
-fs.rmSync(`${app}/.preflight`, { recursive: true, force: true });
+fs.rmSync(`${app}/.preflightpass`, { recursive: true, force: true });
 const client = new Client({ name: "test", version: "1.0.0" });
 await client.connect(new StdioClientTransport({ command: "node", args: ["src/index.js"] }));
 const { tools } = await client.listTools();

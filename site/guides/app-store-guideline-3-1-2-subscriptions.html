@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guideline 3.1.2 Subscriptions | PreflightPass</title>
+<meta name="description" content="Fix an App Store Guideline 3.1.2 subscription rejection: the paywall details, Terms and Privacy links and metadata Apple checks.">
+<link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:title" content="Guideline 3.1.2 Subscriptions | PreflightPass">
+<meta property="og:description" content="Fix an App Store Guideline 3.1.2 subscription rejection: the paywall details, Terms and Privacy links and metadata Apple checks.">
+<meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07090C}
+a{color:#B8F35B}a:hover{color:#D4FF8A}
+a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
+.pf-card{transition:border-color .2s ease,transform .2s ease}
+.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
+.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
+.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
+.pf-art p{margin:0 0 16px}
+.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
+.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
+.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
+.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
+.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
+.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
+.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
+.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
+@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
+<header style="border-bottom: 1px solid #161B22">
+<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
+<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
+<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
+<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
+</div>
+</nav>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
+<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Apple</p>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FF7A7A">APPLE · 3.1.2</p>
+<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes</h1>
+<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 15 December 2026 · Apps with auto-renewable subscriptions</p>
+<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
+<p>A 3.1.2 rejection means Apple couldn't find required subscription information, either inside your app or in your App Store listing. Most developers fix the paywall, forget the listing, and get the same rejection again. Check both places before you resubmit.</p>
+<h2>What the rejection looks like</h2>
+<p>The message starts with "Guideline 3.1.2 - Business - Payments - Subscriptions". It usually says the submission didn't include all the information required for auto-renewable subscriptions, then lists what is missing: a functional link to the Terms of Use (EULA), a functional link to the privacy policy, or the title, length or price of the subscription. Some messages also say the free trial is shown more clearly than the amount the user will be billed.</p>
+<h2>What Apple's guideline says</h2>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">3.1.2(a):</strong> a subscription must give ongoing value, last at least seven days, and work across all of the user's devices. Free trials are set up as offers in App Store Connect. Apps that trick users into subscribing are removed, and the developer can be removed from the program.</li><li><strong style="color: #E8ECF1; font-weight: 600">3.1.2(c):</strong> before asking someone to subscribe, clearly describe what they get for the price, and meet the subscription disclosure terms in Schedule 2 of the Apple Developer Program License Agreement.</li></ul>
+<p>In practice, reviewers check the items in the table below.</p>
+<h2>What Apple checks, and where</h2>
+<div class="pf-tw"><table><thead><tr><th>Item</th><th>In the app (paywall)</th><th>In App Store Connect</th></tr></thead><tbody><tr><td>Subscription name</td><td>Shown for each plan</td><td>Set on each subscription</td></tr><tr><td>Length (week, month, year)</td><td>Shown for each plan</td><td>Set on each subscription</td></tr><tr><td>Price per period</td><td>Shown, at least as clear as any trial</td><td>Set on each subscription</td></tr><tr><td>What the user gets</td><td>Listed above the purchase button</td><td>In the description</td></tr><tr><td>Terms of Use (EULA)</td><td>Tappable link that opens</td><td>Apple's standard EULA link in the app description, or a custom EULA in App Information</td></tr><tr><td>Privacy Policy</td><td>Tappable link that opens</td><td>Privacy Policy URL field filled in</td></tr></tbody></table></div>
+<h2>The mistakes that cause repeat rejections</h2>
+<ul><li><strong style="color: #E8ECF1; font-weight: 600">The EULA link is only in the app.</strong> If you use Apple's standard EULA, its link must also appear in your App Store description. This is the most common reason the same rejection comes back.</li><li><strong style="color: #E8ECF1; font-weight: 600">Links that don't work.</strong> A privacy page that returns an error, points to your home page, or needs a login counts as missing.</li><li><strong style="color: #E8ECF1; font-weight: 600">The trial is louder than the price.</strong> "Start your free trial" in large type with the price hidden in small grey text underneath. Show the price right next to the trial at the same size or larger: "3 days free, then $4.99/week".</li><li><strong style="color: #E8ECF1; font-weight: 600">Only a monthly equivalent shown.</strong> Showing "$1.25/week" for a yearly plan while hiding "$64.99/year" makes the billed amount unclear. Show what is actually charged.</li><li><strong style="color: #E8ECF1; font-weight: 600">Subscriptions didn't load during review.</strong> The reviewer sees a blank paywall or an error, often on iPad. See the next section.</li><li><strong style="color: #E8ECF1; font-weight: 600">Premium unlocked in code.</strong> A leftover <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">isPro = true</code> or a TODO where the purchase should be. Reviewers test purchases, and an app that unlocks without paying is rejected.</li></ul>
+<h2>When the paywall is empty for the reviewer</h2>
+<p>This looks like a 3.1.2 problem but is really a setup problem. Check each item:</p>
+<ul class="pf-check"><li>The Paid Apps Agreement is active under Business in App Store Connect, with banking and tax information complete.</li><li>Each subscription has a reference name, product ID, price, duration, localized display name and description, and a review screenshot.</li><li>For your first subscription, it is attached to the app version on the version page before you submit.</li><li>The product IDs in your code match App Store Connect exactly.</li><li>Purchases load in a sandbox build on a real iPhone, and on an iPad if your app runs on iPad.</li><li>The paywall shows a clear message and a retry button if products fail to load, instead of an empty screen.</li></ul>
+<h2>Fix for Expo and React Native with RevenueCat</h2>
+<ol start="1"><li><strong style="color: #E8ECF1; font-weight: 600">Add the legal links</strong> under the purchase button:</li></ol>
+<pre class="pf-pre"><code>import { Linking, Text, View } from "react-native";
+
+const EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+const PRIVACY = "https://yourapp.com/privacy";
+
+export function LegalLinks() {
+  return (
+    &lt;View style=&#123;&#123; flexDirection: "row", gap: 16, justifyContent: "center" &#125;&#125;&gt;
+      &lt;Text accessibilityRole="link" onPress={() =&gt; Linking.openURL(EULA)}&gt;Terms of Use&lt;/Text&gt;
+      &lt;Text accessibilityRole="link" onPress={() =&gt; Linking.openURL(PRIVACY)}&gt;Privacy Policy&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+<ol start="2"><li><strong style="color: #E8ECF1; font-weight: 600">Show the price from the store,</strong> not a hardcoded number, so the reviewer sees the price for their region:</li></ol>
+<pre class="pf-pre"><code>import Purchases from "react-native-purchases";
+
+const offerings = await Purchases.getOfferings();
+const pkg = offerings.current?.availablePackages[0];
+// pkg.product.title, pkg.product.priceString (e.g. "$4.99")</code></pre>
+<ol start="3"><li><strong style="color: #E8ECF1; font-weight: 600">Unlock from the entitlement,</strong> never a hardcoded flag:</li></ol>
+<pre class="pf-pre"><code>const info = await Purchases.getCustomerInfo();
+const isPro = info.entitlements.active["pro"] !== undefined;</code></pre>
+<ol start="4"><li><strong style="color: #E8ECF1; font-weight: 600">RevenueCat hosted paywalls:</strong> the legal links and price wording live in the RevenueCat paywall editor, not in your code. Turn on the Terms and Privacy links there and check the price text.</li><li><strong style="color: #E8ECF1; font-weight: 600">App description:</strong> add this line at the end: <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</code></li><li><strong style="color: #E8ECF1; font-weight: 600">App Store Connect:</strong> fill the Privacy Policy URL and work through the setup checklist above.</li></ol>
+<h2>Paywall wording that passes</h2>
+<pre class="pf-pre"><code>Pro unlocks unlimited outfits, AI styling and cloud backup.
+
+Weekly – $4.99 per week
+Yearly – $49.99 per year (3-day free trial, then $49.99 per year)
+
+Payment is charged to your Apple ID. Subscriptions renew automatically unless
+cancelled at least 24 hours before the end of the current period. Manage or
+cancel in your App Store account settings.
+
+Terms of Use · Privacy Policy · Restore Purchases</code></pre>
+<p>The prices are examples; always show the real price from the store.</p>
+<h2>Reply template for the Resolution Center</h2>
+<pre class="pf-pre"><code>Hello App Review team,
+
+Thank you for the review. Here is where each required item is:
+
+1. Subscription name, length and price: on the paywall (Settings &gt; Upgrade), shown for each plan.
+2. Terms of Use (EULA): linked on the paywall, and in the App Store description (Apple's standard EULA).
+3. Privacy Policy: linked on the paywall, and in the Privacy Policy URL field.
+
+A screenshot of the paywall is attached.
+
+Thank you for your time.</code></pre>
+<h2>New build or not?</h2>
+<ul><li>Only the App Store description or App Store Connect fields changed: you can resubmit the same build.</li><li>The paywall or purchase code changed: upload a new build.</li></ul>
+<p class="pf-note">[Your real case: add one 3.1.2 rejection you fixed and what was missing.]</p>
+</article>
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">BEFORE YOU RESUBMIT</p>
+<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The free scan flags a paywall with no Terms or Privacy link, a trial louder than the price, and premium switched on in code.</p>
+<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+</div>
+<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
+<a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a><a href="/guides/google-play-production-access" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Production access denied →</a>
+<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
+</div>
+</aside>
+</div>
+</main>
+<footer style="border-top: 1px solid #161B22; background: #0A0D11">
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
+<span>PreflightPass is not affiliated with Apple or Google.</span>
+<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
+</div>
+</footer>
+</div>
+</body>
+</html>

@@ -55,7 +55,7 @@ export const CATALOG = [
   // ===== Apple 1 Safety =====
   A("1.1", "Objectionable content", [ask("mature"), judge("Nothing offensive, hateful, violent, sexual or defamatory in the app or listing.")]),
   A("1.2", "User-generated content", [code("ugc-moderation"), ask("aiContent")], { applies: (pr) => pr.ugc.likely || pr.ai }),
-  A("1.3", "Kids category", [askIf("kids", ["yes"]), code("tracking-att")], { applies: (pr, p, a) => a.kids !== "no" }),
+  A("1.3", "Kids category", [askIf("kids", ["yes"]), { type: "kidsAds" }], { applies: (pr, p, a) => a.kids !== "no" }),
   A("1.4", "Physical harm (medical, dosage, substances, risky activities)", [ask("medical"), judge("No encouragement of dangerous activities or substance use.")]),
   A("1.5", "Developer information", [ask("support")]),
   A("1.6", "Data security", [code("exposed-secrets", "ios-ats")]),
@@ -100,7 +100,7 @@ export const CATALOG = [
   G("Technical", "Target API level and 16 KB page size", [code("android-target-sdk", "android-16kb")]),
   G("Testing", "Closed testing before production (new personal accounts)", [ask("playTesting")]),
   G("Restricted content", "Inappropriate content, dangerous products, illegal activities", [ask("mature"), judge("No sexual content, hate, violence or dangerous products beyond the content rating.")]),
-  G("Child safety", "Child endangerment and Families", [askIf("kids", ["yes"]), code("tracking-att", "android-ad-id")], { applies: (pr, p, a) => a.kids !== "no" }),
+  G("Child safety", "Child endangerment and Families", [askIf("kids", ["yes"]), { type: "kidsAds" }], { applies: (pr, p, a) => a.kids !== "no" }),
   G("Financial services", "Loans, trading, crypto, real-money gambling", [askIf("money", ["loans", "trading", "crypto", "payments", "gambling", "sweepstakes"]), code("crypto-regulated")], { applies: (pr, p, a) => pr.crypto || (a.money && a.money !== "none") || a.money === undefined }),
   G("Health", "Health apps and medical functionality", [askIf("medical", ["yes"]), code("health-data")], { applies: (pr, p, a) => pr.health || a.medical !== "no" }),
   G("UGC & AI content", "User-generated and AI-generated content", [code("ugc-moderation"), ask("aiContent")], { applies: (pr) => pr.ugc.likely || pr.ai }),
@@ -160,6 +160,8 @@ export function evaluate(res, listingIssues, answers) {
         if (h.type === "askIf" && !h.values.includes(a)) continue;
         if (q.risky(a)) raise(q.severity, `You answered "${a}" to ${h.q}: ${q.fix}`);
         else notes.push({ s: "pass", r: `You answered "${a}" to ${h.q}` });
+      } else if (h.type === "kidsAds") {
+        if (answers.kids === "yes" && (pr.ads || pr.tracking.length)) raise("fix", `Made for kids but uses ad or analytics SDKs (${[...new Set(pr.tracking)].join(", ") || "ads"}). ${g.store === "apple" ? "Kids category apps can't include third-party ads or analytics." : "Families apps may only use Families-certified ad SDKs, configured for children."}`);
       } else if (h.type === "judge") {
         raise("judge", h.note);
       }

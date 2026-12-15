@@ -121,7 +121,8 @@ export function grep(project, regex, { limit = 5, files, code = false, server = 
     for (let i = 0; i < lines.length; i++) {
       regex.lastIndex = 0;
       if (code && /^\s*(\/\/|\*|\/\*)/.test(lines[i])) continue;
-      if (regex.test(lines[i])) {
+      const subject = code ? lines[i].replace(/\s\/\/\s.*$/, "") : lines[i];
+      if (regex.test(subject)) {
         hits.push({ file: s.file, line: i + 1, text: lines[i].trim().slice(0, 160) });
         if (hits.length >= limit) return hits;
       }

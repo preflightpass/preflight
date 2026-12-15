@@ -10,7 +10,7 @@ import { scan, formatReport, writeIgnore, readIgnores, addWatch } from "./scan.j
 import { mockReview } from "./review.js";
 import { checkListing, formatListing, listingFor } from "./listing.js";
 import { QUESTIONS, readAnswers, saveAnswers, formatReadiness } from "./guidelines.js";
-import { readConfig, writeConfig, appleToken, googleToken, fetchApple, fetchGoogle, appIds, readSnapshot, writeSnapshot, derivedAnswers, setupGuide, formatSync, CONFIG_DIR } from "./stores.js";
+import { readConfig, writeConfig, appleToken, googleToken, fetchApple, fetchGoogle, appIds, readSnapshot, writeSnapshot, derivedAnswers, setupGuide, formatSync, CONFIG_DIR, explainStoreError, connectHint } from "./stores.js";
 import { privacyForms } from "./privacy.js";
 import { appRoot, loadProject } from "./project.js";
 import { detectProfile } from "./profile.js";
@@ -18,7 +18,7 @@ import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.5.3" });
+const server = new McpServer({ name: "preflightpass", version: "0.5.4" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 // Pointing at a monorepo works: tools read and write .preflight/ in the app folder inside it.
 const resolveRoot = (p) => appRoot(p || process.cwd()).root;
@@ -38,7 +38,8 @@ server.registerTool(
     try {
       const ar = appRoot(project_path || process.cwd());
       const note = ar.picked ? `Monorepo: scanned the app in ${ar.picked}${ar.others.length ? ` (other apps: ${ar.others.join(", ")}; pass one of those folders to scan it)` : ""}.\n\n` : "";
-      return text(note + formatReport(scan(ar.root, { platform: platform || "auto" })));
+      const hint = connectHint();
+      return text(note + formatReport(scan(ar.root, { platform: platform || "auto" })) + (hint ? `\n\n${hint}` : ""));
     } catch (e) {
       return { ...text(`Scan failed: ${e.message}`), isError: true };
     }
@@ -310,17 +311,18 @@ server.registerTool(
   {
     title: "Connect App Store Connect and Google Play (read-only)",
     description:
-      "Set up read-only access to the developer's own App Store Connect and Google Play Console with their API keys, so sync_stores can read the real store listing and console settings. Call with no arguments to get the setup steps and current status. Then call with the key details the developer gives you. Only file paths and IDs are saved (in ~/.preflightpass/stores.json); the key files stay where they are. Never ask for or accept an account password, and never print the contents of a key file.",
+      "Set up read-only access to the developer's own App Store Connect and Google Play Console with their API keys, so sync_stores can read the real store listing and console settings. Call with no arguments (or only `store`) to get the setup steps and current status, then walk the developer through them one step at a time in plain words, waiting for each step to be done. They can connect one store only. Then call with the key details the developer gives you. Only file paths and IDs are saved (in ~/.preflightpass/stores.json); the key files stay where they are. Never ask for or accept an account password, and never print the contents of a key file.",
     inputSchema: {
+      store: z.enum(["apple", "google", "both"]).optional().describe("Which store's setup steps to show when no keys are given"),
       apple: z.object({ key_id: z.string(), key_path: z.string().describe("Path to the .p8 file"), issuer_id: z.string().optional().describe("Issuer ID for team keys; leave out for individual keys") }).optional(),
       google: z.object({ service_account_path: z.string().describe("Path to the service account JSON key file") }).optional(),
     },
   },
-  async ({ apple, google }) => {
+  async ({ store, apple, google }) => {
     const cfg = readConfig();
     if (!apple && !google) {
       const status = `Current: App Store Connect ${cfg.apple ? `connected (key ${cfg.apple.key_id})` : "not connected"} · Google Play ${cfg.google ? `connected (${cfg.google.email || "service account"})` : "not connected"}.`;
-      return text(setupGuide() + "\n\n" + status);
+      return text(setupGuide(store === "both" ? undefined : store) + "\n\n" + status);
     }
     const lines = ["# Store connections"];
     const insideProject = (p) => !path.resolve(p).startsWith(CONFIG_DIR) && fs.existsSync(path.join(path.dirname(path.resolve(p)), "package.json"));
@@ -333,7 +335,7 @@ server.registerTool(
         if (!r.ok) throw new Error(`Apple answered ${r.status}. Check the key ID${apple.issuer_id ? ", issuer ID" : ""} and that the key isn't revoked.`);
         cfg.apple = c; lines.push(`- App Store Connect: connected with key ${apple.key_id}.`);
         if (insideProject(kp)) lines.push("  Warning: the .p8 file is inside a project folder. Move it out (for example to ~/.preflightpass/) so it can't be committed.");
-      } catch (e) { lines.push(`- App Store Connect: not connected: ${e.message}`); }
+      } catch (e) { lines.push(`- App Store Connect: not connected: ${e.message}`, `  ${explainStoreError("apple", e.message)}`); }
     }
     if (google) {
       try {
@@ -342,7 +344,7 @@ server.registerTool(
         const { email } = await googleToken({ service_account_path: sp });
         cfg.google = { service_account_path: sp, email }; lines.push(`- Google Play: connected as ${email}. Make sure this email has View app information access in Play Console.`);
         if (insideProject(sp)) lines.push("  Warning: the JSON key is inside a project folder. Move it out so it can't be committed.");
-      } catch (e) { lines.push(`- Google Play: not connected: ${e.message}`); }
+      } catch (e) { lines.push(`- Google Play: not connected: ${e.message}`, `  ${explainStoreError("google", e.message)}`); }
     }
     writeConfig(cfg);
     lines.push("", "Next: run sync_stores in the app's folder.");

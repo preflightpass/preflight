@@ -173,31 +173,65 @@ export function derivedAnswers(snap, pr) {
   return { answers: a, why };
 }
 
-export function setupGuide() {
-  return [
+export const GUIDE_URL = "https://preflightpass.dev/guides/connect-app-store-connect-and-google-play";
+
+// Plain help for the errors people actually hit while setting up keys.
+export function explainStoreError(store, msg = "") {
+  const m = String(msg);
+  if (store === "google") {
+    if (/already in use by another Developer account/i.test(m)) return "This Google Cloud project is already used by a different Play developer account. Create the service account in a project that only this Play account uses.";
+    if (/403|permission|forbidden|caller does not have/i.test(m)) return "The service account can't see this app yet. In Play Console > Users and permissions, check it was invited with access to this app (View app information). New service accounts can take up to 24 hours to start working; if it still fails after that, also tick View app information and download bulk reports (read-only) under Account permissions.";
+    if (/Google sign-in failed|invalid_grant/i.test(m)) return "The key file was rejected. Make sure it's the JSON key you downloaded for this service account and that the key hasn't been deleted in Google Cloud.";
+    if (/ENOENT|no such file/i.test(m)) return "The key file isn't at that path. Check the path, for example ~/.preflightpass/play-service-account.json.";
+    if (/API has not been used|disabled|SERVICE_DISABLED/i.test(m)) return "Enable the Google Play Android Developer API in that Google Cloud project (APIs & Services > Library), wait a few minutes, then try again.";
+  } else {
+    if (/401|NOT_AUTHORIZED|authentication/i.test(m)) return "Apple rejected the key. Check the Key ID and, for a team key, the Issuer ID; leave issuer_id out only for an individual key. Revoked keys also fail here.";
+    if (/403|FORBIDDEN/i.test(m)) return "The key works but its role can't read this. Use a key with the Developer role or higher.";
+    if (/ENOENT|no such file/i.test(m)) return "The .p8 file isn't at that path. Check the path, for example ~/.preflightpass/AuthKey_ABC123.p8.";
+  }
+  return `Step-by-step guide with fixes: ${GUIDE_URL}`;
+}
+
+export function isConnected() { const c = readConfig(); return !!(c.apple || c.google); }
+
+// One short line for scans and readiness while no store is connected.
+export function connectHint() {
+  return isConnected() ? "" : `Tip: connect your stores (read-only, keys stay on your computer) so readiness can read your listing, review notes, age rating and testing tracks instead of asking. Say "connect my Google Play" or "connect App Store Connect"; how to get the keys: ${GUIDE_URL}`;
+}
+
+export function setupGuide(which) {
+  const L = [
     "# Connect PreflightPass to your stores (read-only)",
-    "Keys stay on your computer. PreflightPass stores only the path to each key file in ~/.preflightpass/stores.json and talks directly to Apple and Google when you run sync_stores. Never put key files inside your app's project folder.",
-    "",
-    "## App Store Connect",
-    "1. Open App Store Connect → Users and Access → Integrations → App Store Connect API.",
-    "2. Create a Team key with the Developer role (read access is enough). Individual keys work too.",
-    "3. Download the .p8 file (Apple lets you download it once) and save it somewhere safe, e.g. ~/.preflightpass/AuthKey_XXXX.p8.",
-    "4. Note the Key ID and, for a team key, the Issuer ID shown on that page.",
-    "",
-    "## Google Play Console",
-    "1. In Google Cloud Console, create a project (or use one), enable the Google Play Android Developer API, and create a service account. Create a JSON key for it and download it.",
-    "2. In Play Console → Users and permissions → Invite new users, add the service account's email with access to your app and View app information only.",
-    "3. Save the JSON file somewhere safe, e.g. ~/.preflightpass/play-service-account.json.",
-    "",
-    "Then call connect_stores with the key details (issuer_id, key_id, key_path for Apple; service_account_path for Google). It tests the connection and saves the paths.",
-  ].join("\n");
+    `Keys stay on your computer: PreflightPass saves only the path to each key file (in ~/.preflightpass/stores.json) and talks straight to Apple and Google when you sync. Never paste a key's contents into a chat, and never keep key files inside an app's project folder. Full guide: ${GUIDE_URL}`,
+    "You can connect just one store; the other keeps working from code and your answers.",
+  ];
+  if (which !== "apple") L.push("",
+    "## Google Play (about 10 minutes)",
+    "1. Google Cloud Console (console.cloud.google.com): pick any project you own. An existing project is fine; you don't need a new one.",
+    "2. APIs & Services > Library: enable **Google Play Android Developer API**.",
+    "3. IAM & Admin > Service Accounts > Create service account. Name it preflightpass-readonly and skip the optional role steps. Don't reuse a service account you use for uploading builds: that one can publish.",
+    "4. Open the new service account > Keys > Add key > Create new key > JSON. A file downloads.",
+    "   - If Google says key creation is disabled, an organization policy blocks keys (common for Workspace accounts made after May 2024). Use a project under your personal Google account, or ask your Workspace admin to allow keys for that one project.",
+    "5. Play Console > Users and permissions > Invite new users: paste the service account's email (ends in iam.gserviceaccount.com). Under App permissions add your app with **View app information (read-only)** only. Send the invite.",
+    "6. Move the key: mkdir -p ~/.preflightpass && mv ~/Downloads/<file>.json ~/.preflightpass/play-service-account.json && chmod 600 ~/.preflightpass/play-service-account.json",
+    "7. Call connect_stores with google.service_account_path = ~/.preflightpass/play-service-account.json. If it says there's no access yet, wait: new service accounts can take up to 24 hours.");
+  if (which !== "google") L.push("",
+    "## App Store Connect (about 5 minutes)",
+    "1. App Store Connect > Users and Access > Integrations > App Store Connect API. The first time, the Account Holder has to click Request Access.",
+    "2. Team Keys > Generate API Key: any name, access **Developer**. (An individual key from your own user profile also works.)",
+    "3. Download the .p8 file. Apple lets you download it only once.",
+    "4. Note the **Key ID** (in the keys list) and the **Issuer ID** (above the list; individual keys don't have one).",
+    "5. Move it: mkdir -p ~/.preflightpass && mv ~/Downloads/AuthKey_*.p8 ~/.preflightpass/ && chmod 600 ~/.preflightpass/AuthKey_*.p8",
+    "6. Call connect_stores with apple.key_id, apple.issuer_id (team keys only) and apple.key_path.");
+  L.push("", "Then run sync_stores, then readiness_report: answers that come from your store consoles are filled in for you.");
+  return L.join("\n");
 }
 
 export function formatSync(snap) {
   const L = ["# Store sync"];
   const ap = snap.apple, gp = snap.google;
   if (ap) {
-    if (ap.error) L.push(`App Store Connect: couldn't read (${ap.error}).`);
+    if (ap.error) L.push(`App Store Connect: couldn't read (${ap.error}). ${explainStoreError("apple", ap.error)}`);
     else if (!ap.found) L.push(`App Store Connect: no app with bundle ID ${ap.bundleId} on this account.`);
     else {
       L.push(`## App Store Connect: ${ap.app.name} (${ap.app.bundleId})`);
@@ -212,7 +246,7 @@ export function formatSync(snap) {
     }
   }
   if (gp) {
-    if (gp.error) L.push(`Google Play: couldn't read (${gp.error}).`);
+    if (gp.error) L.push(`Google Play: couldn't read (${gp.error}). ${explainStoreError("google", gp.error)}`);
     else if (!gp.found) L.push(`Google Play: no app with package ${gp.pkg} that this service account can see.`);
     else {
       L.push(`## Google Play: ${gp.pkg}`);

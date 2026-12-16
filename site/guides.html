@@ -3,172 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rejection guides | PreflightPass</title>
+<title>App Store and Google Play rejection guides | PreflightPass</title>
 <meta name="description" content="Plain-English guides to the App Store and Google Play rejections developers hit most, with what the reviewer means and how to fix it.">
 <link rel="canonical" href="https://preflightpass.dev/guides">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="Rejection guides | PreflightPass">
+<meta property="og:title" content="App Store and Google Play rejection guides | PreflightPass">
 <meta property="og:description" content="Plain-English guides to the App Store and Google Play rejections developers hit most, with what the reviewer means and how to fix it.">
 <meta property="og:url" content="https://preflightpass.dev/guides">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-body{margin:0;background:#07090C}
-a{color:#B8F35B}a:hover{color:#D4FF8A}
-a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
-.pf-card{transition:border-color .2s ease,transform .2s ease}
-.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
-.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
-.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
-.pf-art p{margin:0 0 16px}
-.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
-.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
-.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
-.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
-.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
-.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
-.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
-.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
-.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
-.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
-@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
-<header style="border-bottom: 1px solid #161B22">
-<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
-<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
-</a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
-<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
-<a href="/guides" style="text-decoration: none; color: #E8ECF1">Guides</a>
-<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
-</div>
-</nav>
-</header>
-<main style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 96px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8F35B">// guides</p>
-<h1 style="margin: 14px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 60px; line-height: 1; letter-spacing: -0.035em">Fix a rejection</h1>
-<p style="margin: 18px 0 0; font-size: 18px; line-height: 1.6; color: #9AA4B2; max-width: 620px">Step-by-step fixes for App Store and Google Play rejections, with reply templates and code for Expo and React Native. Each guide shows the date its rules were last checked.</p>
-<h2 style="margin: 48px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Set up</h2>
-<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
-<a href="/guides/connect-app-store-connect-and-google-play" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">SETUP · STORES</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Connect your stores</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the guide →</span>
-</a>
-</div>
-<h2 style="margin: 56px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">App Store</h2>
-<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
-<a href="/guides/app-store-guideline-4-3-spam" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 4.3</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 4.3 Spam</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-3-1-2-subscriptions" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 3.1.2</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 3.1.2 Subscriptions</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-2-1-app-completeness" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 2.1</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 2.1 App Completeness</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Crashes, a demo account that fails, placeholder content and purchases the reviewer can't find.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-5-1-1-v-account-deletion" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 5.1.1(v)</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">5.1.1(v) Account deletion</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">What Apple counts as deletion, subscriptions, Sign in with Apple token revocation, and Expo code.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-4-8-login-services" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 4.8</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 4.8 Login Services</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">When Google or Facebook login needs a private alternative, the exceptions, and the Expo setup.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-2-3-accurate-metadata" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 2.3</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 2.3 Accurate Metadata</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Screenshots that pass, keyword mistakes, the 30-character name and when you don't need a new build.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-5-1-1-permissions" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 5.1.1</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">5.1.1 Permissions and purpose strings</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Rewrite vague camera, photos and location prompts, ask at the right moment, and handle "Don't Allow".</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-4-2-minimum-functionality" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 4.2</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 4.2 Minimum Functionality</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Why WebView wrappers and thin apps get rejected, and what makes an app more than a website.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-guideline-3-1-1-in-app-purchase" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · 3.1.1</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Guideline 3.1.1 In-App Purchase</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/app-store-itms-91053-privacy-manifest" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF7A7A">APPLE · ITMS-91053</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">ITMS-91053 Privacy manifest</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">What the email means, the required-reason API categories, and the app.json fix for Expo.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-</div>
-<h2 style="margin: 56px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Google Play</h2>
-<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
-<a href="/guides/google-play-production-access" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Production access denied</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Why 12 testers for 14 days wasn't enough, a 14-day plan, and answers to Google's questions.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/google-play-data-safety" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Data safety form rejected</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/google-play-target-api-level" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">Target API level 36</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The current target API rule, what happens to older apps, and how to upgrade Expo or React Native.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-<a href="/guides/google-play-16-kb-page-size" class="pf-card" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; border: 1px solid #1E252E; border-radius: 8px; padding: 24px; background: #0C1015">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F5A524">GOOGLE PLAY</p>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: #E8ECF1">16 KB page size</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Which Expo and React Native versions are ready, how to check your build, and what to do about old libraries.</p>
-<span style="margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: #B8F35B">Read the fix →</span>
-</a>
-</div>
-<div style="margin-top: 48px; border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
-<div style="flex: 1 1 360px; min-width: 0">
-<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Got a rejection that isn't here?</h2>
-<p style="margin: 8px 0 0; font-size: 15px; color: #9AA4B2">Paste it into PreflightPass's explain_rejection tool for the guideline, the fix and a reply draft.</p>
-</div>
-<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px 18px; font-weight: 600">Install free</a>
-</div>
-</main>
-<footer style="border-top: 1px solid #161B22; background: #0A0D11">
-<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
-<span>PreflightPass is not affiliated with Apple or Google.</span>
-<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
-</div>
-</footer>
-</div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="#14202f"/><path d="M7.5 13.4l3.6 3.6 7.4-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/guides" aria-current="page" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a href="https://github.com/NomanAli65/preflight">GitHub</a>
+<a class="btn btn-primary" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="wrap">
+<div class="page-head"><h1>Guides</h1><p>Step-by-step fixes for App Store and Google Play rejections, with reply templates and code for Expo and React Native. Each guide shows when its rules were last checked.</p></div>
+<div class="index-group"><h2>Set up</h2><ul class="guide-list"><li><a href="/guides/connect-app-store-connect-and-google-play"><span class="store">Checked 16 December 2026 </span><strong>Connect your stores</strong><span class="d">Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.</span></a></li></ul></div><div class="index-group"><h2>App Store</h2><ul class="guide-list"><li><a href="/guides/app-store-guideline-4-3-spam"><span class="store">Checked 15 December 2026 </span><strong>Guideline 4.3 Spam</strong><span class="d">What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.</span></a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions"><span class="store">Checked 15 December 2026 </span><strong>Guideline 3.1.2 Subscriptions</strong><span class="d">The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.</span></a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness"><span class="store">Checked 15 December 2026 </span><strong>Guideline 2.1 App Completeness</strong><span class="d">Crashes, a demo account that fails, placeholder content and purchases the reviewer can&#x27;t find.</span></a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion"><span class="store">Checked 15 December 2026 </span><strong>5.1.1(v) Account deletion</strong><span class="d">What Apple counts as deletion, subscriptions, Sign in with Apple token revocation, and Expo code.</span></a></li><li><a href="/guides/app-store-guideline-4-8-login-services"><span class="store">Checked 15 December 2026 </span><strong>Guideline 4.8 Login Services</strong><span class="d">When Google or Facebook login needs a private alternative, the exceptions, and the Expo setup.</span></a></li><li><a href="/guides/app-store-guideline-2-3-accurate-metadata"><span class="store">Checked 15 December 2026 </span><strong>Guideline 2.3 Accurate Metadata</strong><span class="d">Screenshots that pass, keyword mistakes, the 30-character name and when you don&#x27;t need a new build.</span></a></li><li><a href="/guides/app-store-guideline-5-1-1-permissions"><span class="store">Checked 15 December 2026 </span><strong>5.1.1 Permissions and purpose strings</strong><span class="d">Rewrite vague camera, photos and location prompts, ask at the right moment, and handle &quot;Don&#x27;t Allow&quot;.</span></a></li><li><a href="/guides/app-store-guideline-4-2-minimum-functionality"><span class="store">Checked 15 December 2026 </span><strong>Guideline 4.2 Minimum Functionality</strong><span class="d">Why WebView wrappers and thin apps get rejected, and what makes an app more than a website.</span></a></li><li><a href="/guides/app-store-guideline-3-1-1-in-app-purchase"><span class="store">Checked 15 December 2026 </span><strong>Guideline 3.1.1 In-App Purchase</strong><span class="d">What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.</span></a></li><li><a href="/guides/app-store-itms-91053-privacy-manifest"><span class="store">Checked 15 December 2026 </span><strong>ITMS-91053 Privacy manifest</strong><span class="d">What the email means, the required-reason API categories, and the app.json fix for Expo.</span></a></li></ul></div><div class="index-group"><h2>Google Play</h2><ul class="guide-list"><li><a href="/guides/google-play-production-access"><span class="store">Checked 15 December 2026 </span><strong>Production access denied</strong><span class="d">Why 12 testers for 14 days wasn&#x27;t enough, a 14-day plan, and answers to Google&#x27;s questions.</span></a></li><li><a href="/guides/google-play-data-safety"><span class="store">Checked 15 December 2026 </span><strong>Data safety form rejected</strong><span class="d">Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.</span></a></li><li><a href="/guides/google-play-target-api-level"><span class="store">Checked 15 December 2026 </span><strong>Target API level 36</strong><span class="d">The current target API rule, what happens to older apps, and how to upgrade Expo or React Native.</span></a></li><li><a href="/guides/google-play-16-kb-page-size"><span class="store">Checked 15 December 2026 </span><strong>16 KB page size</strong><span class="d">Which Expo and React Native versions are ready, how to check your build, and what to do about old libraries.</span></a></li></ul></div>
+<div class="index-end"></div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="author"><img src="/noman-ali.jpg" alt="" width="40" height="40"><div>Built by <b>Noman Ali</b>, a React Native developer who has shipped 30+ apps to the App Store and Google Play.</div></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="https://github.com/NomanAli65/preflight">GitHub</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm</a><a href="#" data-mail="gmail.com,nomanali7296" data-subject="PreflightPass">Email</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "name": "preflight-dev-mcp",
-  "version": "0.5.7",
-  "mcpName": "io.github.NomanAli65/preflightpass",
+  "version": "0.5.8",
+  "mcpName": "io.github.preflightpass/preflight",
   "description": "Find App Store and Google Play rejections before the reviewer does. Local MCP server for Claude Code, Codex and Gemini CLI.",
   "main": "src/index.js",
   "keywords": [
@@ -14,7 +14,7 @@
     "react-native",
     "claude-code"
   ],
-  "author": "Noman Ali",
+  "author": "PreflightPass",
   "license": "UNLICENSED",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -37,9 +37,9 @@
   "homepage": "https://preflightpass.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NomanAli65/preflight.git"
+    "url": "git+https://github.com/preflightpass/preflight.git"
   },
   "bugs": {
-    "url": "https://github.com/NomanAli65/preflight/issues"
+    "url": "https://github.com/preflightpass/preflight/issues"
   }
 }

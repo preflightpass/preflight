@@ -19,6 +19,9 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - test/run.js + test/fixtures: end-to-end test over a real MCP client (npm test)
 - test/recall.js: plants one known problem per rule in a copy of good-app and checks that rule fires (every rule needs a case)
 
+## Repo
+- GitHub: preflightpass/preflight (organisation). npm: preflight-dev-mcp. MCP Registry name: io.github.preflightpass/preflight.
+
 ## Rules for changes
 - Code never leaves the user's machine. No network calls in scans. The only network calls are sync_stores/connect_stores, run on request, going straight to Apple and Google with the user's own read-only keys.
 - Every rule cites its guideline and carries a verified date; bump RULES_VERSION when rules change.
@@ -29,7 +32,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 
 ## Next
 1. Keep testing on real apps (Draip, critter-city-taxi done for 0.3.0; Bluesky, Expensify, Mattermost, Artsy eigen, Rainbow swept for 0.5.1; plus Rocket.Chat, BlueWallet, MetaMask, Zulip, IO, Uniswap, Showtime, Obytes, Joplin, Standard Notes for 0.5.2; Draip re-run for 0.5.3) and fix false positives/negatives.
-2. Add rules from Noman's own rejection history.
+2. Add rules from real rejection histories (the team's own first).
 3. Publish to npm as preflight-dev-mcp, then install with `npx -y preflight-dev-mcp`.
 4. Licence key for the paid tier (small price).
 5. Done in 0.5.0: store sync. Google Play sync confirmed working on Draip with a read-only service account (0.5.5). Next: test against a real App Store Connect account; read build encryption and attached IAPs per version.

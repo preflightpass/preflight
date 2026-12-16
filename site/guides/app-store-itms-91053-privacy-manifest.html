@@ -3,73 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ITMS-91053 Privacy manifest | PreflightPass</title>
-<meta name="description" content="ITMS-91053 Missing API declaration: fix your privacy manifest. What the email means, the required-reason API categories, and the app.json fix for Expo.">
+<title>ITMS-91053 Missing API declaration: fix your privacy manifest | PreflightPass</title>
+<meta name="description" content="What the email means, the required-reason API categories, and the app.json fix for Expo.">
 <link rel="canonical" href="https://preflightpass.dev/guides/app-store-itms-91053-privacy-manifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="ITMS-91053 Privacy manifest | PreflightPass">
-<meta property="og:description" content="ITMS-91053 Missing API declaration: fix your privacy manifest. What the email means, the required-reason API categories, and the app.json fix for Expo.">
+<meta property="og:title" content="ITMS-91053 Missing API declaration: fix your privacy manifest | PreflightPass">
+<meta property="og:description" content="What the email means, the required-reason API categories, and the app.json fix for Expo.">
 <meta property="og:url" content="https://preflightpass.dev/guides/app-store-itms-91053-privacy-manifest">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-body{margin:0;background:#07090C}
-a{color:#B8F35B}a:hover{color:#D4FF8A}
-a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
-.pf-card{transition:border-color .2s ease,transform .2s ease}
-.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
-.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
-.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
-.pf-art p{margin:0 0 16px}
-.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
-.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
-.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
-.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
-.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
-.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
-.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
-.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
-.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
-.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
-@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
-<header style="border-bottom: 1px solid #161B22">
-<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
-<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
-</a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
-<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
-<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
-<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
-</div>
-</nav>
-</header>
-<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
-<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Apple</p>
-<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FF7A7A">APPLE · ITMS-91053</p>
-<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">ITMS-91053 Missing API declaration: fix your privacy manifest</h1>
-<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 15 December 2026 · Builds uploaded to App Store Connect</p>
-<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
-<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
-<p>ITMS-91053 is not a reviewer's rejection. It's an automatic email from App Store Connect after you upload a build. It means your app, or a library inside it, uses one of Apple's "required reason" APIs without saying why in a privacy manifest. Since 1 May 2024, App Store Connect doesn't accept apps that skip these declarations.</p>
-<h2>What the email looks like</h2>
-<p>The subject mentions "ITMS-91053: Missing API declaration". The body names the API category, for example <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">NSPrivacyAccessedAPICategoryUserDefaults</code>, and sometimes the file or framework that uses it.</p>
-<h2>Why this exists</h2>
-<p>Some iOS APIs can be misused to fingerprint a device. Apple lets you use them, but only for approved reasons, and you must declare those reasons in a file called <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">PrivacyInfo.xcprivacy</code>, the privacy manifest. Your declared reasons have to match what the app actually does, and the data can't be used for tracking.</p>
-<h2>The API categories</h2>
-<div class="pf-tw"><table><thead><tr><th>Category value</th><th>What it covers</th><th>Common reason codes</th></tr></thead><tbody><tr><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">NSPrivacyAccessedAPICategoryUserDefaults</code></td><td>Reading and writing UserDefaults</td><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">CA92.1</code> – data used only by your own app</td></tr><tr><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">NSPrivacyAccessedAPICategoryFileTimestamp</code></td><td>File creation and modification dates</td><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">C617.1</code> – files inside your app's container; <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">DDA9.1</code> – shown to the user</td></tr><tr><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">NSPrivacyAccessedAPICategorySystemBootTime</code></td><td>Time since the device started</td><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">35F9.1</code> – measuring time between events in the app</td></tr><tr><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">NSPrivacyAccessedAPICategoryDiskSpace</code></td><td>Free and total storage space</td><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">E174.1</code> – checking there is room before writing files; <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">85F4.1</code> – shown to the user</td></tr><tr><td><code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">NSPrivacyAccessedAPICategoryActiveKeyboards</code></td><td>The list of active keyboards</td><td>Only for custom keyboard apps and similar cases</td></tr></tbody></table></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="#14202f"/><path d="M7.5 13.4l3.6 3.6 7.4-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/guides" aria-current="page" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a href="https://github.com/NomanAli65/preflight">GitHub</a>
+<a class="btn btn-primary" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="wrap">
+<p class="crumbs"><a href="/guides">Guides</a> / App Store</p>
+<div class="article-head"><h1>ITMS-91053 Missing API declaration: fix your privacy manifest</h1><p class="article-meta">Last verified 15 December 2026. Builds uploaded to App Store Connect.</p></div>
+<div class="article">
+  <article class="prose"><p>ITMS-91053 is not a reviewer's rejection. It's an automatic email from App Store Connect after you upload a build. It means your app, or a library inside it, uses one of Apple's "required reason" APIs without saying why in a privacy manifest. Since 1 May 2024, App Store Connect doesn't accept apps that skip these declarations.</p>
+<h2 id="what-the-email-looks-like">What the email looks like</h2>
+<p>The subject mentions "ITMS-91053: Missing API declaration". The body names the API category, for example <code>NSPrivacyAccessedAPICategoryUserDefaults</code>, and sometimes the file or framework that uses it.</p>
+<h2 id="why-this-exists">Why this exists</h2>
+<p>Some iOS APIs can be misused to fingerprint a device. Apple lets you use them, but only for approved reasons, and you must declare those reasons in a file called <code>PrivacyInfo.xcprivacy</code>, the privacy manifest. Your declared reasons have to match what the app actually does, and the data can't be used for tracking.</p>
+<h2 id="the-api-categories">The API categories</h2>
+<div class="table-wrap"><table><thead><tr><th>Category value</th><th>What it covers</th><th>Common reason codes</th></tr></thead><tbody><tr><td><code>NSPrivacyAccessedAPICategoryUserDefaults</code></td><td>Reading and writing UserDefaults</td><td><code>CA92.1</code> – data used only by your own app</td></tr><tr><td><code>NSPrivacyAccessedAPICategoryFileTimestamp</code></td><td>File creation and modification dates</td><td><code>C617.1</code> – files inside your app's container; <code>DDA9.1</code> – shown to the user</td></tr><tr><td><code>NSPrivacyAccessedAPICategorySystemBootTime</code></td><td>Time since the device started</td><td><code>35F9.1</code> – measuring time between events in the app</td></tr><tr><td><code>NSPrivacyAccessedAPICategoryDiskSpace</code></td><td>Free and total storage space</td><td><code>E174.1</code> – checking there is room before writing files; <code>85F4.1</code> – shown to the user</td></tr><tr><td><code>NSPrivacyAccessedAPICategoryActiveKeyboards</code></td><td>The list of active keyboards</td><td>Only for custom keyboard apps and similar cases</td></tr></tbody></table></div>
 <p>Pick only reasons that are true for your app. Apple reviews this list from time to time, so check its documentation before you copy codes.</p>
-<h2>Fix it in Expo</h2>
+<h2 id="fix-it-in-expo">Fix it in Expo</h2>
 <p>Expo lets you declare reasons in app.json, and it writes them into the privacy manifest when it builds the app.</p>
-<pre class="pf-pre"><code>{
+<pre><code>{
   "expo": {
     "ios": {
       "privacyManifests": {
@@ -96,36 +71,25 @@ a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
   }
 }</code></pre>
 <p>Expo's own packages ship their own privacy manifests. But Expo's guide notes that Apple doesn't always read the manifests of libraries linked as static CocoaPods, so you may still need to list a library's reasons in your app's manifest.</p>
-<h2>Steps</h2>
-<ol start="1"><li><strong style="color: #E8ECF1; font-weight: 600">Read the email</strong> and note every category it names.</li><li><strong style="color: #E8ECF1; font-weight: 600">Update libraries</strong> for your SDK with <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">npx expo install --fix</code>. Newer versions often add manifests.</li><li><strong style="color: #E8ECF1; font-weight: 600">Find the library.</strong> Look for <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">PrivacyInfo.xcprivacy</code> in <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">node_modules/&lt;package&gt;/ios</code>. If a library uses the API but has no manifest, add its reasons in app.json.</li><li><strong style="color: #E8ECF1; font-weight: 600">Add the declarations</strong> to <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">ios.privacyManifests</code> with reasons that are true.</li><li><strong style="color: #E8ECF1; font-weight: 600">Build and upload again.</strong> Apple sends the email within minutes if anything is still missing, so you'll know quickly.</li></ol>
-<h2>Bare React Native</h2>
-<p>Without Expo, add or edit <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">ios/&lt;YourApp&gt;/PrivacyInfo.xcprivacy</code> in Xcode and make sure it is in your app target. React Native's template includes one; check that it still lists what your libraries use.</p>
-<h2>Don't confuse it with</h2>
-<ul><li><strong style="color: #E8ECF1; font-weight: 600">App Privacy labels</strong> in App Store Connect, which describe what data you collect. They're separate, and also need to be accurate.</li><li><strong style="color: #E8ECF1; font-weight: 600">Tracking</strong>, which needs App Tracking Transparency. Declaring a reason doesn't give permission to track.</li></ul>
-<h2>Sources</h2>
-<ul><li><a href="https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api">Describing use of required reason API (Apple)</a></li><li><a href="https://docs.expo.dev/guides/apple-privacy/">Privacy manifests in Expo</a></li></ul>
-</article>
-<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">BEFORE YOU RESUBMIT</p>
-<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
-<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The free scan checks your privacy manifest declarations before you upload.</p>
-<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+<h2 id="steps">Steps</h2>
+<ol start="1"><li><strong>Read the email</strong> and note every category it names.</li><li><strong>Update libraries</strong> for your SDK with <code>npx expo install --fix</code>. Newer versions often add manifests.</li><li><strong>Find the library.</strong> Look for <code>PrivacyInfo.xcprivacy</code> in <code>node_modules/&lt;package&gt;/ios</code>. If a library uses the API but has no manifest, add its reasons in app.json.</li><li><strong>Add the declarations</strong> to <code>ios.privacyManifests</code> with reasons that are true.</li><li><strong>Build and upload again.</strong> Apple sends the email within minutes if anything is still missing, so you'll know quickly.</li></ol>
+<h2 id="bare-react-native">Bare React Native</h2>
+<p>Without Expo, add or edit <code>ios/&lt;YourApp&gt;/PrivacyInfo.xcprivacy</code> in Xcode and make sure it is in your app target. React Native's template includes one; check that it still lists what your libraries use.</p>
+<h2 id="don-t-confuse-it-with">Don't confuse it with</h2>
+<ul><li><strong>App Privacy labels</strong> in App Store Connect, which describe what data you collect. They're separate, and also need to be accurate.</li><li><strong>Tracking</strong>, which needs App Tracking Transparency. Declaring a reason doesn't give permission to track.</li></ul>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api">Describing use of required reason API (Apple)</a></li><li><a href="https://docs.expo.dev/guides/apple-privacy/">Privacy manifests in Expo</a></li></ul></article>
+  <aside class="rail">
+    <div class="rail-box"><h2>Check your app for this</h2><p>The free scan checks your privacy manifest declarations before you upload.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+  </aside>
 </div>
-<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
-<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
-<a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a><a href="/guides/app-store-guideline-3-1-2-subscriptions" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 3.1.2 Subscriptions →</a><a href="/guides/app-store-guideline-2-1-app-completeness" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 2.1 App Completeness →</a><a href="/guides/app-store-guideline-5-1-1-v-account-deletion" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">5.1.1(v) Account deletion →</a><a href="/guides/app-store-guideline-4-8-login-services" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.8 Login Services →</a>
-<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
-</div>
-</aside>
-</div>
-</main>
-<footer style="border-top: 1px solid #161B22; background: #0A0D11">
-<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
-<span>PreflightPass is not affiliated with Apple or Google.</span>
-<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
-</div>
-</footer>
-</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="author"><img src="/noman-ali.jpg" alt="" width="40" height="40"><div>Built by <b>Noman Ali</b>, a React Native developer who has shipped 30+ apps to the App Store and Google Play.</div></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="https://github.com/NomanAli65/preflight">GitHub</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm</a><a href="#" data-mail="gmail.com,nomanali7296" data-subject="PreflightPass">Email</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
 </body>
 </html>

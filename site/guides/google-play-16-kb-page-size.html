@@ -3,107 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16 KB page size | PreflightPass</title>
-<meta name="description" content="Google Play 16 KB page size: make your React Native app compatible. Which Expo and React Native versions are ready, how to check your build, and what to do...">
+<title>Google Play 16 KB page size: make your React Native app compatible | PreflightPass</title>
+<meta name="description" content="Which Expo and React Native versions are ready, how to check your build, and what to do about old libraries.">
 <link rel="canonical" href="https://preflightpass.dev/guides/google-play-16-kb-page-size">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="16 KB page size | PreflightPass">
-<meta property="og:description" content="Google Play 16 KB page size: make your React Native app compatible. Which Expo and React Native versions are ready, how to check your build, and what to do...">
+<meta property="og:title" content="Google Play 16 KB page size: make your React Native app compatible | PreflightPass">
+<meta property="og:description" content="Which Expo and React Native versions are ready, how to check your build, and what to do about old libraries.">
 <meta property="og:url" content="https://preflightpass.dev/guides/google-play-16-kb-page-size">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-body{margin:0;background:#07090C}
-a{color:#B8F35B}a:hover{color:#D4FF8A}
-a:focus-visible{outline:2px solid #B8F35B;outline-offset:3px}
-.pf-card{transition:border-color .2s ease,transform .2s ease}
-.pf-card:hover{border-color:#3B4552 !important;transform:translateY(-2px)}
-.pf-art{font-size:17px;line-height:1.75;color:#C9D1DA}
-.pf-art h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#E8ECF1;margin:56px 0 14px}
-.pf-art p{margin:0 0 16px}
-.pf-art ul,.pf-art ol{margin:0 0 18px;padding-left:22px}.pf-art li{margin:0 0 10px}
-.pf-art .pf-check{list-style:none;padding-left:0}.pf-art .pf-check li{padding-left:30px;position:relative}
-.pf-art .pf-check li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:1.5px solid #4A5563;border-radius:4px}
-.pf-art .pf-tw{overflow-x:auto;margin:6px 0 22px;border:1px solid #1E252E;border-radius:8px}
-.pf-art table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
-.pf-art th{text-align:left;font-weight:600;color:#E8ECF1;background:#0E1217;padding:12px 14px;border-bottom:1px solid #1E252E}
-.pf-art td{padding:12px 14px;border-bottom:1px solid #161B22;vertical-align:top}
-.pf-art .pf-pre{margin:6px 0 22px;background:#0A0D11;border:1px solid #1E252E;border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6;color:#E8ECF1;white-space:pre}
-.pf-art p code,.pf-art li code,.pf-art td code{overflow-wrap:anywhere}
-.pf-art .pf-note{border:1px dashed #3A5418;border-radius:8px;padding:16px 18px;color:#B8F35B;margin-top:40px}
-@media (prefers-reduced-motion: reduce){.pf-card{transition:none}.pf-card:hover{transform:none}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<div style="font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background-color: #07090C; min-height: 100vh">
-<header style="border-bottom: 1px solid #161B22">
-<nav style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E8ECF1">
-<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="#B8F35B" stroke-width="1.5"/><path d="M8 14.5l4 4 8-9" stroke="#B8F35B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">PreflightPass</span>
-</a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px">
-<a href="/" style="text-decoration: none; color: #9AA4B2">Home</a>
-<a href="/guides" style="text-decoration: none; color: #9AA4B2">Guides</a>
-<a href="/" style="text-decoration: none; background: #B8F35B; color: #07090C; padding: 10px 16px; border-radius: 6px; font-weight: 600">Install free</a>
-</div>
-</nav>
-</header>
-<main style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px">
-<p style="margin: 0; font-size: 14px; color: #6B7684"><a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a> / Google Play</p>
-<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F5A524">GOOGLE PLAY</p>
-<h1 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; max-width: 900px">Google Play 16 KB page size: make your React Native app compatible</h1>
-<p style="margin: 18px 0 0; font-size: 14px; color: #6B7684">Last verified 15 December 2026 · Android apps with native code</p>
-<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
-<article class="pf-art" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
-<p>Newer Android devices can use a 16 KB memory page size instead of the old 4 KB. Apps with native code have to be built for it. Google Play shows a warning when an app bundle isn't compatible, and Google's documentation says that from 1 February 2027, updates that don't support 16 KB page sizes can't be released.</p>
-<h2>What the warning looks like</h2>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="#14202f"/><path d="M7.5 13.4l3.6 3.6 7.4-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/guides" aria-current="page" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a href="https://github.com/NomanAli65/preflight">GitHub</a>
+<a class="btn btn-primary" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="wrap">
+<p class="crumbs"><a href="/guides">Guides</a> / Google Play</p>
+<div class="article-head"><h1>Google Play 16 KB page size: make your React Native app compatible</h1><p class="article-meta">Last verified 15 December 2026. Android apps with native code.</p></div>
+<div class="article">
+  <article class="prose"><p>Newer Android devices can use a 16 KB memory page size instead of the old 4 KB. Apps with native code have to be built for it. Google Play shows a warning when an app bundle isn't compatible, and Google's documentation says that from 1 February 2027, updates that don't support 16 KB page sizes can't be released.</p>
+<h2 id="what-the-warning-looks-like">What the warning looks like</h2>
 <p>In Play Console, the App bundle explorer or the release page says your app doesn't support 16 KB memory page sizes. On a 16 KB device or emulator, an incompatible app may show a compatibility warning or crash on launch.</p>
-<h2>Who is affected</h2>
-<p>Apps that include native code, meaning <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">.so</code> libraries. That covers almost every React Native and Expo app, because React Native itself and many popular libraries ship native code. Apps written only in Java or Kotlin, with no native libraries, already work.</p>
+<h2 id="who-is-affected">Who is affected</h2>
+<p>Apps that include native code, meaning <code>.so</code> libraries. That covers almost every React Native and Expo app, because React Native itself and many popular libraries ship native code. Apps written only in Java or Kotlin, with no native libraries, already work.</p>
 <p>Google's requirement applies to apps targeting Android 15 (API level 35) and higher, on 64-bit devices.</p>
-<h2>Which versions are ready</h2>
-<div class="pf-tw"><table><thead><tr><th>Stack</th><th>16 KB ready from</th></tr></thead><tbody><tr><td>Expo</td><td>SDK 53 with <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">expo</code> 53.0.14 or newer, and SDK 54 and later</td></tr><tr><td>React Native</td><td>0.77 and later</td></tr><tr><td>Android Gradle Plugin</td><td>8.5.1 or higher</td></tr><tr><td>NDK</td><td>r28 or higher builds 16 KB aligned by default</td></tr></tbody></table></div>
+<h2 id="which-versions-are-ready">Which versions are ready</h2>
+<div class="table-wrap"><table><thead><tr><th>Stack</th><th>16 KB ready from</th></tr></thead><tbody><tr><td>Expo</td><td>SDK 53 with <code>expo</code> 53.0.14 or newer, and SDK 54 and later</td></tr><tr><td>React Native</td><td>0.77 and later</td></tr><tr><td>Android Gradle Plugin</td><td>8.5.1 or higher</td></tr><tr><td>NDK</td><td>r28 or higher builds 16 KB aligned by default</td></tr></tbody></table></div>
 <p>Third-party libraries with their own native code also have to be rebuilt by their authors. One old library is enough to fail the check.</p>
-<h2>Fix it in Expo</h2>
-<ol start="1"><li><strong style="color: #E8ECF1; font-weight: 600">Upgrade</strong> to Expo SDK 53 (53.0.14 or newer) or later: <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">npx expo install expo@latest</code>, then <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">npx expo install --fix</code>.</li><li><strong style="color: #E8ECF1; font-weight: 600">Update native libraries.</strong> <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">npx expo install --fix</code> updates Expo-managed ones. Check others on npm or GitHub for a 16 KB release.</li><li><strong style="color: #E8ECF1; font-weight: 600">Rebuild</strong> with EAS and upload the new bundle.</li></ol>
-<h2>Check your build yourself</h2>
+<h2 id="fix-it-in-expo">Fix it in Expo</h2>
+<ol start="1"><li><strong>Upgrade</strong> to Expo SDK 53 (53.0.14 or newer) or later: <code>npx expo install expo@latest</code>, then <code>npx expo install --fix</code>.</li><li><strong>Update native libraries.</strong> <code>npx expo install --fix</code> updates Expo-managed ones. Check others on npm or GitHub for a 16 KB release.</li><li><strong>Rebuild</strong> with EAS and upload the new bundle.</li></ol>
+<h2 id="check-your-build-yourself">Check your build yourself</h2>
 <p>Before uploading, check the APK or app bundle:</p>
-<ul><li><strong style="color: #E8ECF1; font-weight: 600">Android Studio:</strong> Build &gt; Analyze APK, open the <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">lib</code> folder, and look at the Alignment column. Misaligned <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">.so</code> files are flagged.</li><li><strong style="color: #E8ECF1; font-weight: 600">Command line:</strong> <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">zipalign -v -c -P 16 4 your-app.apk</code> should end with "Verification successful".</li><li><strong style="color: #E8ECF1; font-weight: 600">On a device or emulator:</strong> use an Android 15+ image with 16 KB pages. <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">adb shell getconf PAGE_SIZE</code> should print <code style="font-family: JetBrains Mono, monospace; font-size: .88em; background: #141A21; border: 1px solid #1E252E; border-radius: 4px; padding: 1px 5px; color: #E8ECF1">16384</code>. Install your release build and use the main flows.</li></ul>
-<pre class="pf-pre"><code># Find which native libraries are in your build
+<ul><li><strong>Android Studio:</strong> Build &gt; Analyze APK, open the <code>lib</code> folder, and look at the Alignment column. Misaligned <code>.so</code> files are flagged.</li><li><strong>Command line:</strong> <code>zipalign -v -c -P 16 4 your-app.apk</code> should end with "Verification successful".</li><li><strong>On a device or emulator:</strong> use an Android 15+ image with 16 KB pages. <code>adb shell getconf PAGE_SIZE</code> should print <code>16384</code>. Install your release build and use the main flows.</li></ul>
+<pre><code># Find which native libraries are in your build
 unzip -l app-release.apk | grep "\.so$"</code></pre>
 <p>If one library fails, its file name usually tells you which npm package it came from.</p>
-<h2>If a library isn't ready</h2>
+<h2 id="if-a-library-isn-t-ready">If a library isn't ready</h2>
 <ul><li>Update to the newest version; many added 16 KB support in 2025.</li><li>Look for an open issue on its GitHub repository about 16 KB.</li><li>Replace it with a maintained alternative if there's no fix.</li><li>As a last resort for your own native code, rebuild with NDK r28 or add the linker flags Google documents.</li></ul>
-<h2>Checklist</h2>
-<ul class="pf-check"><li>Expo SDK 53.0.14+ or React Native 0.77+</li><li>Every native library updated</li><li>APK Analyzer shows no alignment warnings</li><li>Tested on a 16 KB emulator</li><li>Target API level meets Google Play's current requirement</li></ul>
-<h2>Sources</h2>
-<ul><li><a href="https://developer.android.com/guide/practices/page-sizes">Support 16 KB page sizes (Android Developers)</a></li><li><a href="https://github.com/expo/fyi/blob/main/android-16kb-page-sizes.md">Android 16 KB page sizes in Expo apps</a></li></ul>
-</article>
-<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-<div style="border: 1px solid #3A5418; border-radius: 8px; background: #0D1208; padding: 22px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8F35B">BEFORE YOU RESUBMIT</p>
-<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check your app with PreflightPass</h2>
-<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">The free scan checks your Expo and React Native versions for 16 KB support.</p>
-<a href="/" style="margin-top: 16px; display: block; text-align: center; text-decoration: none; background: #B8F35B; color: #07090C; border-radius: 6px; padding: 12px; font-weight: 600">Install free</a>
+<h2 id="checklist">Checklist</h2>
+<ul class="checklist"><li>Expo SDK 53.0.14+ or React Native 0.77+</li><li>Every native library updated</li><li>APK Analyzer shows no alignment warnings</li><li>Tested on a 16 KB emulator</li><li>Target API level meets Google Play's current requirement</li></ul>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="https://developer.android.com/guide/practices/page-sizes">Support 16 KB page sizes (Android Developers)</a></li><li><a href="https://github.com/expo/fyi/blob/main/android-16kb-page-sizes.md">Android 16 KB page sizes in Expo apps</a></li></ul></article>
+  <aside class="rail">
+    <div class="rail-box"><h2>Check your app for this</h2><p>The free scan checks your Expo and React Native versions for 16 KB support.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/google-play-production-access">Production access denied</a></li><li><a href="/guides/google-play-data-safety">Data safety form rejected</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+  </aside>
 </div>
-<div style="border: 1px solid #1E252E; border-radius: 8px; background: #0C1015; padding: 22px">
-<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B7684">MORE GUIDES</p>
-<a href="/guides/google-play-production-access" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Production access denied →</a><a href="/guides/google-play-data-safety" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Data safety form rejected →</a><a href="/guides/google-play-target-api-level" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Target API level 36 →</a><a href="/guides/connect-app-store-connect-and-google-play" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Connect your stores →</a><a href="/guides/app-store-guideline-4-3-spam" style="display: block; text-decoration: none; color: #E8ECF1; font-size: 15px; padding: 10px 0; border-top: 1px solid #161B22">Guideline 4.3 Spam →</a>
-<a href="/guides" style="display: block; text-decoration: none; font-size: 14px; padding-top: 12px; border-top: 1px solid #161B22">All guides</a>
-</div>
-</aside>
-</div>
-</main>
-<footer style="border-top: 1px solid #161B22; background: #0A0D11">
-<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #6B7684">
-<span>PreflightPass is not affiliated with Apple or Google.</span>
-<span><a href="/" style="color: #9AA4B2; text-decoration: none">Home</a> · <a href="/guides" style="color: #9AA4B2; text-decoration: none">Guides</a></span>
-</div>
-</footer>
-</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="author"><img src="/noman-ali.jpg" alt="" width="40" height="40"><div>Built by <b>Noman Ali</b>, a React Native developer who has shipped 30+ apps to the App Store and Google Play.</div></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="https://github.com/NomanAli65/preflight">GitHub</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm</a><a href="#" data-mail="gmail.com,nomanali7296" data-subject="PreflightPass">Email</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
 </body>
 </html>

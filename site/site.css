@@ -345,3 +345,8 @@ section { position: relative; padding: 128px 0; }
 .foot-brand p { margin: 6px 0 0; }
 @media (max-width: 1020px) { .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
 @media (max-width: 720px) { .contact-form .row2 { grid-template-columns: 1fr; } .contact-form { padding: 20px; } }
+
+.thanks { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 14px 52px 14px 20px; background: #0b1430; border-bottom: 1px solid var(--amber); color: #e8edf8; font-size: 15px; line-height: 1.5; }
+.thanks strong { color: var(--amber); }
+.thanks code { font-family: "IBM Plex Mono", monospace; font-size: 13px; background: #030611; padding: 2px 6px; }
+.thanks button { position: absolute; right: 12px; top: 10px; width: 32px; height: 32px; background: none; border: 0; color: #8a99b9; font-size: 22px; cursor: pointer; }

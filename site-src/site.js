@@ -226,3 +226,15 @@ if (radar) {
   radar.querySelectorAll("[data-sector]").forEach((s) => s.addEventListener("click", () => pick(s.dataset.sector)));
   pick(btns[0].dataset.sectorBtn);
 }
+
+// After a Polar checkout the buyer lands on /?checkout_id=…: tell them how to activate their key.
+(() => {
+  if (!new URLSearchParams(location.search).has("checkout_id")) return;
+  const b = document.createElement("div");
+  b.className = "thanks hud";
+  b.setAttribute("role", "status");
+  b.innerHTML = '<strong>Thanks, PreflightPass Pro is yours.</strong> Your licence key is in the email from Polar. In Claude Code or Cursor, say: <code>Activate PreflightPass Pro with key PFP-…</code> (the tool is <code>activate_pro</code>). Questions: support@preflightpass.dev <button type="button" aria-label="Close">×</button>';
+  b.querySelector("button").addEventListener("click", () => b.remove());
+  document.body.prepend(b);
+  history.replaceState(null, "", location.pathname + location.hash);
+})();

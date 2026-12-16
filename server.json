@@ -1,19 +1,19 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.NomanAli65/preflightpass",
+  "name": "io.github.preflightpass/preflight",
   "title": "PreflightPass",
   "description": "Finds App Store and Google Play rejection risks in Expo / React Native apps, locally.",
   "websiteUrl": "https://preflightpass.dev",
   "repository": {
-    "url": "https://github.com/NomanAli65/preflight",
+    "url": "https://github.com/preflightpass/preflight",
     "source": "github"
   },
-  "version": "0.5.7",
+  "version": "0.5.8",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "preflight-dev-mcp",
-      "version": "0.5.7",
+      "version": "0.5.8",
       "transport": {
         "type": "stdio"
       }

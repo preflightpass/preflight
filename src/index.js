@@ -17,8 +17,9 @@ import { detectProfile } from "./profile.js";
 import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
+import { activate, deactivate, proStatus, proNote, needsPro, mask, CHECKOUT_URL, LAUNCH_FREE_UNTIL } from "./license.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.5.9" });
+const server = new McpServer({ name: "preflightpass", version: "0.6.0" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 // Pointing at a monorepo works: tools read and write .preflight/ in the app folder inside it.
 const resolveRoot = (p) => appRoot(p || process.cwd()).root;
@@ -307,6 +308,54 @@ server.registerTool(
 );
 
 server.registerTool(
+  "activate_pro",
+  {
+    title: "Activate PreflightPass Pro",
+    description:
+      `Activate a PreflightPass Pro licence key on this machine. Pro adds read-only App Store Connect and Google Play sync (sync_stores). The key comes in the purchase email from Polar; buy at ${CHECKOUT_URL}. Only the key, a random install label and Polar's activation id are sent to Polar; no code or file names. One key works on up to 3 machines. Call pro_status to see the current state. Never print the full key back to the user.`,
+    inputSchema: { key: z.string().describe("The licence key from the purchase email, e.g. PFP-XXXX-...") },
+  },
+  async ({ key }) => {
+    try {
+      const l = await activate(key);
+      if (l.status !== "active") return { ...text(`Key ${mask(l.key)} was not accepted: ${l.error || l.status}.`), isError: true };
+      return text(`PreflightPass Pro is active on this machine (key ${mask(l.key)}). Store sync is unlocked. Next: connect_stores, then sync_stores in your app's folder.`);
+    } catch (e) {
+      return { ...text(`Couldn't activate: ${e.message}`), isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "pro_status",
+  {
+    title: "PreflightPass Pro status",
+    description: "Shows whether PreflightPass Pro is active on this machine, the launch offer, and how to get or remove a key. Use when the developer asks about Pro, pricing or their licence.",
+    inputSchema: {},
+  },
+  async () => {
+    const st = await proStatus();
+    const lines = ["# PreflightPass Pro"];
+    if (st.licensed) lines.push(`Active on this machine (key ${mask(st.license.key)}). Last checked with Polar on ${String(st.license.checked_at).slice(0, 10)}.`);
+    else if (st.license) lines.push(`A key is saved (${mask(st.license.key)}) but it isn't active: ${st.license.error || st.license.status}.`);
+    else lines.push("No Pro key on this machine.");
+    if (st.launch) lines.push(`Store sync is free for everyone until 31 January 2027 (launch offer).`);
+    lines.push("", "Free forever: code checks, readiness report, mock review, review packet, rejection explainer.", "Pro ($12 a month or $99 a year): read-only App Store Connect and Google Play sync, store-based readiness answers, priority support.", `Get Pro: ${CHECKOUT_URL}`, "Activate: activate_pro with your key. Move to another machine: deactivate_pro here first.");
+    return text(lines.join("\n"));
+  }
+);
+
+server.registerTool(
+  "deactivate_pro",
+  {
+    title: "Remove the Pro key from this machine",
+    description: "Removes the PreflightPass Pro key from this machine and frees one of its 3 activations, so it can be used on another machine. Only call when the developer asks.",
+    inputSchema: {},
+  },
+  async () => text(await deactivate())
+);
+
+server.registerTool(
   "connect_stores",
   {
     title: "Connect App Store Connect and Google Play (read-only)",
@@ -362,6 +411,8 @@ server.registerTool(
   },
   async ({ project_path }) => {
     const root = resolveRoot(project_path);
+    const st = await proStatus();
+    if (!st.pro) return text(needsPro(st));
     const cfg = readConfig();
     if (!cfg.apple && !cfg.google) return text("No stores connected yet. Run connect_stores first (with no arguments it shows the setup steps).");
     try {
@@ -377,7 +428,7 @@ server.registerTool(
         else try { snap.google = await fetchGoogle(cfg.google, ids.pkg); } catch (e) { snap.google = { error: e.message }; }
       }
       writeSnapshot(root, snap);
-      return text(formatSync(snap));
+      return text(formatSync(snap) + proNote(st));
     } catch (e) {
       return { ...text(`Sync failed: ${e.message}`), isError: true };
     }

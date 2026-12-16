@@ -85,6 +85,14 @@ npm test
 
 Read-only keys for Google Play and App Store Connect, step by step: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play
 
+## Free and Pro
+
+Everything that reads your code is free: all 37 checks, the readiness report, mock review, review packet, privacy form drafts, listing check and rejection explainer.
+
+**PreflightPass Pro** ($12 a month or $99 a year) adds read-only App Store Connect and Google Play sync, so readiness answers come from your real store settings. Store sync is free for everyone until 31 January 2027.
+
+Get Pro at https://preflightpass.dev/#pricing, then tell your agent "Activate PreflightPass Pro with key PFP-…" (`activate_pro`). One key works on up to 3 machines; `deactivate_pro` frees a slot. The key check sends only the key, a random install label and an activation id to Polar, at most once a week. Your code is never sent.
+
 ## License
 
 MIT © PreflightPass. See [LICENSE](LICENSE).

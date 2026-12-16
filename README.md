@@ -82,3 +82,7 @@ npm test
 ## Connecting your stores (optional)
 
 Read-only keys for Google Play and App Store Connect, step by step: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play
+
+## License
+
+MIT © PreflightPass. See [LICENSE](LICENSE).

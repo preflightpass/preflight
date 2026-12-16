@@ -4,7 +4,7 @@ from md import conv
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "dist")
-GEN = "/home/claude/gen"          # guide markdown
+GEN = os.path.join(HERE, "guides-md")  # guide markdown
 OLD = "/home/claude/site-build"   # favicon and photo
 SITE = "https://preflightpass.dev"
 FORM_KEY = os.environ.get("WEB3FORMS_KEY", "")  # public Web3Forms access key; it maps to an inbox without revealing it

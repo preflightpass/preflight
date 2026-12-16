@@ -26,7 +26,7 @@ INSTALL_NOTE = {
     "gemini": "Add to ~/.gemini/settings.json, then ask Gemini to run preflight.",
 }
 
-LOGO = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="none" stroke="#ffb547" stroke-width="1.6"/><path d="M8 14.6l4 4 8.2-9" fill="none" stroke="#e8edf8" stroke-width="2.6" stroke-linecap="square"/></svg>'
+LOGO = '<svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>'
 
 def head(title, desc, path, extra=""):
     return f"""<!doctype html>
@@ -44,6 +44,8 @@ def head(title, desc, path, extra=""):
 <meta property="og:url" content="{SITE}{path}">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
@@ -186,7 +188,8 @@ for g in GUIDES: open(os.path.join(OUT, "guides", g["slug"] + ".html"), "w").wri
 open(os.path.join(OUT, "404.html"), "w").write(not_found())
 for f in ["site.css", "site.js"]: shutil.copy(os.path.join(HERE, f), OUT)
 shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "fonts"))
-shutil.copy(os.path.join(HERE, "favicon.svg"), OUT)
+for _f in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "logo.svg", "logo-1024.png"):
+    shutil.copy(os.path.join(HERE, _f), OUT)
 urls = ["/", "/guides"] + [f'/guides/{g["slug"]}' for g in GUIDES]
 open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-16</lastmod></url>\n" for u in urls) + "</urlset>\n")
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

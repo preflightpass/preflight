@@ -25,14 +25,31 @@ document.querySelectorAll("[data-copy]").forEach((b) => {
     setTimeout(() => (b.textContent = "Copy"), 1600);
   });
 });
-// The address is put together only on click, so it never appears in the page source.
-document.querySelectorAll("[data-mail]").forEach((a) => {
-  a.addEventListener("click", (e) => {
+/* ---------- contact form (Web3Forms: the public key maps to an inbox without showing it) ---------- */
+document.querySelectorAll("[data-topic]").forEach((a) => a.addEventListener("click", () => { const t = document.getElementById("topic"); if (t) t.value = a.dataset.topic; }));
+const form = document.getElementById("contact-form");
+if (form) {
+  const status = document.getElementById("form-status"); const btn = form.querySelector('button[type="submit"]'); const opened = Date.now();
+  const say = (msg, cls) => { status.textContent = msg; status.className = cls || ""; };
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const to = a.dataset.mail.split(",").reverse().join(String.fromCharCode(64));
-    window.location.href = "mailto:" + to + (a.dataset.subject ? "?subject=" + encodeURIComponent(a.dataset.subject) : "");
+    let bad = null;
+    form.querySelectorAll("[required]").forEach((f) => { const ok = f.checkValidity() && f.value.trim(); f.setAttribute("aria-invalid", ok ? "false" : "true"); if (!ok && !bad) bad = f; });
+    if (bad) { say("Please fill in your name, a valid email and a message.", "err"); bad.focus(); return; }
+    if (form.botcheck.checked || Date.now() - opened < 2500) { say("Message sent. We'll reply within two working days.", "ok"); form.reset(); return; }
+    if (!form.dataset.key) { say("The form isn't connected yet. Please try again soon.", "err"); return; }
+    btn.disabled = true; say("Sending\u2026");
+    const d = Object.fromEntries(new FormData(form));
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: form.dataset.key, subject: "PreflightPass: " + d.topic, from_name: "PreflightPass website", name: d.name, email: d.email, topic: d.topic, message: d.message, botcheck: "" }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.success !== false) { say("Message sent. We'll reply within two working days.", "ok"); form.reset(); }
+      else say("That didn't send. Please try again in a minute.", "err");
+    } catch { say("That didn't send. Check your connection and try again.", "err"); }
+    btn.disabled = false;
   });
-});
+}
 
 /* ---------- one quiet entrance for big panels ---------- */
 const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { threshold: 0.15 });

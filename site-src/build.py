@@ -4,10 +4,11 @@ from md import conv
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "dist")
-GEN = os.path.join(HERE, "guides-md")  # guide markdown
+GEN = "/home/claude/gen"          # guide markdown
 OLD = "/home/claude/site-build"   # favicon and photo
 SITE = "https://preflightpass.dev"
-MAIL = "gmail.com,nomanali7296"   # reversed parts; joined in site.js on click
+FORM_KEY = os.environ.get("WEB3FORMS_KEY", "")  # public Web3Forms access key; it maps to an inbox without revealing it
+MAIL = ""
 GUIDES = json.load(open(os.path.join(HERE, "guides.json")))
 STORE_NAME = {"Apple": "App Store", "Google Play": "Google Play", "Setup": "Setup"}
 esc = lambda s: html.escape(s, quote=True)
@@ -60,15 +61,14 @@ def header(current=""):
 <a href="/#tested">Tested</a>
 <a href="/guides"{cur("guides")} class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
-<a href="https://github.com/NomanAli65/preflight">GitHub</a>
 <a class="btn btn-amber" href="/#install">Install free</a>
 </nav></div></header>
 """
 
 def footer():
     return f"""<footer class="site-foot"><div class="wrap">
-<div class="author"><img src="/noman-ali.jpg" alt="" width="40" height="40"><div>Built by <b>Noman Ali</b>, a React Native developer who has shipped 30+ apps to the App Store and Google Play.</div></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="https://github.com/NomanAli65/preflight">GitHub</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm</a><a href="#" data-mail="{MAIL}" data-subject="PreflightPass">Email</a></div>
+<div class="foot-brand"><a class="brand" href="/">{LOGO}PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>
@@ -130,7 +130,7 @@ OSS = [  # scan of 16 December 2026, rules 2026-12-15.8
 from home_part import home_body
 def home():
     return head("PreflightPass: cleared for App Review. Rejection checks for Expo and React Native",
-                "PreflightPass checks your Expo and React Native app for App Store and Google Play rejection risks before you submit, then writes the review notes for your reviewer. Free, runs locally.", "/") + home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, MAIL, esc) + footer()
+                "PreflightPass checks your Expo and React Native app for App Store and Google Play rejection risks before you submit, then writes the review notes for your reviewer. Free, runs locally.", "/") + home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc) + footer()
 
 # ---------------------------------------------------------------- guides
 def meta_line(meta):
@@ -186,7 +186,7 @@ for g in GUIDES: open(os.path.join(OUT, "guides", g["slug"] + ".html"), "w").wri
 open(os.path.join(OUT, "404.html"), "w").write(not_found())
 for f in ["site.css", "site.js"]: shutil.copy(os.path.join(HERE, f), OUT)
 shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "fonts"))
-shutil.copy(os.path.join(HERE, "favicon.svg"), OUT); shutil.copy(os.path.join(OLD, "dist", "noman-ali.jpg"), OUT)
+shutil.copy(os.path.join(HERE, "favicon.svg"), OUT)
 urls = ["/", "/guides"] + [f'/guides/{g["slug"]}' for g in GUIDES]
 open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-16</lastmod></url>\n" for u in urls) + "</urlset>\n")
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

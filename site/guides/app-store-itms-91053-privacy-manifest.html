@@ -13,26 +13,27 @@
 <meta property="og:url" content="https://preflightpass.dev/guides/app-store-itms-91053-privacy-manifest">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-<a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="#14202f"/><path d="M7.5 13.4l3.6 3.6 7.4-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>PreflightPass</a>
+<a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="none" stroke="#ffb547" stroke-width="1.6"/><path d="M8 14.6l4 4 8.2-9" fill="none" stroke="#e8edf8" stroke-width="2.6" stroke-linecap="square"/></svg>PreflightPass</a>
 <nav class="site-nav" aria-label="Main">
 <a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
 <a href="/guides" aria-current="page" class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
 <a href="https://github.com/NomanAli65/preflight">GitHub</a>
-<a class="btn btn-primary" href="/#install">Install free</a>
+<a class="btn btn-amber" href="/#install">Install free</a>
 </nav></div></header>
 
-<main id="main"><div class="wrap">
+<main id="main"><div class="page-sky"><div class="wrap">
 <p class="crumbs"><a href="/guides">Guides</a> / App Store</p>
 <div class="article-head"><h1>ITMS-91053 Missing API declaration: fix your privacy manifest</h1><p class="article-meta">Last verified 15 December 2026. Builds uploaded to App Store Connect.</p></div>
+</div></div><div class="wrap">
 <div class="article">
   <article class="prose"><p>ITMS-91053 is not a reviewer's rejection. It's an automatic email from App Store Connect after you upload a build. It means your app, or a library inside it, uses one of Apple's "required reason" APIs without saying why in a privacy manifest. Since 1 May 2024, App Store Connect doesn't accept apps that skip these declarations.</p>
 <h2 id="what-the-email-looks-like">What the email looks like</h2>
@@ -80,8 +81,8 @@
 <h2 id="sources">Sources</h2>
 <ul><li><a href="https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api">Describing use of required reason API (Apple)</a></li><li><a href="https://docs.expo.dev/guides/apple-privacy/">Privacy manifests in Expo</a></li></ul></article>
   <aside class="rail">
-    <div class="rail-box"><h2>Check your app for this</h2><p>The free scan checks your privacy manifest declarations before you upload.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
-    <nav class="rail-box" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan checks your privacy manifest declarations before you upload.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
   </aside>
 </div>
 </div></main>

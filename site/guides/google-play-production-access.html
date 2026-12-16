@@ -13,26 +13,27 @@
 <meta property="og:url" content="https://preflightpass.dev/guides/google-play-production-access">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-<a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="#14202f"/><path d="M7.5 13.4l3.6 3.6 7.4-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>PreflightPass</a>
+<a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="none" stroke="#ffb547" stroke-width="1.6"/><path d="M8 14.6l4 4 8.2-9" fill="none" stroke="#e8edf8" stroke-width="2.6" stroke-linecap="square"/></svg>PreflightPass</a>
 <nav class="site-nav" aria-label="Main">
 <a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
 <a href="/guides" aria-current="page" class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
 <a href="https://github.com/NomanAli65/preflight">GitHub</a>
-<a class="btn btn-primary" href="/#install">Install free</a>
+<a class="btn btn-amber" href="/#install">Install free</a>
 </nav></div></header>
 
-<main id="main"><div class="wrap">
+<main id="main"><div class="page-sky"><div class="wrap">
 <p class="crumbs"><a href="/guides">Guides</a> / Google Play</p>
 <div class="article-head"><h1>Google Play production access denied after closed testing</h1><p class="article-meta">Last verified 15 December 2026. Personal developer accounts created after 13 November 2023.</p></div>
+</div></div><div class="wrap">
 <div class="article">
   <article class="prose"><p>If Google denied production access after your closed test, your test most likely didn't show that real people used the app. Reaching 12 testers for 14 days only unlocks the application. Google then reviews how the test went, and a test where testers installed the app and never came back can be refused.</p>
 <h2 id="the-rule">The rule</h2>
@@ -71,8 +72,8 @@ completed the main flow without help.</code></pre>
 <h2 id="if-you-re-denied-again">If you're denied again</h2>
 <p>Keep the same closed test running, fix the reasons above, and run at least another 14 days with engaged testers. When you apply again, give more detail: where testers came from, what they reported, and what you changed.</p></article>
   <aside class="rail">
-    <div class="rail-box"><h2>Check your app for this</h2><p>The free scan checks what else blocks Android launches: target API 36, sensitive permissions, account deletion and Data safety SDKs.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
-    <nav class="rail-box" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/google-play-data-safety">Data safety form rejected</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan checks what else blocks Android launches: target API 36, sensitive permissions, account deletion and Data safety SDKs.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/google-play-data-safety">Data safety form rejected</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
   </aside>
 </div>
 </div></main>

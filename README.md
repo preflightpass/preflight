@@ -1,3 +1,5 @@
+<p><img src="https://preflightpass.dev/logo.svg" width="72" alt="PreflightPass logo"></p>
+
 # PreflightPass
 
 Find App Store and Google Play rejections before the reviewer does, and prepare the reviewer so they approve.

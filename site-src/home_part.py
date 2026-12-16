@@ -99,7 +99,7 @@ TERM = """<span class="cy">› Run preflight on this project</span>
 
 <span class="cy">Next: run mock_review to walk the reviewer's first minute.</span>"""
 
-def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, MAIL, esc):
+def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc):
     oss = "".join(f'<tr><td><a href="https://github.com/{repo}">{name}</a></td><td><span class="st {a}">{at}</span></td><td><span class="st {g}">{gt}</span></td><td class="note">{esc(note)}</td></tr>' for name, repo, a, at, g, gt, note in OSS)
     featured = [g for g in GUIDES if g["store"] != "Setup"][:6]
     glist = "".join(f'<li><a href="/guides/{g["slug"]}"><span class="store">{STORE_NAME[g["store"]]}</span><strong>{esc(g["short"])}</strong><span class="d">{esc(g["desc"])}</span></a></li>' for g in featured)
@@ -186,10 +186,10 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
       <a class="btn btn-ghost" href="#install">Install free</a></div>
     <div class="plan pro hud"><h3>Pro</h3><div class="price">$12 <small>a month</small></div><p class="sub">Or $99 a year. Coming soon.</p>
       <ul><li>Everything in Free</li><li>Mock review</li><li>Store sync for App Store Connect and Google Play</li><li>Privacy forms, review notes and recording script</li><li>Verify fixes, scan memory, rejection history</li></ul>
-      <a class="btn btn-amber" href="#" data-mail="{MAIL}" data-subject="PreflightPass Pro waitlist">Join the waitlist</a></div>
+      <a class="btn btn-amber" href="#contact" data-topic="Pro waitlist">Join the waitlist</a></div>
     <div class="plan hud"><h3>Done for you</h3><div class="price" style="font-size:44px;margin-top:26px">Custom quote</div><p class="sub">When you’d rather hand it over</p>
-      <ul><li>I build your iOS and Android app</li><li>Or finish the one your AI started</li><li>Fix a rejection and get it approved</li><li>Store listing, review notes and launch handled</li></ul>
-      <a class="btn btn-ghost" href="#" data-mail="{MAIL}" data-subject="App project">Get in touch</a></div>
+      <ul><li>We build your iOS and Android app</li><li>Or finish the one your AI started</li><li>Fix a rejection and get it approved</li><li>Store listing, review notes and launch handled</li></ul>
+      <a class="btn btn-ghost" href="#contact" data-topic="App project">Get in touch</a></div>
   </div>
 </div></section>
 
@@ -203,10 +203,28 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
   </div>
 </div></section>
 
-<section class="final" id="contact"><div class="wrap">
+<section class="final"><div class="wrap">
   <h2>Submit once.<span class="outline">Ship.</span></h2>
-  <p>Install it free, or send me the rejection you’re stuck on. A real developer reads every message.</p>
-  <div class="actions"><a class="btn btn-amber" href="#install">Install free</a><a class="btn btn-ghost" href="#" data-mail="{MAIL}" data-subject="Rejection help">Email me a rejection</a></div>
+  <p>Install it free and run your first preflight in under a minute.</p>
+  <div class="actions"><a class="btn btn-amber" href="#install">Install free</a><a class="btn btn-ghost" href="/guides">Read the guides</a></div>
+</div></section>
+
+<section id="contact"><div class="wrap contact-grid">
+  <div>
+    <span class="code" style="font:500 14px/1 var(--mono);color:var(--cyan)">Tower</span>
+    <h2 style="margin-top:18px">Talk to the tower.</h2>
+    <p class="contact-lead">Stuck on a rejection, want early access to Pro, or need an app built? Send a message and the team replies within two working days.</p>
+  </div>
+  <form class="contact-form hud" id="contact-form" data-key="{FORM_KEY}" novalidate>
+    <div class="row2">
+      <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+    </div>
+    <label>Topic<select name="topic" id="topic"><option>Rejection help</option><option>Pro waitlist</option><option>App project</option><option>Something else</option></select></label>
+    <label>Message<textarea name="message" rows="5" required maxlength="5000" placeholder="Paste the rejection text if you have one"></textarea></label>
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="form-foot"><button class="btn btn-amber" type="submit">Send message</button><p id="form-status" role="status" aria-live="polite"></p></div>
+  </form>
 </div></section>
 </main>
 """

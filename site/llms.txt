@@ -1,0 +1,52 @@
+# PreflightPass
+
+> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.
+
+PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. It has 37 free code checks (each citing its guideline and verified date), a readiness report, mock review, privacy form drafts, a store listing check, a review packet and a rejection explainer. Store sync with read-only App Store Connect and Google Play keys is Pro, free during launch until 31 January 2027.
+
+Install: `claude mcp add preflight -- npx -y preflight-dev-mcp` (npm: preflight-dev-mcp).
+
+## Rejection guides
+
+- [App Store rejection: why Apple rejects apps and how to fix it](https://preflightpass.dev/app-store-rejection): Why Apple rejected your app, what each App Review guideline means, and how to fix the build, the listing or your reply. Written for React Native and Expo apps.
+- [Google Play rejection: why apps get rejected and how to fix it](https://preflightpass.dev/google-play-rejection): Why Google Play rejected or removed your app, what each policy notice means, and how to fix it, resubmit or appeal. Written for React Native and Expo apps.
+- [Why React Native and Expo apps get rejected, and how to fix them](https://preflightpass.dev/react-native-app-store-rejection): The App Store and Google Play rejections that hit React Native and Expo apps: release builds, SDK versions, permissions, paywalls, privacy manifests. With a checklist.
+
+## App Store guidelines
+
+- [Guideline 4.3 Spam rejection, and how to get past it](https://preflightpass.dev/guides/app-store-guideline-4-3-spam): What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.
+- [Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes](https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions): The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.
+- [Guideline 2.1 App Completeness: crashes, demo accounts and empty screens](https://preflightpass.dev/guides/app-store-guideline-2-1-app-completeness): Crashes, a demo account that fails, placeholder content and purchases the reviewer can't find.
+- [Guideline 5.1.1(v): add account deletion your reviewer will accept](https://preflightpass.dev/guides/app-store-guideline-5-1-1-v-account-deletion): What Apple counts as deletion, subscriptions, Sign in with Apple token revocation, and Expo code.
+- [Guideline 4.8 Login Services: when you need Sign in with Apple](https://preflightpass.dev/guides/app-store-guideline-4-8-login-services): When Google or Facebook login needs a private alternative, the exceptions, and the Expo setup.
+- [Guideline 2.3 Accurate Metadata: screenshots, names and keywords](https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata): Screenshots that pass, keyword mistakes, the 30-character name and when you don't need a new build.
+- [Guideline 5.1.1 permissions: purpose strings and access requests that pass](https://preflightpass.dev/guides/app-store-guideline-5-1-1-permissions): Rewrite vague camera, photos and location prompts, ask at the right moment, and handle "Don't Allow".
+- [Guideline 4.2 Minimum Functionality: when your app looks like a website](https://preflightpass.dev/guides/app-store-guideline-4-2-minimum-functionality): Why WebView wrappers and thin apps get rejected, and what makes an app more than a website.
+- [Guideline 3.1.1 In-App Purchase: what must use Apple payments](https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase): What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.
+- [ITMS-91053 Missing API declaration: fix your privacy manifest](https://preflightpass.dev/guides/app-store-itms-91053-privacy-manifest): What the email means, the required-reason API categories, and the app.json fix for Expo.
+- [Guideline 5.1.2 Data Use and Sharing: Third-Party AI Consent and App Tracking Transparency](https://preflightpass.dev/guides/app-store-guideline-5-1-2-data-use-sharing): Fix an App Store 5.1.2 rejection: what 5.1.2(i) says about third-party AI, the consent screen to show, ATT in Expo, and a reply template.
+- [ITMS-91061 Missing Privacy Manifest and ITMS-90683 Missing Purpose String](https://preflightpass.dev/guides/app-store-itms-91061-90683): Fix ITMS-91061 missing privacy manifest and ITMS-90683 missing purpose string in Expo: find the SDK, upgrade it, and set ios.infoPlist keys.
+
+## Google Play policies
+
+- [Google Play production access denied after closed testing](https://preflightpass.dev/guides/google-play-production-access): Why 12 testers for 14 days wasn't enough, a 14-day plan, and answers to Google's questions.
+- [Google Play Data safety form rejected: match what your SDKs collect](https://preflightpass.dev/guides/google-play-data-safety): Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.
+- [Google Play target API level 36: fix the upload error in Expo and React Native](https://preflightpass.dev/guides/google-play-target-api-level): The current target API rule, what happens to older apps, and how to upgrade Expo or React Native.
+- [Google Play 16 KB page size: make your React Native app compatible](https://preflightpass.dev/guides/google-play-16-kb-page-size): Which Expo and React Native versions are ready, how to check your build, and what to do about old libraries.
+- [App Removed or Suspended from Google Play: What It Means and How to Appeal](https://preflightpass.dev/guides/google-play-app-removed-suspended): Rejected, removed, suspended or terminated on Google Play: what each means for your app and account, how warnings work, and how to fix it or appeal.
+- [Google Play Prominent Disclosure: Requirements, Example Text and Code](https://preflightpass.dev/guides/google-play-prominent-disclosure): What Google Play's prominent disclosure must say, where it goes, background location wording, and an expo-location screen shown before the prompt.
+- [Google Play App Access: Fix Login Credentials Rejections](https://preflightpass.dev/guides/google-play-app-access): Google Play reviewers can't sign in? Fill in App access (Sign-in details) with reusable credentials, an OTP or 2FA workaround, and region notes.
+- [Google Play Sensitive Permissions Declaration: What Needs One and How to Remove Them](https://preflightpass.dev/guides/google-play-sensitive-permissions): QUERY_ALL_PACKAGES, exact alarms, photos and videos, all files access, background location, SMS: when Play needs a declaration and how to remove them.
+
+## Both stores
+
+- [AI-Generated App Rejected by the App Store? The Gaps Vibe Coded Apps Leave](https://preflightpass.dev/guides/ai-generated-app-rejected): Built your app with Cursor, Bolt or Lovable and got rejected? The gaps generated Expo apps leave, from missing env vars to exposed keys.
+- [App Store and Google Play Review Time: How Long App Review Takes](https://preflightpass.dev/guides/app-review-time): How long App Store and Google Play review take, per Apple and Google, what each status means, how to request an expedited review, and what to do if stuck.
+- [How to Reply to App Review: Templates, Resubmitting and Appeals](https://preflightpass.dev/guides/reply-to-app-review): When to reply to an App Store rejection or resubmit, five copyable reply templates, how the App Review Board appeal works, and Google Play appeals.
+- [Expo App Store Submission Checklist for EAS Build and EAS Submit](https://preflightpass.dev/guides/expo-app-store-submission-checklist): Step-by-step Expo submission checklist: app.json keys, eas.json production profile, EAS env vars, eas build and eas submit, App Store Connect and Play Console.
+
+## Optional
+
+- [All guides as one Markdown file](https://preflightpass.dev/llms-full.txt)
+- [All guides](https://preflightpass.dev/guides)
+- [Home](https://preflightpass.dev/)

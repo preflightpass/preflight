@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guideline 2.3 Accurate Metadata: screenshots, names and keywords | PreflightPass</title>
+<title>Guideline 2.3 Accurate Metadata Rejection: How to Fix It</title>
 <meta name="description" content="Screenshots that pass, keyword mistakes, the 30-character name and when you don&#x27;t need a new build.">
 <link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="Guideline 2.3 Accurate Metadata: screenshots, names and keywords | PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Guideline 2.3 Accurate Metadata Rejection: How to Fix It">
 <meta property="og:description" content="Screenshots that pass, keyword mistakes, the 30-character name and when you don&#x27;t need a new build.">
 <meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guideline 2.3 Accurate Metadata Rejection: How to Fix It">
+<meta name="twitter:description" content="Screenshots that pass, keyword mistakes, the 30-character name and when you don&#x27;t need a new build.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 <link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"App Store","item":"https://preflightpass.dev/app-store-rejection"},{"@type":"ListItem","position":4,"name":"Guideline 2.3 Accurate Metadata","item":"https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata#article","headline":"Guideline 2.3 Accurate Metadata: screenshots, names and keywords","description":"Screenshots that pass, keyword mistakes, the 30-character name and when you don't need a new build.","url":"https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata"},"datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"App Store"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,28 +38,28 @@
 <a href="/#tested">Tested</a>
 <a href="/guides" aria-current="page" class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
-<a class="btn btn-amber" href="/#install">Install free</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
 </nav></div></header>
 
 <main id="main"><div class="page-sky"><div class="wrap">
-<p class="crumbs"><a href="/guides">Guides</a> / App Store</p>
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/app-store-rejection">Apple</a></p>
 <div class="article-head"><h1>Guideline 2.3 Accurate Metadata: screenshots, names and keywords</h1><p class="article-meta">Last verified 15 December 2026. App Store listings.</p></div>
 </div></div><div class="wrap">
 <div class="article">
-  <article class="prose"><p>Guideline 2.3 covers your App Store listing: the name, subtitle, description, keywords, screenshots and preview video. A 2.3 rejection means something in the listing doesn't match the app, or breaks one of Apple's metadata rules. The good news is that you can often fix it in App Store Connect without a new build.</p>
+  <article class="prose"><p>Guideline 2.3 covers your App Store listing: the name, subtitle, description, keywords, screenshots and preview video. A 2.3 rejection means something in the listing doesn't match the app, or breaks one of Apple's metadata rules. You can often fix it in App Store Connect without uploading a new build.</p>
 <h2 id="what-the-rejection-looks-like">What the rejection looks like</h2>
 <p>The message starts with "Guideline 2.3 - Performance - Accurate Metadata", or a sub-rule such as 2.3.3 (screenshots), 2.3.7 (name and keywords) or 2.3.8 (age-appropriate metadata). The text usually says which part of the listing is the problem.</p>
-<h2 id="the-rules-that-cause-most-rejections">The rules that cause most rejections</h2>
-<div class="table-wrap"><table><thead><tr><th>Rule</th><th>What it means</th><th>Typical mistake</th></tr></thead><tbody><tr><td>2.3.1</td><td>The listing must describe what the app really does, and new features must be explained in the review notes</td><td>Describing features that are planned but not built, or a price that isn't the real one</td></tr><tr><td>2.3.3</td><td>Screenshots must show the app in use</td><td>Only a splash screen, logo, title art or login page; mockups of screens that don't exist</td></tr><tr><td>2.3.7</td><td>Pick a unique name and accurate keywords</td><td>Competitor names or trademarks in keywords, "free" or prices in the name, keyword lists in the subtitle</td></tr><tr><td>2.3.7</td><td>App names are limited to 30 characters</td><td>A long name padded with search terms</td></tr><tr><td>2.3.8</td><td>Icons, screenshots and previews must be fine for a 4+ audience, even if the app is rated higher</td><td>Suggestive or violent images in screenshots</td></tr><tr><td>2.3.8</td><td>"For Kids" and "For Children" are reserved for the Kids category</td><td>Using them in the name of an app outside it</td></tr></tbody></table></div>
+<h2 id="the-rules-behind-most-2-3-rejections">The rules behind most 2.3 rejections</h2>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>What it means</th><th>Typical mistake</th></tr></thead><tbody><tr><td>2.3.1</td><td>The listing must describe what the app does, and new features must be explained in the review notes</td><td>Describing features that are planned but not built, or a price that isn't the real one</td></tr><tr><td>2.3.3</td><td>Screenshots must show the app in use</td><td>Only a splash screen, logo, title art or login page; mockups of screens that don't exist</td></tr><tr><td>2.3.7</td><td>Pick a unique name and accurate keywords</td><td>Competitor names or trademarks in keywords, "free" or prices in the name, keyword lists in the subtitle</td></tr><tr><td>2.3.7</td><td>App names are limited to 30 characters</td><td>A long name padded with search terms</td></tr><tr><td>2.3.8</td><td>Icons, screenshots and previews must be fine for a 4+ audience, even if the app is rated higher</td><td>Suggestive or violent images in screenshots</td></tr><tr><td>2.3.8</td><td>"For Kids" and "For Children" are reserved for the Kids category</td><td>Using them in the name of an app outside it</td></tr></tbody></table></div>
 <h2 id="why-ai-built-apps-hit-2-3-more-often">Why AI-built apps hit 2.3 more often</h2>
-<ul><li><strong>Generated marketing copy</strong> describes the app you imagined, including features you cut.</li><li><strong>Screenshot generators</strong> produce beautiful frames around screens that don't match the build, or around a sign-in page.</li><li><strong>Keyword tools</strong> suggest competitor names. Using them is the fastest way to a 2.3.7 rejection.</li></ul>
+<p>Generated marketing copy tends to describe the app you imagined, including the features you cut along the way. Screenshot generators put polished frames around screens that don't match the build, or around a sign-in page. Keyword tools happily suggest competitor names, which is the fastest way to a 2.3.7 rejection.</p>
 <h2 id="fix-it-step-by-step">Fix it step by step</h2>
-<ol start="1"><li><strong>Open the listing next to the app.</strong> Read every sentence of the description and ask "can the reviewer see this in this build?" Remove anything they can't.</li><li><strong>Retake screenshots from the real build.</strong> Show the main screens doing their job. Text overlays and device frames are fine, but the screen inside must be real.</li><li><strong>Clean the name and subtitle.</strong> Keep the name short and unique. Move search terms to the keywords field.</li><li><strong>Clean the keywords.</strong> Remove brand names you don't own, competitor names, "app", "free" and repeated words. Words already in the name don't need repeating.</li><li><strong>Check the preview video</strong> for the same problems. It must show footage captured from the app.</li><li><strong>Describe new features in the review notes</strong> with where to find them.</li></ol>
+<ol start="1"><li><strong>Open the listing next to the app.</strong> Read every sentence of the description and ask whether the reviewer can see it in this build. Remove anything they can't.</li><li><strong>Retake screenshots from the real build.</strong> Show the main screens doing their job. Text overlays and device frames are fine, but the screen inside must be real.</li><li><strong>Clean up the name and subtitle.</strong> Keep the name short and unique, and move search terms to the keywords field.</li><li><strong>Clean up the keywords.</strong> Remove brand names you don't own, competitor names, "app", "free" and repeated words. Words already in the name don't need repeating.</li><li><strong>Check the preview video</strong> for the same problems. It must show footage captured from the app.</li><li><strong>Describe new features in the review notes</strong>, including where to find them.</li></ol>
 <h2 id="keyword-field-before-and-after">Keyword field: before and after</h2>
 <pre><code>Before: chatgpt,ai chat,gemini,free,best ai app,assistant,ai,chat bot,openai
 After:  assistant,writing,summary,notes,questions,study,email,reply,ideas</code></pre>
 <h2 id="do-you-need-a-new-build">Do you need a new build?</h2>
-<p>Usually not. Name, subtitle, description, keywords, screenshots and previews can be changed in App Store Connect for the version in review. Change them, then reply in the Resolution Center so the reviewer knows. If the problem is a feature the listing promises but the build lacks, you need either a new build or a shorter description.</p>
+<p>Usually not. You can change the name, subtitle, description, keywords, screenshots and previews in App Store Connect for the version in review. Make the changes, then reply in the Resolution Center so the reviewer knows. The exception is a listing that promises a feature the build doesn't have: then you need a new build or a shorter description.</p>
 <h2 id="reply-template">Reply template</h2>
 <pre><code>Hello App Review team,
 
@@ -62,14 +72,15 @@ No new build was needed. The updated metadata is saved for version [x.y].</code>
 <h2 id="sources">Sources</h2>
 <ul><li><a href="https://developer.apple.com/app-store/review/guidelines/#accurate-metadata">App Review Guidelines, 2.3 Accurate Metadata</a></li></ul></article>
   <aside class="rail">
-    <div class="rail-box hud"><h2>Check your app for this</h2><p>Pro writes review notes that match your listing to what the build actually does.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
-    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>The free listing check reads your name, subtitle and description for the words and claims that get flagged, and review_packet writes notes that match the listing to the build.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection: all reasons and fixes</a></li><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
   </aside>
 </div>
 </div></main>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>

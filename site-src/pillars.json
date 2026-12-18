@@ -1,0 +1,109 @@
+[
+  {
+    "slug": "app-store-rejection",
+    "md": "app-store-rejection.md",
+    "store": "Apple",
+    "kicker": "App Store rejection",
+    "h1": "App Store rejection: why Apple rejects apps and how to fix it",
+    "metaTitle": "App Store Rejection: Common Reasons and How to Fix Them",
+    "desc": "Why Apple rejected your app, what each App Review guideline means, and how to fix the build, the listing or your reply. Written for React Native and Expo apps.",
+    "meta": "Last verified 18 December 2026 · iPhone and iPad apps",
+    "short": "App Store rejection",
+    "faq": [
+      {
+        "q": "Why was my app rejected by the App Store?",
+        "a": "The message in the Resolution Center names the guideline. The ones that come up most are 2.1 (crashes, a demo account that fails, purchases the reviewer can't find), 2.3 (the listing doesn't match the app), 3.1.1 and 3.1.2 (payments and paywall details), 5.1.1 (permission text, privacy policy, account deletion) and 4.2 or 4.3 (thin or look-alike apps)."
+      },
+      {
+        "q": "Do I need a new build after a rejection?",
+        "a": "Only if the problem is in the app. Crashes, broken flows and paywall changes need a new build with a higher build number. Problems with the name, subtitle, keywords, screenshots or description can usually be fixed by editing the listing and resubmitting."
+      },
+      {
+        "q": "Can I appeal an App Store rejection?",
+        "a": "Yes. Reply in the Resolution Center with evidence, such as a screen recording, if you think the reviewer missed something. If you still disagree after that, you can appeal to the App Review Board."
+      },
+      {
+        "q": "What should a reply to App Review say?",
+        "a": "Quote the reviewer's sentence, say what you changed, name the device and iOS version you tested on, and repeat the demo login. A few lines is enough."
+      },
+      {
+        "q": "Is a rejection visible to users?",
+        "a": "No. Rejections are between you and App Review and don't appear on your App Store page."
+      },
+      {
+        "q": "Will resubmitting the same build get a different result?",
+        "a": "Usually not. Fix what the reviewer cited first. If the fix is in code, upload a new build with a higher build number."
+      }
+    ]
+  },
+  {
+    "slug": "google-play-rejection",
+    "md": "google-play-rejection.md",
+    "store": "Google Play",
+    "kicker": "Google Play rejection",
+    "h1": "Google Play rejection: why apps get rejected and how to fix it",
+    "metaTitle": "Google Play Rejection: Common Reasons and How to Fix Them",
+    "desc": "Why Google Play rejected or removed your app, what each policy notice means, and how to fix it, resubmit or appeal. Written for React Native and Expo apps.",
+    "meta": "Last verified 18 December 2026 · Android apps on Google Play",
+    "short": "Google Play rejection",
+    "faq": [
+      {
+        "q": "Why was my app rejected by Google Play?",
+        "a": "The email and the Policy status page in Play Console name the policy. Common causes are a target API level below 36, a Data safety form that leaves out an SDK, a sensitive permission without a declaration, no account deletion, no working login for the reviewer, and promotional words in the title."
+      },
+      {
+        "q": "What does \"Invalid Data safety form\" mean?",
+        "a": "Google found data collection in your app, usually from an SDK, that your Data safety answers don't declare. The email often names the SDK. Declare what it collects, or remove the SDK if you don't use it."
+      },
+      {
+        "q": "Why was production access refused after my closed test?",
+        "a": "Personal accounts created after 13 November 2023 need 12 testers opted in for 14 days in a row, and Google also checks whether they used the app. Keep the test running, ship an update based on tester feedback, and apply again with details of what changed."
+      },
+      {
+        "q": "Can I appeal a Google Play rejection?",
+        "a": "Yes, through the link in the email or in Play Console. Name the policy and version code, explain why the app complies, and attach evidence. If you fixed a real problem, upload a new release instead; the rejected one can't be published."
+      },
+      {
+        "q": "How do I target API level 36 in an Expo app?",
+        "a": "Upgrade to a current Expo SDK, or set targetSdkVersion to 36 with the expo-build-properties plugin in app.json, then rebuild with EAS and test the app on Android 16."
+      },
+      {
+        "q": "What is a prominent disclosure?",
+        "a": "A screen inside the app, shown before the permission prompt, that says what data you collect and why, with a way to decline. Google requires it for background location and other sensitive data."
+      }
+    ]
+  },
+  {
+    "slug": "react-native-app-store-rejection",
+    "md": "react-native-app-store-rejection.md",
+    "store": "Apple",
+    "kicker": "React Native and Expo",
+    "h1": "Why React Native and Expo apps get rejected, and how to fix them",
+    "metaTitle": "React Native and Expo App Rejection: Fixes and Checklist",
+    "desc": "The App Store and Google Play rejections that hit React Native and Expo apps: release builds, SDK versions, permissions, paywalls, privacy manifests. With a checklist.",
+    "meta": "Last verified 18 December 2026 · Expo and React Native on iOS and Android",
+    "short": "React Native app rejection",
+    "faq": [
+      {
+        "q": "Why do React Native apps get rejected?",
+        "a": "For the same guidelines as any app, but the cause is often in the native setup: an Expo SDK too old for the iOS 26 SDK, a production build missing environment variables, vague purpose strings, a paywall without its terms, or a library that needs a privacy manifest entry."
+      },
+      {
+        "q": "Does Apple reject apps for being built with Expo or AI tools?",
+        "a": "No. Reviewers judge the app, not how it was built. Apps built quickly with templates or AI tools tend to miss the same native and listing details, which is why the checklist on this page exists."
+      },
+      {
+        "q": "Which Expo SDK do I need?",
+        "a": "For App Store uploads since April 2026, a recent SDK that builds with Xcode 26; in practice that means Expo SDK 54 or later. For Google Play, the app has to target API level 36, and 16 KB page support needs Expo SDK 53 from 53.0.14."
+      },
+      {
+        "q": "How do I fix ITMS-91053 in an Expo app?",
+        "a": "Upgrade the library named in the email to a version with its own privacy manifest, or declare the API category and reason code in app.json under ios.privacyManifests.NSPrivacyAccessedAPITypes, then upload again."
+      },
+      {
+        "q": "Where do permission strings go in an Expo app?",
+        "a": "In app.json under ios.infoPlist, for keys such as NSCameraUsageDescription, or in the options of the library's config plugin."
+      }
+    ]
+  }
+]

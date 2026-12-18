@@ -1,16 +1,24 @@
 """Builds preflightpass.dev into ./dist. Run: python3 build.py"""
-import html, json, os, re, shutil
-from md import conv
+import datetime, html, json, os, re, shutil, subprocess
+from md import conv, inline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "dist")
-GEN = os.path.join(HERE, "guides-md")  # guide markdown
-OLD = "/home/claude/site-build"   # favicon and photo
+GEN = os.path.join(HERE, "guides-md")  # guide and pillar markdown
 SITE = "https://preflightpass.dev"
 FORM_KEY = os.environ.get("WEB3FORMS_KEY", "a90f0839-3217-4622-87f5-70bf67ecfdc7")  # public Web3Forms access key; it maps to an inbox without revealing it
-MAIL = ""
 GUIDES = json.load(open(os.path.join(HERE, "guides.json")))
-STORE_NAME = {"Apple": "App Store", "Google Play": "Google Play", "Setup": "Setup"}
+PILLARS = json.load(open(os.path.join(HERE, "pillars.json")))
+PLAT = json.load(open(os.path.join(HERE, "rules.json")))  # rule id -> platform, from src/rules.js
+PKG = json.load(open(os.path.join(HERE, "..", "package.json")))
+VERSION = PKG.get("version", "0.6.0")
+TODAY = os.environ.get("LAST_UPDATED") or datetime.date.today().isoformat()
+OG_IMAGE = SITE + "/og-image.png"
+OG_ALT = "PreflightPass: App Store and Google Play rejection checks for Expo and React Native"
+GSC_VERIFICATION = os.environ.get("GSC_VERIFICATION", "").strip()
+BING_VERIFICATION = os.environ.get("BING_VERIFICATION", "").strip()
+STORE_NAME = {"Apple": "App Store", "Google Play": "Google Play", "Both": "Both stores", "Setup": "Setup"}
+STORE_PILLAR = {"Apple": "/app-store-rejection", "Google Play": "/google-play-rejection"}
 esc = lambda s: html.escape(s, quote=True)
 
 INSTALL = [
@@ -28,28 +36,119 @@ INSTALL_NOTE = {
 
 LOGO = '<svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>'
 
-def head(title, desc, path, extra=""):
+# ---------------------------------------------------------------- structured data
+def ld_org():
+    return {
+        "@type": "Organization", "@id": SITE + "/#org", "name": "PreflightPass",
+        "url": SITE + "/", "logo": {"@type": "ImageObject", "url": SITE + "/logo-1024.png", "width": 1024, "height": 1024},
+        "sameAs": ["https://github.com/preflightpass/preflight", "https://www.npmjs.com/package/preflight-dev-mcp"],
+    }
+
+def ld_website():
+    return {
+        "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "PreflightPass",
+        "description": "PreflightPass finds App Store and Google Play rejection risks in Expo and React Native apps before submission.",
+        "inLanguage": "en", "publisher": {"@id": SITE + "/#org"},
+    }
+
+def ld_software():
+    return {
+        "@type": "SoftwareApplication", "@id": SITE + "/#app", "name": "PreflightPass",
+        "softwareVersion": VERSION, "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Windows, Linux",
+        "description": "Local MCP server that checks Expo and React Native apps for App Store and Google Play rejection risks, drafts privacy forms, runs a mock review and writes the review packet.",
+        "url": SITE + "/", "installUrl": SITE + "/#install",
+        "downloadUrl": "https://www.npmjs.com/package/preflight-dev-mcp",
+        "publisher": {"@id": SITE + "/#org"},
+        "offers": [
+            {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "All 37 code checks, readiness report, mock review, review packet, privacy forms and listing check."},
+            {"@type": "Offer", "name": "Pro", "price": "12", "priceCurrency": "USD", "description": "Per month, or $99 a year. Adds read-only App Store Connect and Google Play sync. Store sync is free during launch until 31 January 2027."},
+        ],
+    }
+
+def ld_breadcrumbs(items):
+    return {
+        "@type": "BreadcrumbList",
+        "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": name, "item": SITE + path} for i, (name, path) in enumerate(items)],
+    }
+
+def ld_faq(faq):
+    return {
+        "@type": "FAQPage",
+        "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in faq],
+    }
+
+def published(md_file, fallback):
+    try:
+        out = subprocess.run(["git", "log", "--diff-filter=A", "--follow", "--format=%as", "--", os.path.join(GEN, md_file)],
+                             cwd=HERE, capture_output=True, text=True, timeout=10).stdout.split()
+        return out[-1] if out else fallback
+    except Exception:
+        return fallback
+
+def ld_article(title, desc, path, modified, section=None, pub=None):
+    if pub and pub > modified: modified = pub
+    node = {
+        "@type": "BlogPosting", "@id": SITE + path + "#article", "headline": title, "description": desc,
+        "url": SITE + path, "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + path},
+        "datePublished": pub or modified, "dateModified": modified, "inLanguage": "en",
+        "image": {"@type": "ImageObject", "url": OG_IMAGE, "width": 1200, "height": 630},
+        "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
+    }
+    if section: node["articleSection"] = section
+    return node
+
+def ld_script(nodes):
+    if not nodes: return ""
+    data = {"@context": "https://schema.org", "@graph": [n for n in nodes if n]}
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{raw}</script>\n'
+
+# ---------------------------------------------------------------- layout
+def head(title, desc, path, extra="", *, type="website", image=OG_IMAGE, image_alt=OG_ALT, schema=None, robots=None, canonical=True):
+    tags = [
+        f'<meta name="description" content="{esc(desc)}">',
+    ]
+    if canonical:
+        tags.append(f'<link rel="canonical" href="{SITE}{path}">')
+    if robots:
+        tags.append(f'<meta name="robots" content="{esc(robots)}">')
+    if GSC_VERIFICATION:
+        tags.append(f'<meta name="google-site-verification" content="{esc(GSC_VERIFICATION)}">')
+    if BING_VERIFICATION:
+        tags.append(f'<meta name="msvalidate.01" content="{esc(BING_VERIFICATION)}">')
+    tags += [
+        f'<meta property="og:type" content="{esc(type)}">',
+        '<meta property="og:site_name" content="PreflightPass">',
+        '<meta property="og:locale" content="en_US">',
+        f'<meta property="og:title" content="{esc(title)}">',
+        f'<meta property="og:description" content="{esc(desc)}">',
+        f'<meta property="og:url" content="{SITE}{path}">',
+        f'<meta property="og:image" content="{esc(image)}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{esc(image_alt)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{esc(title)}">',
+        f'<meta name="twitter:description" content="{esc(desc)}">',
+        f'<meta name="twitter:image" content="{esc(image)}">',
+        f'<meta name="twitter:image:alt" content="{esc(image_alt)}">',
+    ]
+    ld = ld_script(schema or [])
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
-<meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{SITE}{path}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="{esc(title)}">
-<meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{SITE}{path}">
-<meta name="twitter:card" content="summary">
+{chr(10).join(tags)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 <link rel="stylesheet" href="/site.css">
-{extra}</head>
+{extra}{ld}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 """
@@ -63,14 +162,14 @@ def header(current=""):
 <a href="/#tested">Tested</a>
 <a href="/guides"{cur("guides")} class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
-<a class="btn btn-amber" href="/#install">Install free</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
 </nav></div></header>
 """
 
 def footer():
     return f"""<footer class="site-foot"><div class="wrap">
 <div class="foot-brand"><a class="brand" href="/">{LOGO}PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>
@@ -107,7 +206,6 @@ SHORT = {  # plain names for the checks list
     "placeholder-content": "Placeholder text", "app-name": "Placeholder app name", "dev-urls": "Dev server addresses", "web-wrapper": "Website wrappers", "ugc-moderation": "Reporting and blocking for user content",
     "exposed-secrets": "Secret keys in the app", "ios-ats": "App Transport Security", "android-cleartext": "Plain HTTP traffic",
 }
-PLAT = {r[0]: r[1] for r in json.load(open("/tmp/rules.json"))}
 PLAT_LABEL = {"ios": "iOS", "android": "Android", "both": "Both"}
 assert sum(len(x[1]) for x in GROUPS) == len(PLAT) == 37 and set(SHORT) == set(PLAT)
 
@@ -129,55 +227,191 @@ OSS = [  # scan of 16 December 2026, rules 2026-12-15.8
     ("Showtime", "showtime-xyz/showtime-frontend", "fx", "Fix 2", "fx", "Fix 2", "Older SDKs, a missing purpose string, placeholder text"),
 ]
 
-from home_part import home_body
-def home():
-    return head("PreflightPass: cleared for App Review. Rejection checks for Expo and React Native",
-                "PreflightPass checks your Expo and React Native app for App Store and Google Play rejection risks before you submit, then writes the review notes for your reviewer. Free, runs locally.", "/") + home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc) + footer()
+from home_part import home_body, HOME_FAQ
 
-# ---------------------------------------------------------------- guides
+HOME_TITLE = "App Store & Google Play Rejection Checks | PreflightPass"
+HOME_DESC = "Find App Store and Google Play rejection risks in your Expo or React Native app before you submit. 37 free local checks, review notes and rejection replies."
+HOME_SCHEMA = [ld_org(), ld_website(), ld_software(), ld_faq(HOME_FAQ)]
+
+def home():
+    return head(HOME_TITLE, HOME_DESC, "/", schema=HOME_SCHEMA) + home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc, PILLARS) + footer()
+
+# ---------------------------------------------------------------- guides & pillars
 def meta_line(meta):
     parts = [p.strip() for p in meta.split("·")]
     return ". ".join(p.rstrip(".") for p in parts) + "."
 
+def meta_date(meta, fallback=TODAY):
+    m = re.search(r"(\d{1,2}) ([A-Z][a-z]+) (\d{4})", meta or "")
+    if not m: return fallback
+    try: return datetime.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%d %B %Y").date().isoformat()
+    except ValueError: return fallback
+
+def trim_desc(desc, limit=160):
+    return desc if len(desc) <= limit else desc[:limit - 4].rsplit(" ", 1)[0] + "..."
+
+def toc_html(md, skip=("faq",)):
+    items = []
+    for line in md.split("\n"):
+        if not line.startswith("## "): continue
+        t = line[3:].strip()
+        if t.lower() in skip: continue
+        slug = re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+        label = re.sub(r"[*`]", "", t)
+        items.append(f'<li><a href="#{slug}">{esc(label)}</a></li>')
+    return "".join(items)
+
+def faq_html(faq, head="Frequently asked questions"):
+    if not faq: return ""
+    out = [f'<h2 id="faq">{esc(head)}</h2>']
+    for f in faq:
+        out.append(f'<h3>{esc(f["q"])}</h3>')
+        out.append(f'<p>{esc(f["a"])}</p>')
+    return "\n".join(out)
+
+def rail_install(title="Check your app for this", text=None):
+    text = text or "PreflightPass finds these issues in your Expo or React Native project with file and line evidence."
+    return f"""<div class="rail-box hud"><h2>{esc(title)}</h2><p>{esc(text)}</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>"""
+
+def other_pillars(slug):
+    return "".join(f'<li><a href="/{p["slug"]}">{esc(p["short"])}</a></li>' for p in PILLARS if p["slug"] != slug)
+
 def guide_page(g):
-    body_html = conv(open(os.path.join(GEN, g["md"])).read())
+    md = open(os.path.join(GEN, g["md"])).read()
+    body_html = conv(md)
+    pillar = STORE_PILLAR.get(g["store"])
+    store_html = f'<a href="{pillar}">{esc(g["store"])}</a>' if pillar else esc(g["store"])
+    store_label = STORE_NAME[g["store"]]
     others = [o for o in GUIDES if o["slug"] != g["slug"] and o["store"] == g["store"]][:5] or [o for o in GUIDES if o["slug"] != g["slug"]][:5]
-    more = "".join(f'<li><a href="/guides/{o["slug"]}">{esc(o["short"])}</a></li>' for o in others)
-    desc = g["desc"] if len(g["desc"]) <= 160 else g["desc"][:157].rsplit(" ", 1)[0] + "..."
-    store = STORE_NAME[g["store"]]
+    more = ""
+    if pillar:
+        p = next(x for x in PILLARS if "/" + x["slug"] == pillar)
+        more += f'<li><a href="{pillar}">{esc(p["short"])}: all reasons and fixes</a></li>'
+    more += "".join(f'<li><a href="/guides/{o["slug"]}">{esc(o["short"])}</a></li>' for o in others)
+    desc = trim_desc(g["desc"])
+    modified = meta_date(g["meta"])
+    crumbs = [("Home", "/"), ("Guides", "/guides")]
+    if pillar: crumbs.append((store_label, pillar))
+    crumbs.append((g["short"], f'/guides/{g["slug"]}'))
+    schema = [
+        ld_breadcrumbs(crumbs),
+        ld_article(g["title"], desc, f'/guides/{g["slug"]}', modified, store_label, published(g["md"], modified)),
+    ]
     page = f"""{header("guides")}
 <main id="main"><div class="page-sky"><div class="wrap">
-<p class="crumbs"><a href="/guides">Guides</a> / {store}</p>
+<p class="crumbs"><a href="/guides">Guides</a> / {store_html}</p>
 <div class="article-head"><h1>{esc(g["title"])}</h1><p class="article-meta">{esc(meta_line(g["meta"]))}</p></div>
 </div></div><div class="wrap">
 <div class="article">
   <article class="prose">{body_html}</article>
   <aside class="rail">
-    <div class="rail-box hud"><h2>Check your app for this</h2><p>{esc(g["cta"])}</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    {rail_install("Check your app for this", g["cta"])}
     <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list">{more}</ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list">{other_pillars("")}</ul></nav>
   </aside>
 </div>
 </div></main>
 """
-    return head(f'{g["title"]} | PreflightPass', desc, f'/guides/{g["slug"]}') + page + footer()
+    return head(g.get("seoTitle") or f'{g["title"]} | PreflightPass', desc, f'/guides/{g["slug"]}', type="article", schema=schema) + page + footer()
+
+def pillar_page(p):
+    md = open(os.path.join(GEN, p["md"])).read()
+    body_html = conv(md) + "\n" + faq_html(p["faq"])
+    store_label = STORE_NAME[p["store"]]
+    related = [g for g in GUIDES if g["store"] == p["store"]][:6]
+    if len(related) < 4: related = [g for g in GUIDES if g["store"] != "Setup"][:6]
+    rel_html = "".join(f'<li><a href="/guides/{g["slug"]}">{esc(g["short"])}</a></li>' for g in related)
+    desc = trim_desc(p["desc"])
+    modified = meta_date(p["meta"])
+    schema = [
+        ld_breadcrumbs([("Home", "/"), (p["short"], f'/{p["slug"]}')]),
+        ld_article(p["h1"], desc, f'/{p["slug"]}', modified, store_label, published(p["md"], modified)),
+        ld_faq(p["faq"]),
+    ]
+    page = f"""{header()}
+<main id="main"><div class="page-sky"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / {esc(p["kicker"])}</p>
+<div class="article-head"><h1>{esc(p["h1"])}</h1><p class="article-meta">{esc(meta_line(p["meta"]))}</p></div>
+</div></div><div class="wrap">
+<div class="article">
+  <article class="prose">{body_html}</article>
+  <aside class="rail">
+    {rail_install("Catch these before you submit", "PreflightPass runs 37 checks on your Expo or React Native project locally and drafts the review notes your reviewer needs.")}
+    <nav class="rail-box hud" aria-label="On this page"><h2>On this page</h2><ul class="rail-list">{toc_html(md)}<li><a href="#faq">Frequently asked questions</a></li></ul></nav>
+    <nav class="rail-box hud" aria-label="Related guides"><h2>Related guides</h2><ul class="rail-list">{rel_html}</ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="More rejections"><h2>More rejection guides</h2><ul class="rail-list">{other_pillars(p["slug"])}</ul></nav>
+  </aside>
+</div>
+</div></main>
+"""
+    return head(p["metaTitle"], desc, f'/{p["slug"]}', type="article", schema=schema) + page + footer()
 
 def guides_index():
-    blocks = ""
-    for store, label in [("Setup", "Set up"), ("Apple", "App Store"), ("Google Play", "Google Play")]:
+    pillars_html = "".join(f'<li><a href="/{p["slug"]}"><span class="store">{esc(STORE_NAME[p["store"]].upper())}</span><strong>{esc(p["short"])}</strong><span class="d">{esc(p["desc"])}</span></a></li>' for p in PILLARS)
+    blocks = f'<div class="index-group"><h2>Start here: rejection basics</h2><ul class="guide-list">{pillars_html}</ul></div>'
+    for store, label in [("Both", "Before and after you submit"), ("Apple", "App Store"), ("Google Play", "Google Play"), ("Setup", "Set up PreflightPass")]:
         items = "".join(f'<li><a href="/guides/{g["slug"]}"><span class="store">{esc(g["meta"].split("·")[0].replace("Last verified ", "Checked "))}</span><strong>{esc(g["short"])}</strong><span class="d">{esc(g["desc"])}</span></a></li>' for g in GUIDES if g["store"] == store)
         blocks += f'<div class="index-group"><h2>{label}</h2><ul class="guide-list">{items}</ul></div>'
+    schema = [
+        ld_breadcrumbs([("Home", "/"), ("Guides", "/guides")]),
+        {
+            "@type": "CollectionPage", "@id": SITE + "/guides#page", "url": SITE + "/guides", "name": "App Store and Google Play rejection guides",
+            "description": "Plain-English guides to App Store and Google Play rejections, with the fix and a reply template.",
+            "inLanguage": "en", "isPartOf": {"@id": SITE + "/#website"},
+            "mainEntity": {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "url": SITE + path, "name": name}
+                    for i, (path, name) in enumerate(
+                        [("/" + p["slug"], p["h1"]) for p in PILLARS] +
+                        [(f'/guides/{g["slug"]}', g["title"]) for g in GUIDES])
+                ],
+            },
+        },
+    ]
     page = f"""{header("guides")}
 <main id="main"><div class="page-sky"><div class="wrap">
-<div class="page-head"><h1>Guides</h1><p>Step-by-step fixes for App Store and Google Play rejections, with reply templates and code for Expo and React Native. Each guide shows when its rules were last checked.</p></div>
+<div class="page-head"><h1>App Store and Google Play rejection guides</h1><p>Step-by-step fixes for the rejections developers search for most: what the reviewer means, the code or config change, and reply templates for Expo and React Native. Each guide shows when its rules were last checked.</p></div>
 </div></div><div class="wrap">
 {blocks}
 <div class="index-end"></div>
 </div></main>
 """
-    return head("App Store and Google Play rejection guides | PreflightPass", "Plain-English guides to the App Store and Google Play rejections developers hit most, with what the reviewer means and how to fix it.", "/guides") + page + footer()
+    return head("App Store and Google Play Rejection Guides | PreflightPass",
+                "Fixes for App Store and Google Play rejections: what the reviewer means, the code change and reply templates for Expo and React Native.", "/guides", schema=schema) + page + footer()
+
+def llms_txt():
+    lines = [
+        "# PreflightPass",
+        "",
+        "> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.",
+        "",
+        "PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. It has 37 free code checks (each citing its guideline and verified date), a readiness report, mock review, privacy form drafts, a store listing check, a review packet and a rejection explainer. Store sync with read-only App Store Connect and Google Play keys is Pro, free during launch until 31 January 2027.",
+        "",
+        "Install: `claude mcp add preflight -- npx -y preflight-dev-mcp` (npm: preflight-dev-mcp).",
+        "",
+        "## Rejection guides",
+        "",
+    ]
+    for p in PILLARS:
+        lines.append(f'- [{p["h1"]}]({SITE}/{p["slug"]}): {p["desc"]}')
+    lines += ["", "## App Store guidelines", ""]
+    for g in GUIDES:
+        if g["store"] == "Apple":
+            lines.append(f'- [{g["title"]}]({SITE}/guides/{g["slug"]}): {g["desc"]}')
+    lines += ["", "## Google Play policies", ""]
+    for g in GUIDES:
+        if g["store"] == "Google Play":
+            lines.append(f'- [{g["title"]}]({SITE}/guides/{g["slug"]}): {g["desc"]}')
+    lines += ["", "## Both stores", ""]
+    for g in GUIDES:
+        if g["store"] == "Both":
+            lines.append(f'- [{g["title"]}]({SITE}/guides/{g["slug"]}): {g["desc"]}')
+    lines += ["", "## Optional", "", f'- [All guides as one Markdown file]({SITE}/llms-full.txt)', f'- [All guides]({SITE}/guides)', f'- [Home]({SITE}/)', ""]
+    return "\n".join(lines)
 
 def not_found():
-    return head("Page not found | PreflightPass", "This page doesn't exist.", "/404") + header() + """<main id="main"><div class="page-sky"><div class="wrap"><div class="page-head" style="padding-bottom:160px"><h1>This page doesn’t exist.</h1><p>It may have moved. Try the <a href="/guides">guides</a> or the <a href="/">home page</a>.</p></div></div></div></main>""" + footer()
+    return head("Page not found | PreflightPass", "This page doesn't exist.", "/404", robots="noindex", canonical=False) + header() + """<main id="main"><div class="page-sky"><div class="wrap"><div class="page-head" style="padding-bottom:160px"><h1>This page doesn’t exist.</h1><p>It may have moved. Try the <a href="/guides">guides</a> or the <a href="/">home page</a>.</p><div class="fig fig-404" data-figure="query" role="img" aria-label="A question mark whose hook turns toward the pointer"></div></div></div></div></main>""" + footer()
 
 # ---------------------------------------------------------------- write
 if os.path.exists(OUT): shutil.rmtree(OUT)
@@ -185,12 +419,36 @@ os.makedirs(os.path.join(OUT, "guides"))
 open(os.path.join(OUT, "index.html"), "w").write(home())
 open(os.path.join(OUT, "guides.html"), "w").write(guides_index())
 for g in GUIDES: open(os.path.join(OUT, "guides", g["slug"] + ".html"), "w").write(guide_page(g))
+for p in PILLARS: open(os.path.join(OUT, p["slug"] + ".html"), "w").write(pillar_page(p))
 open(os.path.join(OUT, "404.html"), "w").write(not_found())
-for f in ["site.css", "site.js"]: shutil.copy(os.path.join(HERE, f), OUT)
+open(os.path.join(OUT, "llms.txt"), "w").write(llms_txt())
+full = ["# PreflightPass guides", "", "> Every App Store and Google Play rejection guide on preflightpass.dev, as plain Markdown.", ""]
+for p in PILLARS:
+    full += [f'# {p["h1"]}', "", f'Source: {SITE}/{p["slug"]}', "", open(os.path.join(GEN, p["md"])).read().strip(), ""]
+    full += [x for f in p["faq"] for x in (f'### {f["q"]}', "", f["a"], "")]
+for g in GUIDES:
+    full += [f'# {g["title"]}', "", f'Source: {SITE}/guides/{g["slug"]}', "", open(os.path.join(GEN, g["md"])).read().strip(), ""]
+open(os.path.join(OUT, "llms-full.txt"), "w").write("\n".join(full))
+open(os.path.join(OUT, "_headers"), "w").write(
+    "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+    "/vendor/*\n  Cache-Control: public, max-age=604800\n"
+    "/*.png\n  Cache-Control: public, max-age=604800\n"
+    "/*.svg\n  Cache-Control: public, max-age=604800\n"
+    "/favicon.ico\n  Cache-Control: public, max-age=604800\n"
+    "/llms*.txt\n  Content-Type: text/plain; charset=utf-8\n")
+for f in ["site.css", "site.js", "loop.js"]: shutil.copy(os.path.join(HERE, f), OUT)
 shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "fonts"))
-for _f in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "logo.svg", "logo-1024.png"):
-    shutil.copy(os.path.join(HERE, _f), OUT)
-urls = ["/", "/guides"] + [f'/guides/{g["slug"]}' for g in GUIDES]
-open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-16</lastmod></url>\n" for u in urls) + "</urlset>\n")
+shutil.copytree(os.path.join(HERE, "vendor"), os.path.join(OUT, "vendor"))
+for _f in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "logo.svg", "logo-1024.png", "og-image.png"):
+    src = os.path.join(HERE, _f)
+    if os.path.exists(src): shutil.copy(src, OUT)
+# Sitemap: home, guides index, pillar pages, then every guide
+urls = [("/", TODAY, "1.0"), ("/guides", TODAY, "0.8")]
+urls += [(f'/{p["slug"]}', TODAY, "0.9") for p in PILLARS]
+urls += [(f'/guides/{g["slug"]}', meta_date(g["meta"]), "0.7") for g in GUIDES]
+open(os.path.join(OUT, "sitemap.xml"), "w").write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{m}</lastmod><priority>{pr}</priority></url>\n" for u, m, pr in urls) +
+    "</urlset>\n")
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 print("built", len(urls), "pages")

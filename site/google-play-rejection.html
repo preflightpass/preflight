@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Play Rejection: Common Reasons and How to Fix Them</title>
+<meta name="description" content="Why Google Play rejected or removed your app, what each policy notice means, and how to fix it, resubmit or appeal. Written for React Native and Expo apps.">
+<link rel="canonical" href="https://preflightpass.dev/google-play-rejection">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Google Play Rejection: Common Reasons and How to Fix Them">
+<meta property="og:description" content="Why Google Play rejected or removed your app, what each policy notice means, and how to fix it, resubmit or appeal. Written for React Native and Expo apps.">
+<meta property="og:url" content="https://preflightpass.dev/google-play-rejection">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Google Play Rejection: Common Reasons and How to Fix Them">
+<meta name="twitter:description" content="Why Google Play rejected or removed your app, what each policy notice means, and how to fix it, resubmit or appeal. Written for React Native and Expo apps.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Google Play rejection","item":"https://preflightpass.dev/google-play-rejection"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/google-play-rejection#article","headline":"Google Play rejection: why apps get rejected and how to fix it","description":"Why Google Play rejected or removed your app, what each policy notice means, and how to fix it, resubmit or appeal. Written for React Native and Expo apps.","url":"https://preflightpass.dev/google-play-rejection","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/google-play-rejection"},"datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Google Play"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why was my app rejected by Google Play?","acceptedAnswer":{"@type":"Answer","text":"The email and the Policy status page in Play Console name the policy. Common causes are a target API level below 36, a Data safety form that leaves out an SDK, a sensitive permission without a declaration, no account deletion, no working login for the reviewer, and promotional words in the title."}},{"@type":"Question","name":"What does \"Invalid Data safety form\" mean?","acceptedAnswer":{"@type":"Answer","text":"Google found data collection in your app, usually from an SDK, that your Data safety answers don't declare. The email often names the SDK. Declare what it collects, or remove the SDK if you don't use it."}},{"@type":"Question","name":"Why was production access refused after my closed test?","acceptedAnswer":{"@type":"Answer","text":"Personal accounts created after 13 November 2023 need 12 testers opted in for 14 days in a row, and Google also checks whether they used the app. Keep the test running, ship an update based on tester feedback, and apply again with details of what changed."}},{"@type":"Question","name":"Can I appeal a Google Play rejection?","acceptedAnswer":{"@type":"Answer","text":"Yes, through the link in the email or in Play Console. Name the policy and version code, explain why the app complies, and attach evidence. If you fixed a real problem, upload a new release instead; the rejected one can't be published."}},{"@type":"Question","name":"How do I target API level 36 in an Expo app?","acceptedAnswer":{"@type":"Answer","text":"Upgrade to a current Expo SDK, or set targetSdkVersion to 36 with the expo-build-properties plugin in app.json, then rebuild with EAS and test the app on Android 16."}},{"@type":"Question","name":"What is a prominent disclosure?","acceptedAnswer":{"@type":"Answer","text":"A screen inside the app, shown before the permission prompt, that says what data you collect and why, with a way to decline. Google requires it for background location and other sensitive data."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / Google Play rejection</p>
+<div class="article-head"><h1>Google Play rejection: why apps get rejected and how to fix it</h1><p class="article-meta">Last verified 18 December 2026. Android apps on Google Play.</p></div>
+</div></div><div class="wrap">
+<div class="article">
+  <article class="prose"><p>Google sends a rejection by email and shows it in Play Console under Policy status. The notice names the policy, lists the version codes it applies to, and for Data safety problems often names the SDK it thinks is collecting data. Until every listed issue is fixed, you can't publish that release.</p>
+<p>On Google Play, few rejections are about bugs. Most are about configuration or declarations: the target API level is too old, the Data safety form leaves out an SDK, a permission is used without a declaration, or the app asks for location without explaining why first. New personal developer accounts also have to get through a closed test before they're allowed into production.</p>
+<h2 id="what-a-google-play-rejection-looks-like">What a Google Play rejection looks like</h2>
+<p>The email and the Policy status page tell you:</p>
+<ul><li>which policy the app broke, for example Data safety, Permissions, Target API level, Store listing or User-generated content</li><li>which tracks and version codes are affected (fix all of them; fixing one doesn't clear the others)</li><li>for Data safety, the SDKs or data types Google detected</li><li>in some cases a deadline, after which the app can be removed</li></ul>
+<p>Check what kind of notice you have. A rejected update, an app removed from Play, and a refused production access application each need a different response. In all three cases, uploading the same bundle again won't help.</p>
+<h2 id="common-google-play-rejection-reasons">Common Google Play rejection reasons</h2>
+<div class="table-wrap"><table><thead><tr><th>Reason</th><th>Policy</th><th>What usually causes it</th><th>Guide</th></tr></thead><tbody><tr><td>Target API level too old</td><td>Target API level</td><td><code>targetSdkVersion</code> below 36, often from an older Expo SDK</td><td><a href="/guides/google-play-target-api-level">Target API level 36</a></td></tr><tr><td>Native code not ready for 16 KB pages</td><td>16 KB page size</td><td>Older React Native or native libraries built for 4 KB pages</td><td><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></td></tr><tr><td>Data safety form doesn't match the app</td><td>User Data</td><td>An analytics, crash reporting, ads or auth SDK that isn't declared</td><td><a href="/guides/google-play-data-safety">Data safety</a></td></tr><tr><td>Sensitive permission without a declaration</td><td>Permissions</td><td>SMS, call log, background location, all files access, exact alarms, package visibility</td><td>[See below](#sensitive-permissions-and-prominent-disclosure)</td></tr><tr><td>No prominent disclosure</td><td>User Data</td><td>Location or other personal data collected without an in-app explanation first</td><td>[See below](#sensitive-permissions-and-prominent-disclosure)</td></tr><tr><td>No account deletion</td><td>User Data</td><td>Sign-up in the app but no delete option and no web deletion page</td><td><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">Account deletion</a></td></tr><tr><td>Production access refused</td><td>Testing requirements</td><td>Closed test with fewer than 12 testers for 14 days, or testers who didn't use the app</td><td><a href="/guides/google-play-production-access">Production access</a></td></tr><tr><td>Listing breaks metadata rules</td><td>Store listing</td><td>"Best", "#1" or "free" in the title, keyword lists, misleading screenshots</td><td>[See below](#store-listing-payments-and-user-generated-content)</td></tr><tr><td>Public user content with no moderation</td><td>User-generated content</td><td>Posts or chat with no report or block option</td><td>[See below](#store-listing-payments-and-user-generated-content)</td></tr><tr><td>Digital goods sold outside Play billing</td><td>Payments</td><td>Stripe or a web checkout for digital features, outside the regions where alternative billing is allowed</td><td>[See below](#store-listing-payments-and-user-generated-content)</td></tr><tr><td>Reviewer can't get in</td><td>App access</td><td>Login required but no working credentials in Play Console</td><td>[See below](#account-deletion-privacy-policy-and-app-access)</td></tr><tr><td>Privacy policy missing or unusable</td><td>User Data</td><td>No URL in Play Console, or a link that's broken, behind a login, or a PDF</td><td>[See below](#account-deletion-privacy-policy-and-app-access)</td></tr></tbody></table></div>
+<p>Google also rejects apps for impersonation, for crypto or financial features without the right account type and licenses, and for near-duplicate apps. A person reviews those, not an automated check, so be ready to explain your licenses and what your app does differently.</p>
+<h2 id="the-main-rejections-in-more-detail">The main rejections in more detail</h2>
+<h3 id="target-api-level-and-16-kb-pages">Target API level and 16 KB pages</h3>
+<p>Since 31 August 2026, new apps and updates have to target Android 16 (API level 36). In a bare project, check <code>targetSdkVersion</code> in <code>android/app/build.gradle</code>. In Expo, you can set it with the <code>expo-build-properties</code> plugin in <code>app.json</code>:</p>
+<pre><code>{
+  "expo": {
+    "plugins": [
+      ["expo-build-properties", { "android": { "targetSdkVersion": 36 } }]
+    ]
+  }
+}</code></pre>
+<p>Raising the number is the quick fix. The lasting one is upgrading the Expo SDK and testing the edge-to-edge and permission changes that come with Android 16.</p>
+<p>Native code also has to work on devices that use 16 KB memory pages. Google's documentation says updates without 16 KB support can't be released from 1 February 2027. Expo SDK 53 (from 53.0.14) and React Native 0.77 and later support it, but individual native libraries may not.</p>
+<h3 id="data-safety-form">Data safety form</h3>
+<p>Google treats data collected by an SDK in your app as data your app collects. If you ship Firebase Analytics, Sentry, an ads SDK or RevenueCat, the form has to declare the data types they collect, whether they're shared, and why. A missing SDK is the usual cause of an "Invalid Data safety form" notice. The email often names the SDK, so start with that one.</p>
+<p>If an SDK in the list is one you no longer use, remove the dependency instead of declaring it.</p>
+<h3 id="sensitive-permissions-and-prominent-disclosure">Sensitive permissions and prominent disclosure</h3>
+<p>Some Android permissions need a declaration in Play Console and a core feature that depends on them: SMS and call log, background location, all files access, package visibility, accessibility services, exact alarms, and broad photo and video access. Libraries often add these to the manifest without you noticing, so read the merged manifest and remove what you don't need. In Expo, <code>android.blockedPermissions</code> in <code>app.json</code> removes a permission that a library added.</p>
+<p>Background location and other sensitive data also need a prominent disclosure: a screen in the normal flow of the app, before the system prompt, that says what you collect and why, with a way to decline. What it says has to match your Data safety answers.</p>
+<h3 id="account-deletion-privacy-policy-and-app-access">Account deletion, privacy policy and app access</h3>
+<p>If people can create an account, Play requires a way to delete it inside the app and a web page where they can ask for deletion without reinstalling. Add the web link in Play Console under Data deletion.</p>
+<p>The privacy policy URL in Play Console has to open a public web page: no login, no geo-blocking, and not a PDF. Link the same policy from inside the app.</p>
+<p>If the app needs a login, put working credentials under App content &gt; App access. Use an account that has realistic data in it. If login only works with one-time codes, give the reviewer a fixed code or another way in.</p>
+<h3 id="production-access-for-new-personal-accounts">Production access for new personal accounts</h3>
+<p>Personal developer accounts created after 13 November 2023 have to run a closed test with at least 12 testers, opted in for 14 days in a row, before applying for production. Google also looks at whether the testers used the app. If you're refused, keep the test running, ship an update based on tester feedback, and explain in the next application where the testers came from and what changed.</p>
+<h3 id="store-listing-payments-and-user-generated-content">Store listing, payments and user-generated content</h3>
+<p>The title and short description can't contain ranking or price claims like "best", "#1" or "free", and the full description can't be a list of keywords or user testimonials. Screenshots have to show the app.</p>
+<p>Digital goods and subscriptions used inside the app have to go through Google Play's billing system, apart from the regions and programs where Google allows alternative billing. A Stripe link for unlocking features in the app will be flagged.</p>
+<p>If people can see each other's content, including shared AI output, the app needs reporting, blocking and filtering, a published moderation contact, and a content rating that matches.</p>
+<h2 id="fixing-the-problem-and-resubmitting">Fixing the problem and resubmitting</h2>
+<ol start="1"><li>Read the whole email and the Policy status page, and write down each policy and version code.</li><li>Fix each one in code or config.</li><li>If you added or removed SDKs, update the Data safety form and the advertising ID declaration.</li><li>Build a new release and test it. For 16 KB pages, use an Android 15 or newer emulator image with 16 KB pages; <code>adb shell getconf PAGE_SIZE</code> should print <code>16384</code>.</li><li>Upload the new bundle to every affected track. The rejected bundle can't be published.</li><li>Check the pre-launch report and Policy status before rolling out.</li></ol>
+<h2 id="appealing-a-google-play-rejection">Appealing a Google Play rejection</h2>
+<p>If you've fixed a real problem, the new release is usually all you need. If you think Google got it wrong, use the appeal link in the email or in Play Console. Name the policy and version code, explain what the app does and why it complies, and attach evidence such as screenshots, a video or the relevant config. Keep it about the policy you were cited for.</p>
+<p>Removals and policy strikes have their own appeal process and deadlines, listed in the email.</p>
+<h2 id="before-you-upload">Before you upload</h2>
+<ul><li><code>targetSdkVersion</code> is 36, and native libraries support 16 KB pages.</li><li>Every SDK that collects data is in the Data safety form.</li><li>The merged manifest has no permissions you don't use.</li><li>A disclosure screen appears before any background location or sensitive data request.</li><li>Accounts can be deleted in the app and through a web page.</li><li>Working demo credentials are in App access.</li><li>The title and short description have no promotional words.</li><li>On a new personal account, the 14-day closed test is planned in advance.</li></ul>
+<h2 id="checking-your-project-before-google-does">Checking your project before Google does</h2>
+<p>PreflightPass is a free MCP server for Expo and React Native that runs on your machine. It checks the target SDK, 16 KB readiness, manifest permissions, cleartext traffic, account deletion, paywall terms and the SDKs that need to be in your Data safety form, and drafts the form answers for you.</p>
+<pre><code>claude mcp add preflight -- npx -y preflight-dev-mcp</code></pre>
+<p>Ask your agent to run preflight on the project. Nothing is uploaded during a scan.</p>
+<p>For iOS, see the <a href="/app-store-rejection">App Store rejection guide</a>.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Why was my app rejected by Google Play?</h3>
+<p>The email and the Policy status page in Play Console name the policy. Common causes are a target API level below 36, a Data safety form that leaves out an SDK, a sensitive permission without a declaration, no account deletion, no working login for the reviewer, and promotional words in the title.</p>
+<h3>What does &quot;Invalid Data safety form&quot; mean?</h3>
+<p>Google found data collection in your app, usually from an SDK, that your Data safety answers don&#x27;t declare. The email often names the SDK. Declare what it collects, or remove the SDK if you don&#x27;t use it.</p>
+<h3>Why was production access refused after my closed test?</h3>
+<p>Personal accounts created after 13 November 2023 need 12 testers opted in for 14 days in a row, and Google also checks whether they used the app. Keep the test running, ship an update based on tester feedback, and apply again with details of what changed.</p>
+<h3>Can I appeal a Google Play rejection?</h3>
+<p>Yes, through the link in the email or in Play Console. Name the policy and version code, explain why the app complies, and attach evidence. If you fixed a real problem, upload a new release instead; the rejected one can&#x27;t be published.</p>
+<h3>How do I target API level 36 in an Expo app?</h3>
+<p>Upgrade to a current Expo SDK, or set targetSdkVersion to 36 with the expo-build-properties plugin in app.json, then rebuild with EAS and test the app on Android 16.</p>
+<h3>What is a prominent disclosure?</h3>
+<p>A screen inside the app, shown before the permission prompt, that says what data you collect and why, with a way to decline. Google requires it for background location and other sensitive data.</p></article>
+  <aside class="rail">
+    <div class="rail-box hud"><h2>Catch these before you submit</h2><p>PreflightPass runs 37 checks on your Expo or React Native project locally and drafts the review notes your reviewer needs.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="On this page"><h2>On this page</h2><ul class="rail-list"><li><a href="#what-a-google-play-rejection-looks-like">What a Google Play rejection looks like</a></li><li><a href="#common-google-play-rejection-reasons">Common Google Play rejection reasons</a></li><li><a href="#the-main-rejections-in-more-detail">The main rejections in more detail</a></li><li><a href="#fixing-the-problem-and-resubmitting">Fixing the problem and resubmitting</a></li><li><a href="#appealing-a-google-play-rejection">Appealing a Google Play rejection</a></li><li><a href="#before-you-upload">Before you upload</a></li><li><a href="#checking-your-project-before-google-does">Checking your project before Google does</a></li><li><a href="#faq">Frequently asked questions</a></li></ul></nav>
+    <nav class="rail-box hud" aria-label="Related guides"><h2>Related guides</h2><ul class="rail-list"><li><a href="/guides/google-play-production-access">Production access denied</a></li><li><a href="/guides/google-play-data-safety">Data safety form rejected</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li><li><a href="/guides/google-play-app-removed-suspended">Removed or suspended</a></li><li><a href="/guides/google-play-prominent-disclosure">Prominent disclosure</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="More rejections"><h2>More rejection guides</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
+  </aside>
+</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

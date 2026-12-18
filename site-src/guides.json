@@ -8,7 +8,8 @@
   "short": "Connect your stores",
   "desc": "Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.",
   "meta": "Last verified 16 December 2026 \u00b7 Optional: PreflightPass works without it",
-  "cta": "Once connected, the readiness report reads your listing and console settings instead of asking."
+  "cta": "Once connected, the readiness report reads your listing and console settings instead of asking.",
+  "seoTitle": "Connect App Store Connect and Google Play (Read-Only)"
  },
  {
   "slug": "app-store-guideline-4-3-spam",
@@ -19,7 +20,8 @@
   "short": "Guideline 4.3 Spam",
   "desc": "What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.",
   "meta": "Last verified 15 December 2026 \u00b7 iOS, iPadOS and other Apple platforms",
-  "cta": "Run the free scan to catch the problems that often come with a 4.3, like placeholder content. Pro writes your review notes and a recording script."
+  "cta": "The free scan catches problems that often come with a 4.3, like placeholder content, and review_packet drafts notes that point the reviewer to what makes your app different.",
+  "seoTitle": "Guideline 4.3 Spam Rejection: How to Fix It"
  },
  {
   "slug": "app-store-guideline-3-1-2-subscriptions",
@@ -30,7 +32,8 @@
   "short": "Guideline 3.1.2 Subscriptions",
   "desc": "The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.",
   "meta": "Last verified 15 December 2026 \u00b7 Apps with auto-renewable subscriptions",
-  "cta": "The free scan flags a paywall with no Terms or Privacy link, a trial louder than the price, and premium switched on in code."
+  "cta": "The free scan flags a paywall with no Terms or Privacy link, a trial louder than the price, and premium switched on in code.",
+  "seoTitle": "Guideline 3.1.2 Subscriptions Rejection: EULA and Paywall"
  },
  {
   "slug": "google-play-production-access",
@@ -41,7 +44,8 @@
   "short": "Production access denied",
   "desc": "Why 12 testers for 14 days wasn't enough, a 14-day plan, and answers to Google's questions.",
   "meta": "Last verified 15 December 2026 \u00b7 Personal developer accounts created after 13 November 2023",
-  "cta": "The free scan checks what else blocks Android launches: target API 36, sensitive permissions, account deletion and Data safety SDKs."
+  "cta": "The free scan checks what else blocks Android launches: target API 36, sensitive permissions, account deletion and Data safety SDKs.",
+  "seoTitle": "Google Play Production Access Denied: What to Do"
  },
  {
   "slug": "app-store-guideline-2-1-app-completeness",
@@ -52,7 +56,8 @@
   "short": "Guideline 2.1 App Completeness",
   "desc": "Crashes, a demo account that fails, placeholder content and purchases the reviewer can't find.",
   "meta": "Last verified 15 December 2026 \u00b7 iOS and iPadOS",
-  "cta": "The free scan finds dev URLs, placeholder content and premium switched on in code before the reviewer does."
+  "cta": "The free scan finds dev URLs, placeholder content and premium switched on in code before the reviewer does.",
+  "seoTitle": "Guideline 2.1 App Completeness Rejection: How to Fix It"
  },
  {
   "slug": "app-store-guideline-5-1-1-v-account-deletion",
@@ -63,7 +68,8 @@
   "short": "5.1.1(v) Account deletion",
   "desc": "What Apple counts as deletion, subscriptions, Sign in with Apple token revocation, and Expo code.",
   "meta": "Last verified 15 December 2026 \u00b7 Apps that let people create an account",
-  "cta": "The free scan checks whether your app creates accounts without a way to delete them."
+  "cta": "The free scan checks whether your app creates accounts without a way to delete them.",
+  "seoTitle": "Guideline 5.1.1(v) Account Deletion: What Apple Accepts"
  },
  {
   "slug": "app-store-guideline-4-8-login-services",
@@ -74,7 +80,8 @@
   "short": "Guideline 4.8 Login Services",
   "desc": "When Google or Facebook login needs a private alternative, the exceptions, and the Expo setup.",
   "meta": "Last verified 15 December 2026 \u00b7 Apps with third-party or social login",
-  "cta": "The free scan flags Google or Facebook login without Sign in with Apple."
+  "cta": "The free scan flags Google or Facebook login without Sign in with Apple.",
+  "seoTitle": "Guideline 4.8 Login Services and Sign in with Apple"
  },
  {
   "slug": "app-store-guideline-2-3-accurate-metadata",
@@ -85,7 +92,8 @@
   "short": "Guideline 2.3 Accurate Metadata",
   "desc": "Screenshots that pass, keyword mistakes, the 30-character name and when you don't need a new build.",
   "meta": "Last verified 15 December 2026 \u00b7 App Store listings",
-  "cta": "Pro writes review notes that match your listing to what the build actually does."
+  "cta": "The free listing check reads your name, subtitle and description for the words and claims that get flagged, and review_packet writes notes that match the listing to the build.",
+  "seoTitle": "Guideline 2.3 Accurate Metadata Rejection: How to Fix It"
  },
  {
   "slug": "app-store-guideline-5-1-1-permissions",
@@ -96,7 +104,8 @@
   "short": "5.1.1 Permissions and purpose strings",
   "desc": "Rewrite vague camera, photos and location prompts, ask at the right moment, and handle \"Don't Allow\".",
   "meta": "Last verified 15 December 2026 \u00b7 Camera, photos, location, microphone and contacts",
-  "cta": "The free scan flags vague or missing purpose strings and background location you may not need."
+  "cta": "The free scan flags vague or missing purpose strings and background location you may not need.",
+  "seoTitle": "Guideline 5.1.1 Permission Rejection: Purpose Strings"
  },
  {
   "slug": "app-store-guideline-4-2-minimum-functionality",
@@ -107,7 +116,8 @@
   "short": "Guideline 4.2 Minimum Functionality",
   "desc": "Why WebView wrappers and thin apps get rejected, and what makes an app more than a website.",
   "meta": "Last verified 15 December 2026 \u00b7 WebView apps and simple apps",
-  "cta": "The free scan warns when most of your app is a WebView."
+  "cta": "The free scan warns when most of your app is a WebView.",
+  "seoTitle": "Guideline 4.2 Minimum Functionality Rejection: Fixes"
  },
  {
   "slug": "app-store-guideline-3-1-1-in-app-purchase",
@@ -118,7 +128,8 @@
   "short": "Guideline 3.1.1 In-App Purchase",
   "desc": "What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.",
   "meta": "Last verified 15 December 2026 \u00b7 Apps that sell digital content or features",
-  "cta": "The free scan flags Stripe or web checkout links, unlock codes and premium switched on in code."
+  "cta": "The free scan flags Stripe or web checkout links, unlock codes and premium switched on in code.",
+  "seoTitle": "Guideline 3.1.1 In-App Purchase Rejection: How to Fix It"
  },
  {
   "slug": "app-store-itms-91053-privacy-manifest",
@@ -129,7 +140,8 @@
   "short": "ITMS-91053 Privacy manifest",
   "desc": "What the email means, the required-reason API categories, and the app.json fix for Expo.",
   "meta": "Last verified 15 December 2026 \u00b7 Builds uploaded to App Store Connect",
-  "cta": "The free scan checks your privacy manifest declarations before you upload."
+  "cta": "The free scan checks your privacy manifest declarations before you upload.",
+  "seoTitle": "ITMS-91053 Missing API Declaration: Privacy Manifest Fix"
  },
  {
   "slug": "google-play-data-safety",
@@ -140,7 +152,8 @@
   "short": "Data safety form rejected",
   "desc": "Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.",
   "meta": "Last verified 15 December 2026 \u00b7 All apps on Google Play",
-  "cta": "The free scan lists the SDKs in your app that collect data, so your Data safety form matches."
+  "cta": "The free scan lists the SDKs in your app that collect data, so your Data safety form matches.",
+  "seoTitle": "Google Play Data Safety Form Rejected: How to Fix It"
  },
  {
   "slug": "google-play-target-api-level",
@@ -151,7 +164,8 @@
   "short": "Target API level 36",
   "desc": "The current target API rule, what happens to older apps, and how to upgrade Expo or React Native.",
   "meta": "Last verified 15 December 2026 \u00b7 Android apps on Google Play",
-  "cta": "The free scan checks your target SDK against Google Play's current requirement."
+  "cta": "The free scan checks your target SDK against Google Play's current requirement.",
+  "seoTitle": "Google Play Target API Level 36 for Expo and React Native"
  },
  {
   "slug": "google-play-16-kb-page-size",
@@ -162,6 +176,127 @@
   "short": "16 KB page size",
   "desc": "Which Expo and React Native versions are ready, how to check your build, and what to do about old libraries.",
   "meta": "Last verified 15 December 2026 \u00b7 Android apps with native code",
-  "cta": "The free scan checks your Expo and React Native versions for 16 KB support."
+  "cta": "The free scan checks your Expo and React Native versions for 16 KB support.",
+  "seoTitle": "Google Play 16 KB Page Size for React Native and Expo"
+ },
+ {
+  "slug": "google-play-app-removed-suspended",
+  "md": "gremoved.md",
+  "store": "Google Play",
+  "tag": "GOOGLE PLAY",
+  "title": "App Removed or Suspended from Google Play: What It Means and How to Appeal",
+  "seoTitle": "App Removed from Google Play: Suspension and Appeals",
+  "short": "Removed or suspended",
+  "desc": "Rejected, removed, suspended or terminated on Google Play: what each means for your app and account, how warnings work, and how to fix it or appeal.",
+  "meta": "Last verified 18 December 2026 \u00b7 Any app on Google Play that got a policy email",
+  "cta": "PreflightPass scans your Expo or React Native project for issues behind Play removals, such as sensitive permissions, Data safety SDKs and target SDK, and explains a removal email you paste in."
+ },
+ {
+  "slug": "google-play-prominent-disclosure",
+  "md": "gdisclosure.md",
+  "store": "Google Play",
+  "tag": "GOOGLE PLAY",
+  "title": "Google Play Prominent Disclosure: Requirements, Example Text and Code",
+  "seoTitle": "Google Play Prominent Disclosure and Consent Guide",
+  "short": "Prominent disclosure",
+  "desc": "What Google Play's prominent disclosure must say, where it goes, background location wording, and an expo-location screen shown before the prompt.",
+  "meta": "Last verified 18 December 2026 \u00b7 Android apps using background location or other sensitive data",
+  "cta": "PreflightPass flags permission requests that fire on launch or screen open, missing handling for denied permissions, and background location setup."
+ },
+ {
+  "slug": "google-play-app-access",
+  "md": "gaccess.md",
+  "store": "Google Play",
+  "tag": "GOOGLE PLAY",
+  "title": "Google Play App Access: Fix Login Credentials Rejections",
+  "seoTitle": "Google Play App Access: Fix Login Rejections",
+  "short": "App access",
+  "desc": "Google Play reviewers can't sign in? Fill in App access (Sign-in details) with reusable credentials, an OTP or 2FA workaround, and region notes.",
+  "meta": "Last verified 18 December 2026 \u00b7 Android apps with a login, paywall or region check",
+  "cta": "PreflightPass flags login walls and SMS or email code logins, checks for account deletion, and drafts review notes with a demo account checklist."
+ },
+ {
+  "slug": "google-play-sensitive-permissions",
+  "md": "gpermissions.md",
+  "store": "Google Play",
+  "tag": "GOOGLE PLAY",
+  "title": "Google Play Sensitive Permissions Declaration: What Needs One and How to Remove Them",
+  "seoTitle": "Google Play Sensitive Permissions Declaration Guide",
+  "short": "Sensitive permissions",
+  "desc": "QUERY_ALL_PACKAGES, exact alarms, photos and videos, all files access, background location, SMS: when Play needs a declaration and how to remove them.",
+  "meta": "Last verified 18 December 2026 \u00b7 Expo and React Native apps on Google Play",
+  "cta": "PreflightPass lists restricted permissions declared in your app.json and AndroidManifest.xml, skips ones you've already blocked or removed, and says what each one needs."
+ },
+ {
+  "slug": "app-store-guideline-5-1-2-data-use-sharing",
+  "md": "a512.md",
+  "store": "Apple",
+  "tag": "APPLE \u00b7 5.1.2",
+  "title": "Guideline 5.1.2 Data Use and Sharing: Third-Party AI Consent and App Tracking Transparency",
+  "seoTitle": "Guideline 5.1.2 Data Use and Sharing: AI and ATT",
+  "short": "5.1.2 data sharing",
+  "desc": "Fix an App Store 5.1.2 rejection: what 5.1.2(i) says about third-party AI, the consent screen to show, ATT in Expo, and a reply template.",
+  "meta": "Last verified 18 December 2026 \u00b7 iOS apps that send user data to AI providers or track for ads",
+  "cta": "PreflightPass flags AI provider calls with no consent step and tracking SDKs with no ATT prompt or purpose string."
+ },
+ {
+  "slug": "app-store-itms-91061-90683",
+  "md": "a91061.md",
+  "store": "Apple",
+  "tag": "APPLE \u00b7 ITMS-91061",
+  "title": "ITMS-91061 Missing Privacy Manifest and ITMS-90683 Missing Purpose String",
+  "seoTitle": "ITMS-91061 and ITMS-90683: Fix Upload Emails in Expo",
+  "short": "ITMS-91061 / 90683",
+  "desc": "Fix ITMS-91061 missing privacy manifest and ITMS-90683 missing purpose string in Expo: find the SDK, upgrade it, and set ios.infoPlist keys.",
+  "meta": "Last verified 18 December 2026 \u00b7 Expo and React Native apps uploading iOS builds",
+  "cta": "PreflightPass compares the permissions your libraries need with your purpose strings, checks your privacy manifest, and scans node_modules for required-reason APIs."
+ },
+ {
+  "slug": "ai-generated-app-rejected",
+  "md": "aai.md",
+  "store": "Both",
+  "tag": "BOTH STORES \u00b7 AI APPS",
+  "title": "AI-Generated App Rejected by the App Store? The Gaps Vibe Coded Apps Leave",
+  "seoTitle": "AI-Generated App Rejected? Fix Vibe Coded Apps",
+  "short": "AI-built apps",
+  "desc": "Built your app with Cursor, Bolt or Lovable and got rejected? The gaps generated Expo apps leave, from missing env vars to exposed keys.",
+  "meta": "Last verified 18 December 2026 \u00b7 Expo apps built with AI code generators, iOS and Android",
+  "cta": "PreflightPass checks for exposed secrets, hardcoded premium unlocks, placeholder content, dev URLs, missing account deletion and missing AI consent before you submit."
+ },
+ {
+  "slug": "app-review-time",
+  "md": "reviewtime.md",
+  "store": "Both",
+  "tag": "BOTH STORES",
+  "title": "App Store and Google Play Review Time: How Long App Review Takes",
+  "seoTitle": "App Store Review Time and Google Play Review Time",
+  "short": "Review times",
+  "desc": "How long App Store and Google Play review take, per Apple and Google, what each status means, how to request an expedited review, and what to do if stuck.",
+  "meta": "Last verified 18 December 2026 \u00b7 Anyone submitting to the App Store or Google Play",
+  "cta": "PreflightPass shows what's missing before you submit with readiness_report and drafts review notes and a demo account checklist with review_packet, so the first review doesn't stall."
+ },
+ {
+  "slug": "reply-to-app-review",
+  "md": "replyreview.md",
+  "store": "Both",
+  "tag": "BOTH STORES",
+  "title": "How to Reply to App Review: Templates, Resubmitting and Appeals",
+  "seoTitle": "How to Reply to App Review: Templates and Appeals",
+  "short": "Reply to review",
+  "desc": "When to reply to an App Store rejection or resubmit, five copyable reply templates, how the App Review Board appeal works, and Google Play appeals.",
+  "meta": "Last verified 18 December 2026 \u00b7 Developers with an App Store or Google Play rejection",
+  "cta": "Paste a rejection into PreflightPass's explain_rejection to get the guideline it maps to, a fix and a reply draft, with a case history kept for the app."
+ },
+ {
+  "slug": "expo-app-store-submission-checklist",
+  "md": "expochecklist.md",
+  "store": "Both",
+  "tag": "BOTH STORES",
+  "title": "Expo App Store Submission Checklist for EAS Build and EAS Submit",
+  "seoTitle": "Expo App Store Submission Checklist (EAS Submit)",
+  "short": "Expo checklist",
+  "desc": "Step-by-step Expo submission checklist: app.json keys, eas.json production profile, EAS env vars, eas build and eas submit, App Store Connect and Play Console.",
+  "meta": "Last verified 18 December 2026 \u00b7 Expo and React Native apps built with EAS",
+  "cta": "PreflightPass runs 37 rule checks on your Expo config and code with scan_project and drafts App Privacy and Data safety answers with privacy_forms before you submit."
  }
 ]

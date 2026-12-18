@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Native and Expo App Rejection: Fixes and Checklist</title>
+<meta name="description" content="The App Store and Google Play rejections that hit React Native and Expo apps: release builds, SDK versions, permissions, paywalls, privacy manifests. With...">
+<link rel="canonical" href="https://preflightpass.dev/react-native-app-store-rejection">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="React Native and Expo App Rejection: Fixes and Checklist">
+<meta property="og:description" content="The App Store and Google Play rejections that hit React Native and Expo apps: release builds, SDK versions, permissions, paywalls, privacy manifests. With...">
+<meta property="og:url" content="https://preflightpass.dev/react-native-app-store-rejection">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="React Native and Expo App Rejection: Fixes and Checklist">
+<meta name="twitter:description" content="The App Store and Google Play rejections that hit React Native and Expo apps: release builds, SDK versions, permissions, paywalls, privacy manifests. With...">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"React Native app rejection","item":"https://preflightpass.dev/react-native-app-store-rejection"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/react-native-app-store-rejection#article","headline":"Why React Native and Expo apps get rejected, and how to fix them","description":"The App Store and Google Play rejections that hit React Native and Expo apps: release builds, SDK versions, permissions, paywalls, privacy manifests. With...","url":"https://preflightpass.dev/react-native-app-store-rejection","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/react-native-app-store-rejection"},"datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"App Store"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do React Native apps get rejected?","acceptedAnswer":{"@type":"Answer","text":"For the same guidelines as any app, but the cause is often in the native setup: an Expo SDK too old for the iOS 26 SDK, a production build missing environment variables, vague purpose strings, a paywall without its terms, or a library that needs a privacy manifest entry."}},{"@type":"Question","name":"Does Apple reject apps for being built with Expo or AI tools?","acceptedAnswer":{"@type":"Answer","text":"No. Reviewers judge the app, not how it was built. Apps built quickly with templates or AI tools tend to miss the same native and listing details, which is why the checklist on this page exists."}},{"@type":"Question","name":"Which Expo SDK do I need?","acceptedAnswer":{"@type":"Answer","text":"For App Store uploads since April 2026, a recent SDK that builds with Xcode 26; in practice that means Expo SDK 54 or later. For Google Play, the app has to target API level 36, and 16 KB page support needs Expo SDK 53 from 53.0.14."}},{"@type":"Question","name":"How do I fix ITMS-91053 in an Expo app?","acceptedAnswer":{"@type":"Answer","text":"Upgrade the library named in the email to a version with its own privacy manifest, or declare the API category and reason code in app.json under ios.privacyManifests.NSPrivacyAccessedAPITypes, then upload again."}},{"@type":"Question","name":"Where do permission strings go in an Expo app?","acceptedAnswer":{"@type":"Answer","text":"In app.json under ios.infoPlist, for keys such as NSCameraUsageDescription, or in the options of the library's config plugin."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / React Native and Expo</p>
+<div class="article-head"><h1>Why React Native and Expo apps get rejected, and how to fix them</h1><p class="article-meta">Last verified 18 December 2026. Expo and React Native on iOS and Android.</p></div>
+</div></div><div class="wrap">
+<div class="article">
+  <article class="prose"><p>Apple and Google review a React Native app the same way they review any other app. The difference is where the problems come from. In Expo and React Native projects, a lot of rejections trace back to the native layer you rarely look at: the SDK version, <code>app.json</code>, the merged Android manifest, a permission plugin you installed and forgot, or an environment variable that exists on your laptop but not in the EAS build.</p>
+<p>These are the checks that catch those problems, roughly in the order a reviewer would hit them.</p>
+<h2 id="the-release-build-behaves-differently-from-development">The release build behaves differently from development</h2>
+<p>The most common App Store rejection is Guideline 2.1: the reviewer saw a crash, an empty screen or a purchase that didn't load. With Expo, the build you tested in Expo Go or a development build is often not the build you shipped. Typical reasons:</p>
+<ul><li>An <code>EXPO_PUBLIC_</code> variable is in your local <code>.env</code> but not in the EAS production environment, so the release build calls an empty URL.</li><li>A native module needs a config plugin that isn't in <code>app.json</code>, so it works in a dev client and crashes in production.</li><li>The layout was only checked on one phone size. Apple reviews iPhone apps on iPad too.</li></ul>
+<p>Build with <code>eas build --profile production</code>, install it through TestFlight or Play internal testing, and go through the app the way a reviewer would: launch, sign in with the demo account, use the main feature, open the paywall.</p>
+<h2 id="the-expo-sdk-or-react-native-version-is-too-old">The Expo SDK or React Native version is too old</h2>
+<p>Since April 2026, App Store uploads have to be built with Xcode 26 and the iOS 26 SDK, and older Expo SDKs often fail to build there or are refused at upload. Upgrading is usually the shortest path:</p>
+<pre><code>npx expo install expo@latest
+npx expo install --fix</code></pre>
+<p>On Google Play, new apps and updates have to target API level 36 since 31 August 2026. From 1 February 2027, updates also need native code that works with 16 KB memory pages. Expo SDK 53 (from 53.0.14) and React Native 0.77 and later include 16 KB support, though some third-party native libraries lag behind.</p>
+<p>More detail: <a href="/guides/google-play-target-api-level">target API level 36</a> and <a href="/guides/google-play-16-kb-page-size">16 KB page size</a>.</p>
+<h2 id="privacy-manifest-warnings-itms-91053">Privacy manifest warnings (ITMS-91053)</h2>
+<p>Some libraries call iOS APIs that Apple wants a reason for, such as UserDefaults, file timestamps, system boot time and free disk space. If neither the library nor your app declares a reason, App Store Connect emails you ITMS-91053 after upload.</p>
+<p>In Expo, declare the reasons in <code>app.json</code> under <code>ios.privacyManifests.NSPrivacyAccessedAPITypes</code>, or upgrade the libraries to versions that ship their own <code>PrivacyInfo.xcprivacy</code>. The <a href="/guides/app-store-itms-91053-privacy-manifest">ITMS-91053 guide</a> lists the reason codes.</p>
+<h2 id="permission-text-is-missing-or-too-vague">Permission text is missing or too vague</h2>
+<p>Every library that touches the camera, photos, location, contacts, microphone, Face ID or tracking needs an iOS purpose string that explains what the feature does with it. "This app needs camera access" gets rejected. "Take a photo of your receipt to add it to your expenses" doesn't.</p>
+<p>In Expo, set the strings in <code>app.json</code>, or in the options of that library's config plugin:</p>
+<pre><code>{
+  "expo": {
+    "ios": {
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take a photo of your receipt to add it to your expenses."
+      }
+    }
+  }
+}</code></pre>
+<p>If a permission library is installed but unused, remove it. Apple may ask what a purpose string is for when no feature uses it. See the <a href="/guides/app-store-guideline-5-1-1-permissions">Guideline 5.1.1 permissions guide</a>.</p>
+<h2 id="permissions-are-requested-too-early">Permissions are requested too early</h2>
+<p>A prompt that appears the moment a screen mounts, before the person has asked for anything, gets noticed in review. Request the permission in the handler of the button that needs it, then deal with a refusal:</p>
+<pre><code>const takePhoto = async () =&gt; {
+  const { status } = await ImagePicker.requestCameraPermissionsAsync();
+  if (status !== "granted") {
+    setNote("Camera is off. You can add items by name instead.");
+    return;
+  }
+  await ImagePicker.launchCameraAsync();
+};</code></pre>
+<h2 id="google-or-facebook-login-without-sign-in-with-apple">Google or Facebook login without Sign in with Apple</h2>
+<p>If the main login is Google or Facebook, Guideline 4.8 expects a private alternative of equal prominence. For most apps that means adding <code>expo-apple-authentication</code> and showing the Apple button next to the others on iOS. The <a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 guide</a> covers the exceptions.</p>
+<h2 id="the-paywall-is-missing-required-details">The paywall is missing required details</h2>
+<p>Reviewers open the paywall and try a purchase. They check for each plan's name, billing period and price, working Terms of Use and Privacy Policy links, and a Restore Purchases button. If you promote a free trial, the price after the trial has to be at least as visible as the trial.</p>
+<p>With RevenueCat, two setup problems come up often. If you use RevenueCat's paywall templates, the Terms and Privacy links come from the dashboard, so set them there. And <code>Purchases.configure</code> needs the iOS key (<code>appl_</code>) on iOS and the Android key (<code>goog_</code>) on Android. If the key comes from an environment variable that isn't set in the production profile, the paywall loads empty.</p>
+<p>See <a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2</a> and <a href="/guides/app-store-guideline-3-1-1-in-app-purchase">Guideline 3.1.1</a>.</p>
+<h2 id="accounts-can-be-created-but-not-deleted">Accounts can be created but not deleted</h2>
+<p>If people sign up through Supabase, Firebase Auth, Clerk, Auth0 or your own API, both stores require a delete option inside the app. It has to remove or de-identify the account on your server; signing out isn't enough. Google Play also wants a web page where people can request deletion. The <a href="/guides/app-store-guideline-5-1-1-v-account-deletion">account deletion guide</a> has Expo code for it.</p>
+<h2 id="ai-features-send-data-without-asking">AI features send data without asking</h2>
+<p>Sending someone's text, photos or files to OpenAI, Anthropic, Gemini or another provider counts as sharing their data with a third party. Before the first request, show which provider gets what, and ask for agreement. Save the answer and let people change it in settings. Routing the call through your own backend doesn't remove the requirement, since the data still reaches the provider.</p>
+<p>If other people can see what the AI produces, the same reporting and blocking rules as other user content apply.</p>
+<h2 id="tracking-sdks-without-app-tracking-transparency">Tracking SDKs without App Tracking Transparency</h2>
+<p>If an ads, attribution or analytics SDK can read the advertising identifier, add <code>expo-tracking-transparency</code>, set <code>NSUserTrackingUsageDescription</code>, and request permission before the SDK starts tracking. If you don't want to track, turn IDFA collection off in the SDK and answer the App Privacy questions to match.</p>
+<h2 id="leftovers-from-development">Leftovers from development</h2>
+<p>Reviewers find things that were meant to be temporary: lorem ipsum, "coming soon" tabs, <code>test@test.com</code> accounts, <code>localhost</code> or <code>192.168.x.x</code> URLs, ngrok tunnels, <code>const isPro = true</code>, and comments like "TODO: wire RevenueCat". Secret keys are a separate risk. An OpenAI <code>sk-</code> key or a Supabase <code>service_role</code> key in the bundle can be pulled out of the app by anyone who downloads it.</p>
+<p>Keep local URLs behind <code>__DEV__</code>, set premium from the real purchase result, and move AI and payment keys to a server or an edge function.</p>
+<h2 id="the-store-listing">The store listing</h2>
+<p>Apple rejects listings that mention Android or Google Play (2.3.10), use another company's brand in the name or keywords, put "free", "#1" or "best" in the name or subtitle, or describe features the build doesn't have (2.3.1). Google has similar rules for the title and short description, and doesn't allow testimonials in the description. Both stores limit the app name to 30 characters.</p>
+<h2 id="pre-submit-checklist">Pre-submit checklist</h2>
+<ul class="checklist"><li>Production build tested on a real iPhone and an Android device or emulator</li><li>Demo account works on a fresh install, has data, and has no 2FA</li><li>No placeholder text, local URLs or hardcoded premium flags</li><li>Every purpose string describes the feature, and each prompt appears on tap</li><li>Each permission request handles "Don't Allow"</li><li>Account deletion removes the account on the server</li><li>Paywall shows price, period, Terms, Privacy and Restore Purchases</li><li>AI consent appears before the first request to a provider</li><li>Tracking SDKs have the ATT prompt or don't track</li><li><code>targetSdkVersion</code> is 36 and native libraries support 16 KB pages</li><li>Required-reason APIs are declared in <code>ios.privacyManifests</code></li><li>The listing doesn't mention other platforms, other brands or rankings</li></ul>
+<h2 id="running-these-checks-automatically">Running these checks automatically</h2>
+<p>PreflightPass is a free MCP server that does most of this checklist for you inside Claude Code, Cursor, Codex or Gemini CLI. It reads <code>app.json</code> or <code>app.config</code>, <code>Info.plist</code>, <code>AndroidManifest.xml</code>, Gradle files, your screens and your installed packages, and reports each problem with the file and line. It also drafts the App Privacy and Data safety answers and the notes for the reviewer.</p>
+<pre><code>claude mcp add preflight -- npx -y preflight-dev-mcp</code></pre>
+<p>Then ask: "Run preflight on this project." It runs locally and uploads nothing.</p>
+<p>Store-specific guides: <a href="/app-store-rejection">App Store rejection</a> and <a href="/google-play-rejection">Google Play rejection</a>.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Why do React Native apps get rejected?</h3>
+<p>For the same guidelines as any app, but the cause is often in the native setup: an Expo SDK too old for the iOS 26 SDK, a production build missing environment variables, vague purpose strings, a paywall without its terms, or a library that needs a privacy manifest entry.</p>
+<h3>Does Apple reject apps for being built with Expo or AI tools?</h3>
+<p>No. Reviewers judge the app, not how it was built. Apps built quickly with templates or AI tools tend to miss the same native and listing details, which is why the checklist on this page exists.</p>
+<h3>Which Expo SDK do I need?</h3>
+<p>For App Store uploads since April 2026, a recent SDK that builds with Xcode 26; in practice that means Expo SDK 54 or later. For Google Play, the app has to target API level 36, and 16 KB page support needs Expo SDK 53 from 53.0.14.</p>
+<h3>How do I fix ITMS-91053 in an Expo app?</h3>
+<p>Upgrade the library named in the email to a version with its own privacy manifest, or declare the API category and reason code in app.json under ios.privacyManifests.NSPrivacyAccessedAPITypes, then upload again.</p>
+<h3>Where do permission strings go in an Expo app?</h3>
+<p>In app.json under ios.infoPlist, for keys such as NSCameraUsageDescription, or in the options of the library&#x27;s config plugin.</p></article>
+  <aside class="rail">
+    <div class="rail-box hud"><h2>Catch these before you submit</h2><p>PreflightPass runs 37 checks on your Expo or React Native project locally and drafts the review notes your reviewer needs.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="On this page"><h2>On this page</h2><ul class="rail-list"><li><a href="#the-release-build-behaves-differently-from-development">The release build behaves differently from development</a></li><li><a href="#the-expo-sdk-or-react-native-version-is-too-old">The Expo SDK or React Native version is too old</a></li><li><a href="#privacy-manifest-warnings-itms-91053">Privacy manifest warnings (ITMS-91053)</a></li><li><a href="#permission-text-is-missing-or-too-vague">Permission text is missing or too vague</a></li><li><a href="#permissions-are-requested-too-early">Permissions are requested too early</a></li><li><a href="#google-or-facebook-login-without-sign-in-with-apple">Google or Facebook login without Sign in with Apple</a></li><li><a href="#the-paywall-is-missing-required-details">The paywall is missing required details</a></li><li><a href="#accounts-can-be-created-but-not-deleted">Accounts can be created but not deleted</a></li><li><a href="#ai-features-send-data-without-asking">AI features send data without asking</a></li><li><a href="#tracking-sdks-without-app-tracking-transparency">Tracking SDKs without App Tracking Transparency</a></li><li><a href="#leftovers-from-development">Leftovers from development</a></li><li><a href="#the-store-listing">The store listing</a></li><li><a href="#pre-submit-checklist">Pre-submit checklist</a></li><li><a href="#running-these-checks-automatically">Running these checks automatically</a></li><li><a href="#faq">Frequently asked questions</a></li></ul></nav>
+    <nav class="rail-box hud" aria-label="Related guides"><h2>Related guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li><li><a href="/guides/app-store-guideline-2-3-accurate-metadata">Guideline 2.3 Accurate Metadata</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="More rejections"><h2>More rejection guides</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li></ul></nav>
+  </aside>
+</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

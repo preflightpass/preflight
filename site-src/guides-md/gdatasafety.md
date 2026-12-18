@@ -1,4 +1,4 @@
-Google Play's Data safety section is the form in Play Console where you describe what data your app collects and shares. Google shows it on your store listing. A rejection or policy warning about it usually means Google found data leaving your app that the form doesn't mention, or the form is missing something required, such as a privacy policy.
+The Data safety section is the form in Play Console where you describe what data your app collects and shares, and Google shows it on your store listing. A rejection or policy warning about it usually means Google saw data leaving your app that the form doesn't mention, or the form is missing something required, such as a privacy policy.
 
 ## What the warning looks like
 
@@ -6,7 +6,7 @@ In Play Console you'll see a policy status or email mentioning "User Data policy
 
 ## Who has to fill it in
 
-Every app on Google Play, including closed, open and production testing tracks. Apps only on internal testing are exempt. Even an app that collects nothing has to complete the form and add a privacy policy link.
+Every app on Google Play, including apps on closed, open and production testing tracks. Apps that are only on internal testing are exempt. An app that collects nothing still has to complete the form and add a privacy policy link.
 
 ## Collected or shared?
 
@@ -15,11 +15,11 @@ Every app on Google Play, including closed, open and production testing tracks. 
 | **Collected** | Data sent off the device by your code, an SDK, or a WebView your app controls | Data processed only on the device; data end-to-end encrypted so you can't read it |
 | **Shared** | Data passed to a third party, including another app on the device | Transfers to a service provider working only for you; legally required transfers; transfers the user starts or agrees to; fully anonymized data |
 
-Data that is only held in memory to answer a request and then thrown away can be declared as processed ephemerally. You still list it in the form, but Google doesn't show it in the public section. Using it for ads or profiles rules that out.
+Data held in memory only to answer a request and then thrown away can be declared as processed ephemerally. You still list it in the form, but Google leaves it out of the public section. If you use it for ads or profiles, it no longer qualifies.
 
 ## SDKs are your responsibility
 
-You have to declare data that SDKs in your app collect or share. This is where most mismatches come from:
+You have to declare the data that SDKs in your app collect or share. Typical examples:
 
 | SDK | Data it commonly collects |
 | --- | --- |
@@ -34,17 +34,17 @@ Check each SDK's own Data safety guidance. Google Play's SDK Index links to many
 
 ## Fix it step by step
 
-1. **List every SDK in the app.** Look at `package.json` and anything that adds native code. Don't forget analytics added by a template.
+1. **List every SDK in the app.** Go through `package.json` and anything that adds native code, including analytics that came with a template.
 2. **Look up what each one collects** in its Data safety documentation.
-3. **Add your own data.** Account email, name, photos uploaded, messages sent to your server or to an AI API.
-4. **Fill in purposes honestly.** App functionality, analytics, advertising, fraud prevention, account management.
-5. **Answer the security questions.** Is data encrypted in transit (HTTPS: yes)? Can people request deletion? If your app has accounts, it should offer deletion in the app and through a web link.
+3. **Add your own data**: account email, name, uploaded photos, messages sent to your server or to an AI API.
+4. **Fill in the purposes accurately**: app functionality, analytics, advertising, fraud prevention, account management.
+5. **Answer the security questions.** Is data encrypted in transit? With HTTPS, yes. Can people request deletion? If your app has accounts, it should offer deletion in the app and through a web link.
 6. **Check the advertising ID declaration.** If you target Android 13 or higher and use the advertising ID, the `AD_ID` permission and your Data safety answers must match.
-7. **Submit the form** and then send the app for review again if an update was rejected.
+7. **Submit the form**, then send the app for review again if an update was rejected.
 
 ## Remove what you don't use
 
-The simplest fix for an SDK you don't need is to remove it. Unused analytics or ad SDKs left in from a template make the form longer and the review harder.
+If you don't need an SDK, removing it is the easiest fix. Unused analytics or ad SDKs left over from a template make the form longer and the review harder.
 
 ```bash
 npx expo install --check     # see outdated or unused packages

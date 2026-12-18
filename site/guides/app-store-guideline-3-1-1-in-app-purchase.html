@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guideline 3.1.1 In-App Purchase: what must use Apple payments | PreflightPass</title>
+<title>Guideline 3.1.1 In-App Purchase Rejection: How to Fix It</title>
 <meta name="description" content="What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.">
 <link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="Guideline 3.1.1 In-App Purchase: what must use Apple payments | PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Guideline 3.1.1 In-App Purchase Rejection: How to Fix It">
 <meta property="og:description" content="What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.">
 <meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guideline 3.1.1 In-App Purchase Rejection: How to Fix It">
+<meta name="twitter:description" content="What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 <link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"App Store","item":"https://preflightpass.dev/app-store-rejection"},{"@type":"ListItem","position":4,"name":"Guideline 3.1.1 In-App Purchase","item":"https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase#article","headline":"Guideline 3.1.1 In-App Purchase: what must use Apple payments","description":"What needs in-app purchase, the exceptions, and the US-only rules for links to pay outside the app.","url":"https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase"},"datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"App Store"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,29 +38,29 @@
 <a href="/#tested">Tested</a>
 <a href="/guides" aria-current="page" class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
-<a class="btn btn-amber" href="/#install">Install free</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
 </nav></div></header>
 
 <main id="main"><div class="page-sky"><div class="wrap">
-<p class="crumbs"><a href="/guides">Guides</a> / App Store</p>
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/app-store-rejection">Apple</a></p>
 <div class="article-head"><h1>Guideline 3.1.1 In-App Purchase: what must use Apple payments</h1><p class="article-meta">Last verified 15 December 2026. Apps that sell digital content or features.</p></div>
 </div></div><div class="wrap">
 <div class="article">
-  <article class="prose"><p>A Guideline 3.1.1 rejection means the reviewer found a way to unlock digital features or content in your app that doesn't use Apple's in-app purchase. It can also mean a button or link sends people to pay outside the app in a country where that isn't allowed.</p>
+  <article class="prose"><p>A Guideline 3.1.1 rejection means the reviewer found a way to unlock digital features or content in your app without Apple's in-app purchase. It can also mean a button or link sends people to pay outside the app in a country where that isn't allowed.</p>
 <h2 id="what-the-rejection-looks-like">What the rejection looks like</h2>
 <p>The message starts with "Guideline 3.1.1 - Business - Payments - In-App Purchase". It usually names the screen: a "Buy on our website" button, a Stripe checkout, a promo code field or an unlock key.</p>
 <h2 id="what-must-use-in-app-purchase">What must use in-app purchase</h2>
-<p>If the purchase unlocks something used inside the app, it must use Apple's in-app purchase. Apple's examples include subscriptions, in-game currency, levels, premium content and unlocking the full version.</p>
+<p>If the purchase unlocks something used inside the app, it has to go through Apple's in-app purchase. Apple's examples include subscriptions, in-game currency, levels, premium content and unlocking the full version.</p>
 <p>Apps also can't use their own unlock methods, such as license keys, QR codes, AR markers or cryptocurrency. Digital gift cards for digital goods must use in-app purchase too.</p>
 <h2 id="what-doesn-t-need-in-app-purchase">What doesn't need in-app purchase</h2>
 <div class="table-wrap"><table><thead><tr><th>Case</th><th>Guideline</th></tr></thead><tbody><tr><td>Physical goods, or services used outside the app (food, rides, hotel rooms, a haircut)</td><td>3.1.3(e)</td></tr><tr><td>Real-time one-to-one services between two people, such as tutoring, a medical consultation or a fitness session</td><td>3.1.3(d)</td></tr><tr><td>Content bought elsewhere, if the same items are also sold in the app</td><td>3.1.3(b)</td></tr><tr><td>Reader apps for previously bought magazines, books, music or video</td><td>3.1.3(a)</td></tr><tr><td>Apps sold directly to organizations for their staff or students</td><td>3.1.3(c)</td></tr><tr><td>Tips to creators through in-app purchase</td><td>3.1.1</td></tr></tbody></table></div>
 <p>One-to-few and one-to-many live classes don't count as one-to-one, so they need in-app purchase.</p>
 <h2 id="links-to-pay-outside-the-app">Links to pay outside the app</h2>
 <p>This depends on the storefront:</p>
-<ul><li><strong>United States.</strong> Apps may include buttons, links and other calls to action for other ways to pay, without a special entitlement.</li><li><strong>Other countries.</strong> Apart from cases covered by Apple's StoreKit External Purchase Link entitlements, the app and its listing can't include buttons, links or calls to action that send people to pay outside in-app purchase.</li></ul>
-<p>So a "Subscribe on our website" button can pass for US users and fail everywhere else. If you show it, show it only on the US storefront.</p>
+<ul><li><strong>United States:</strong> apps may include buttons, links and other calls to action for other ways to pay, without a special entitlement.</li><li><strong>Other countries:</strong> apart from cases covered by Apple's StoreKit External Purchase Link entitlements, the app and its listing can't include buttons, links or calls to action that send people to pay outside in-app purchase.</li></ul>
+<p>That means a "Subscribe on our website" button can pass for US users and fail everywhere else. If you show it, show it only on the US storefront.</p>
 <h2 id="fix-it-step-by-step">Fix it step by step</h2>
-<ol start="1"><li><strong>List every way to unlock something.</strong> Paywalls, promo code fields, "Activate license" screens, links to your pricing page, and admin switches left in the code.</li><li><strong>Move digital unlocks to in-app purchase.</strong> With RevenueCat or <code>expo-iap</code>, create the products in App Store Connect and sell them through StoreKit.</li><li><strong>Remove or limit outside payment links.</strong> Remove them, or show them only when the storefront is the United States.</li><li><strong>Remove hidden unlocks.</strong> A debug flag such as <code>isPremium = true</code>, or a backend check that grants premium by email, looks like a way around in-app purchase.</li><li><strong>Add Restore Purchases.</strong> If people can buy something that should carry over to a new device, give them a way to restore it.</li><li><strong>Make products visible.</strong> Attach them to the version and make sure the reviewer can reach the paywall.</li></ol>
+<ol start="1"><li><strong>List every way to unlock something.</strong> Paywalls, promo code fields, "Activate license" screens, links to your pricing page, and admin switches left in the code.</li><li><strong>Move digital unlocks to in-app purchase.</strong> With RevenueCat or <code>expo-iap</code>, create the products in App Store Connect and sell them through StoreKit.</li><li><strong>Remove or limit outside payment links.</strong> Take them out, or show them only when the storefront is the United States.</li><li><strong>Remove hidden unlocks.</strong> A debug flag such as <code>isPremium = true</code>, or a backend check that grants premium by email, looks like a way around in-app purchase.</li><li><strong>Add Restore Purchases.</strong> If people can buy something that should carry over to a new device, give them a way to restore it.</li><li><strong>Make products visible.</strong> Attach them to the version and check that the reviewer can reach the paywall.</li></ol>
 <h2 id="show-a-web-link-only-on-the-us-storefront">Show a web link only on the US storefront</h2>
 <pre><code>import Purchases from 'react-native-purchases';
 
@@ -58,7 +68,7 @@ const storefront = await Purchases.getStorefront?.(); // RevenueCat; or StoreKit
 const canLinkOut = storefront?.countryCode === 'USA';
 
 {canLinkOut &amp;&amp; &lt;Button title="Other ways to pay" onPress={() =&gt; Linking.openURL(WEB_PRICING)} /&gt;}</code></pre>
-<p>Check your library's documentation for the exact storefront call in your version.</p>
+<p>The exact storefront call can differ between library versions, so check your library's documentation.</p>
 <h2 id="reply-template">Reply template</h2>
 <pre><code>Hello App Review team,
 
@@ -74,13 +84,14 @@ Build [version (build)] includes these changes.</code></pre>
 <ul><li><a href="https://developer.apple.com/app-store/review/guidelines/#payments">App Review Guidelines, 3.1 Payments</a></li></ul></article>
   <aside class="rail">
     <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan flags Stripe or web checkout links, unlock codes and premium switched on in code.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
-    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection: all reasons and fixes</a></li><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
   </aside>
 </div>
 </div></main>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>

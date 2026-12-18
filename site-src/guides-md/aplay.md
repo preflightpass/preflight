@@ -1,4 +1,4 @@
-If Google denied production access after your closed test, your test most likely didn't show that real people used the app. Reaching 12 testers for 14 days only unlocks the application. Google then reviews how the test went, and a test where testers installed the app and never came back can be refused.
+If Google denied production access after your closed test, the test most likely didn't show that real people used the app. Reaching 12 testers for 14 days only unlocks the application. Google then reviews how the test went, and it can refuse a test where testers installed the app and never came back.
 
 ## The rule
 
@@ -6,15 +6,15 @@ If Google denied production access after your closed test, your test most likely
 - Those testers must stay **opted in continuously for at least 14 days** before you apply.
 - A tester who opts out before 14 days doesn't count. If someone opts out and back in, their 14 days start again.
 - Until you meet this, the Production and Pre-registration pages in Play Console stay locked.
-- Internal testing doesn't count towards the 14 days. Only the closed testing track does.
+- Internal testing doesn't count toward the 14 days. Only the closed testing track does.
 
 ## What happens after you apply
 
 1. You apply from the Dashboard in Play Console and answer a set of questions.
-2. Google reviews it. According to Google this usually takes seven days or less, but it can take longer.
+2. Google reviews the application. Google says this usually takes seven days or less, but it can take longer.
 3. The account owner gets an email with the result.
 4. If approved, the Production and Open testing pages unlock.
-5. If not, Google may ask you to keep running the closed test. Google names fewer than 12 opted-in testers and insufficient tester engagement as reasons.
+5. If not, Google may ask you to keep running the closed test. The reasons Google gives include fewer than 12 opted-in testers and insufficient tester engagement.
 
 ## The questions Google asks
 
@@ -24,16 +24,16 @@ If Google denied production access after your closed test, your test most likely
 | Your app | Who it is for; what value it gives users; how many installs you expect in the first year |
 | Production readiness | What you changed because of the test; how you decided the app is ready |
 
-If your app needs a login, Google also asks for working test credentials. Make sure the app follows Google Play's content policies before you apply; the review isn't meant to find problems for you.
+If your app needs a login, Google also asks for working test credentials. Check that the app follows Google Play's content policies before you apply. The review isn't there to find problems for you.
 
 ## Why applications get denied
 
-- **Testers installed once and never came back.** Google looks at engagement, not only the opt-in count.
-- **Testers dropped out.** If the count falls below 12 at any point, the 14 days are no longer continuous.
-- **Testing on the wrong track.** Weeks spent on internal testing don't count.
-- **Vague answers.** "Friends tested it and it worked" gives Google nothing to judge.
-- **No changes during the test.** A test with no updates suggests nobody reported anything.
-- **Broken login for the reviewer.** Missing or expired test credentials.
+- Testers installed once and never came back. Google weighs engagement as well as the opt-in count.
+- Testers dropped out. If the count falls below 12 at any point, the 14 days are no longer continuous.
+- The test ran on the wrong track. Weeks spent on internal testing don't count.
+- The answers were vague. "Friends tested it and it worked" gives Google nothing to judge.
+- Nothing changed during the test. A test with no updates suggests nobody reported anything.
+- The reviewer couldn't log in because test credentials were missing or expired.
 
 ## A 14-day plan that holds up
 
@@ -50,11 +50,11 @@ If your app needs a login, Google also asks for working test credentials. Make s
 
 ## Where to find testers
 
-Google suggests your personal and professional networks, communities where your target users gather, and social media. Pick people who match your audience, because Google asks whether their use looked like real use. Developer groups where people test each other's apps can fill the count, but those testers often open the app once and leave, which is the engagement problem above. Paid tester services also exist; whichever route you use, answer the recruitment question honestly.
+Google suggests your personal and professional networks, communities where your target users gather, and social media. Pick people who match your audience, since Google asks whether their use looked like real use. Developer groups where people test each other's apps can fill the count, but those testers often open the app once and leave, which brings back the engagement problem. Paid tester services also exist. Whichever route you take, describe your recruitment as it happened.
 
 ## Example answers
 
-Replace every detail with what really happened in your test.
+Swap every detail for what happened in your own test.
 
 ```
 How easy was it to recruit testers?
@@ -79,5 +79,4 @@ completed the main flow without help.
 
 ## If you're denied again
 
-Keep the same closed test running, fix the reasons above, and run at least another 14 days with engaged testers. When you apply again, give more detail: where testers came from, what they reported, and what you changed.
-
+Keep the same closed test running, fix whichever of the reasons above apply, and run at least another 14 days with engaged testers. In the next application, give more detail: where testers came from, what they reported, and what you changed.

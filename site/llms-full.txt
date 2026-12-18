@@ -1,0 +1,3006 @@
+# PreflightPass guides
+
+> Every App Store and Google Play rejection guide on preflightpass.dev, as plain Markdown.
+
+# App Store rejection: why Apple rejects apps and how to fix it
+
+Source: https://preflightpass.dev/app-store-rejection
+
+When App Review rejects a build, you get a message in App Store Connect that names a guideline, says what the reviewer saw, and sometimes attaches a screenshot or a crash log. Start with the guideline number. It tells you whether you need a new build, a change to the listing, or only a reply.
+
+Most rejections come from the same handful of problems: a demo account that doesn't sign in, a paywall without its terms, a vague permission prompt, or a crash that only shows up in the release build. This page goes through them in the order you're most likely to meet them, with the fix for a React Native or Expo app.
+
+## What an App Store rejection looks like
+
+Open App Store Connect, then your app, then the Resolution Center under App Review. The message usually has a heading such as "Guideline 3.1.2 - Business - Payments - Subscriptions", a sentence or two about what the reviewer found ("The app did not include a functional link to the Terms of Use (EULA)"), and sometimes a screenshot, video or crash log. Look at the attachment before you touch any code. It often shows the exact screen where the reviewer got stuck.
+
+The type of rejection decides what you do next:
+
+| Type | What happened | What to do |
+| --- | --- | --- |
+| Binary rejection | The reviewer hit a crash, a broken flow or an unfinished feature in the build | Fix it and upload a new build |
+| Metadata rejection | The name, subtitle, keywords, screenshots or description break Guideline 2.3 | Edit the listing in App Store Connect and resubmit; the build can usually stay |
+| Information needed | The reviewer wants an answer, a video or working login details | Reply in the Resolution Center, answering each point in order |
+| In-app purchases not found | Products aren't attached to the version, aren't ready, or the Paid Apps Agreement isn't active | Fix the product setup in App Store Connect, then resubmit |
+
+## Common App Store rejection reasons
+
+| Reason | Guideline | What usually causes it | Guide |
+| --- | --- | --- | --- |
+| Crash, empty screen or unfinished feature | 2.1 | Release build never tested on a device, missing production environment variables, failed API calls | [Guideline 2.1](/guides/app-store-guideline-2-1-app-completeness) |
+| Reviewer can't sign in | 2.1 | Demo account missing, expired, protected by 2FA, or empty | [Guideline 2.1](/guides/app-store-guideline-2-1-app-completeness) |
+| In-app purchases can't be found | 2.1(b) | Products not attached to this version or not in "Ready to Submit" | [Guideline 2.1](/guides/app-store-guideline-2-1-app-completeness) |
+| Listing doesn't match the app | 2.3.1 | Description or screenshots show features the build doesn't have | [Guideline 2.3](/guides/app-store-guideline-2-3-accurate-metadata) |
+| Name, subtitle or keywords break the rules | 2.3.7 | "Free", "#1" or "best" in the name, a competitor's brand, a name over 30 characters | [Guideline 2.3](/guides/app-store-guideline-2-3-accurate-metadata) |
+| Listing mentions Android | 2.3.10 | "Also on Google Play" in the description or screenshots | [Guideline 2.3](/guides/app-store-guideline-2-3-accurate-metadata) |
+| Digital content sold outside Apple | 3.1.1 | Stripe checkout, a "buy on our website" link, unlock codes | [Guideline 3.1.1](/guides/app-store-guideline-3-1-1-in-app-purchase) |
+| Subscription paywall missing details | 3.1.2 | No price or billing period, no Terms of Use or Privacy Policy link, trial shown louder than the price | [Guideline 3.1.2](/guides/app-store-guideline-3-1-2-subscriptions) |
+| No Restore Purchases | 3.1.1 | Subscriptions or non-consumables with no restore option | [Guideline 3.1.1](/guides/app-store-guideline-3-1-1-in-app-purchase) |
+| Vague or missing permission text | 5.1.1 | "This app needs camera access", or no `NSCameraUsageDescription` at all | [Guideline 5.1.1](/guides/app-store-guideline-5-1-1-permissions) |
+| Sign-up without account deletion | 5.1.1(v) | No way to delete the account from inside the app | [Guideline 5.1.1(v)](/guides/app-store-guideline-5-1-1-v-account-deletion) |
+| No privacy policy in the app | 5.1.1(i) | The privacy URL is only in App Store Connect | [Guideline 5.1.1](/guides/app-store-guideline-5-1-1-permissions) |
+| Data sent to an AI provider without consent | 5.1.1(i), 5.1.2(i) | Calls to OpenAI, Anthropic or Gemini with no screen naming the provider | See [Guideline 5.1.2](#guideline-5-1-2-data-use-and-sharing) below |
+| Tracking without the ATT prompt | 5.1.2 | Ad or attribution SDKs that read the advertising identifier | See [Guideline 5.1.2](#guideline-5-1-2-data-use-and-sharing) below |
+| App is a website in a wrapper | 4.2 | Most screens are WebViews, or the app has one thin feature | [Guideline 4.2](/guides/app-store-guideline-4-2-minimum-functionality) |
+| App looks like many others | 4.3 | Template or generated app, or near-identical apps on one account | [Guideline 4.3](/guides/app-store-guideline-4-3-spam) |
+| Google or Facebook login with no private option | 4.8 | Social login offered without Sign in with Apple or an equivalent | [Guideline 4.8](/guides/app-store-guideline-4-8-login-services) |
+| Public user content with no moderation | 1.2 | Posts, chat or shared AI output with no report or block option | See [Guideline 1.2](#guideline-1-2-user-generated-content) below |
+| Upload warning about required-reason APIs | ITMS-91053 | A library uses APIs that need a declared reason in the privacy manifest | [ITMS-91053](/guides/app-store-itms-91053-privacy-manifest) |
+
+Less common, but they turn up: marketing push notifications without opt-in (4.5.4), third-party ads or analytics in a Kids category app (1.3 and 5.1.4), HealthKit without both purpose strings (5.1.3), a layout that breaks on iPad (2.4.1), and using another company's name or artwork without permission (5.2).
+
+## The main rejections in more detail
+
+### Guideline 2.1 - App Completeness
+
+A Guideline 2.1 rejection means the reviewer couldn't finish checking the app: it crashed, a screen was empty, the login failed or a purchase didn't load. Install the exact build you submitted, through TestFlight, on a real device. Sign in with the demo account from your review notes and go through every tab. In Expo apps, a common cause is an `EXPO_PUBLIC_` variable that exists in your local `.env` but not in the EAS production environment, so the release build talks to nothing.
+
+If the app needs an account, put working credentials with realistic data in App Review Information. If login uses one-time codes, give the reviewer a fixed code for that account. Keep the backend running for the whole review.
+
+### Guideline 2.3 - Accurate Metadata
+
+A Guideline 2.3 rejection means your App Store listing doesn't match the app, or breaks Apple's rules for names, keywords and screenshots. Screenshots have to show the app in use, the description can only mention features that are in this version, and the name and subtitle can't use words like "free", "best" or "#1", or another company's brand. Anything that mentions Android or Google Play will be flagged.
+
+You can usually fix a metadata rejection without a new build. Edit the listing, save, and resubmit.
+
+### Guideline 3.1.1 and 3.1.2 - Payments and subscriptions
+
+Anything digital that's unlocked inside the app has to be bought through Apple's in-app purchase. A Stripe link or a "subscribe on our website" button for digital content gets a 3.1.1 rejection. So does a hardcoded `isPro = true` left over from testing, because the reviewer can reach paid features without paying.
+
+For subscriptions, the reviewer looks at the paywall itself. Each plan needs its name, length and billed price. The Terms of Use (EULA) and Privacy Policy links have to work. If you show a free trial, the price after the trial can't be smaller or fainter than the trial text. There also has to be a Restore Purchases option. On a first submission, every product needs a review screenshot and has to be attached to the version.
+
+### Guideline 5.1.1 - Privacy, permissions and account deletion
+
+Each permission prompt should say what the feature does with the access: "Take a photo of your receipt to add it to your expenses" rather than "This app needs camera access". Ask when the person taps the feature, not when the app or a screen opens, and handle "Don't Allow" so the app still works another way.
+
+If people can create an account, they need to be able to delete it from inside the app, and the deletion has to remove or de-identify the data on your server. Signing out doesn't count. The privacy policy has to be linked inside the app as well as in App Store Connect.
+
+### Guideline 5.1.2 - Data use and sharing
+
+This comes up in two situations. The first is tracking: if an ad, analytics or attribution SDK can read the advertising identifier, you need the App Tracking Transparency prompt (`expo-tracking-transparency` plus `NSUserTrackingUsageDescription`), or you configure the SDK not to track.
+
+The second is AI. If text, photos or files go to a model provider such as OpenAI or Anthropic, tell the person which provider receives what, and get their agreement before the first request. Calling the provider from your own server doesn't change this, because the data still ends up with the provider.
+
+### Guideline 4.2 and 4.3 - Minimum functionality and spam
+
+A 4.2 rejection means the app feels like a website in a wrapper, or too thin to be an app. Build the core flow natively and make sure the reviewer reaches it in the first minute.
+
+A 4.3 rejection means Apple thinks the app is too close to others in the store, or to another app on your account. New colors or new screenshots won't change the decision. The reviewer needs to see something the other apps don't do, and see it early.
+
+### Guideline 4.8 - Login services
+
+Guideline 4.8 is the rule that requires a private login option alongside social login. If Google or Facebook sign-in is the main way into the app, Apple expects an equally prominent private option, which in practice means Sign in with Apple through `expo-apple-authentication`. There are exceptions for company and school accounts, government ID logins and apps that are a client for one specific service.
+
+### Guideline 1.2 - User-generated content
+
+If people can see each other's posts, messages, images or AI output, the app needs a way to report content, block users and filter objectionable material, plus a contact for moderation. Describe how moderation works in your review notes, so the reviewer doesn't have to guess.
+
+## Replying or resubmitting
+
+| The rejection is about | Next step |
+| --- | --- |
+| A crash, broken flow or paywall behavior | Fix it and upload a new build with a higher build number |
+| Name, subtitle, keywords, screenshots or description | Edit the listing and resubmit |
+| A question from the reviewer | Answer in the Resolution Center, point by point |
+| Missing in-app purchases | Attach the products to the version and resubmit |
+| A decision you think is wrong | Reply with evidence and a screen recording, or appeal to the App Review Board |
+
+A good reply quotes the reviewer's sentence, says what you changed, names the device and iOS version you tested on, and repeats the demo login. A few lines is enough.
+
+## Before you submit
+
+- Install the production build on a real device and go through launch, sign-in, the main feature and the paywall.
+- Sign in with the demo account on a fresh install, and check it has data and no 2FA.
+- Look for placeholder text, local URLs and buttons that do nothing.
+- Open the paywall and check the price, period, Terms, Privacy link and Restore Purchases.
+- Read every permission string and check when each prompt appears.
+- Read the listing for mentions of Android, ranking claims and other brands.
+- Move AI and payment secret keys out of the app and onto your server.
+
+## Checking your project before the reviewer does
+
+PreflightPass is a free MCP server that runs on your machine inside Claude Code, Cursor, Codex or Gemini CLI. It checks your Expo or React Native project for the code patterns behind these rejections and points to the file and line for each one. It also drafts your review notes, demo account section, App Privacy answers and a screen recording script.
+
+```
+claude mcp add preflight -- npx -y preflight-dev-mcp
+```
+
+Then ask your agent to run preflight on the project. Your code isn't uploaded anywhere.
+
+For Android, see the [Google Play rejection guide](/google-play-rejection).
+
+### Why was my app rejected by the App Store?
+
+The message in the Resolution Center names the guideline. The ones that come up most are 2.1 (crashes, a demo account that fails, purchases the reviewer can't find), 2.3 (the listing doesn't match the app), 3.1.1 and 3.1.2 (payments and paywall details), 5.1.1 (permission text, privacy policy, account deletion) and 4.2 or 4.3 (thin or look-alike apps).
+
+### Do I need a new build after a rejection?
+
+Only if the problem is in the app. Crashes, broken flows and paywall changes need a new build with a higher build number. Problems with the name, subtitle, keywords, screenshots or description can usually be fixed by editing the listing and resubmitting.
+
+### Can I appeal an App Store rejection?
+
+Yes. Reply in the Resolution Center with evidence, such as a screen recording, if you think the reviewer missed something. If you still disagree after that, you can appeal to the App Review Board.
+
+### What should a reply to App Review say?
+
+Quote the reviewer's sentence, say what you changed, name the device and iOS version you tested on, and repeat the demo login. A few lines is enough.
+
+### Is a rejection visible to users?
+
+No. Rejections are between you and App Review and don't appear on your App Store page.
+
+### Will resubmitting the same build get a different result?
+
+Usually not. Fix what the reviewer cited first. If the fix is in code, upload a new build with a higher build number.
+
+# Google Play rejection: why apps get rejected and how to fix it
+
+Source: https://preflightpass.dev/google-play-rejection
+
+Google sends a rejection by email and shows it in Play Console under Policy status. The notice names the policy, lists the version codes it applies to, and for Data safety problems often names the SDK it thinks is collecting data. Until every listed issue is fixed, you can't publish that release.
+
+On Google Play, few rejections are about bugs. Most are about configuration or declarations: the target API level is too old, the Data safety form leaves out an SDK, a permission is used without a declaration, or the app asks for location without explaining why first. New personal developer accounts also have to get through a closed test before they're allowed into production.
+
+## What a Google Play rejection looks like
+
+The email and the Policy status page tell you:
+
+- which policy the app broke, for example Data safety, Permissions, Target API level, Store listing or User-generated content
+- which tracks and version codes are affected (fix all of them; fixing one doesn't clear the others)
+- for Data safety, the SDKs or data types Google detected
+- in some cases a deadline, after which the app can be removed
+
+Check what kind of notice you have. A rejected update, an app removed from Play, and a refused production access application each need a different response. In all three cases, uploading the same bundle again won't help.
+
+## Common Google Play rejection reasons
+
+| Reason | Policy | What usually causes it | Guide |
+| --- | --- | --- | --- |
+| Target API level too old | Target API level | `targetSdkVersion` below 36, often from an older Expo SDK | [Target API level 36](/guides/google-play-target-api-level) |
+| Native code not ready for 16 KB pages | 16 KB page size | Older React Native or native libraries built for 4 KB pages | [16 KB page size](/guides/google-play-16-kb-page-size) |
+| Data safety form doesn't match the app | User Data | An analytics, crash reporting, ads or auth SDK that isn't declared | [Data safety](/guides/google-play-data-safety) |
+| Sensitive permission without a declaration | Permissions | SMS, call log, background location, all files access, exact alarms, package visibility | [See below](#sensitive-permissions-and-prominent-disclosure) |
+| No prominent disclosure | User Data | Location or other personal data collected without an in-app explanation first | [See below](#sensitive-permissions-and-prominent-disclosure) |
+| No account deletion | User Data | Sign-up in the app but no delete option and no web deletion page | [Account deletion](/guides/app-store-guideline-5-1-1-v-account-deletion) |
+| Production access refused | Testing requirements | Closed test with fewer than 12 testers for 14 days, or testers who didn't use the app | [Production access](/guides/google-play-production-access) |
+| Listing breaks metadata rules | Store listing | "Best", "#1" or "free" in the title, keyword lists, misleading screenshots | [See below](#store-listing-payments-and-user-generated-content) |
+| Public user content with no moderation | User-generated content | Posts or chat with no report or block option | [See below](#store-listing-payments-and-user-generated-content) |
+| Digital goods sold outside Play billing | Payments | Stripe or a web checkout for digital features, outside the regions where alternative billing is allowed | [See below](#store-listing-payments-and-user-generated-content) |
+| Reviewer can't get in | App access | Login required but no working credentials in Play Console | [See below](#account-deletion-privacy-policy-and-app-access) |
+| Privacy policy missing or unusable | User Data | No URL in Play Console, or a link that's broken, behind a login, or a PDF | [See below](#account-deletion-privacy-policy-and-app-access) |
+
+Google also rejects apps for impersonation, for crypto or financial features without the right account type and licenses, and for near-duplicate apps. A person reviews those, not an automated check, so be ready to explain your licenses and what your app does differently.
+
+## The main rejections in more detail
+
+### Target API level and 16 KB pages
+
+Since 31 August 2026, new apps and updates have to target Android 16 (API level 36). In a bare project, check `targetSdkVersion` in `android/app/build.gradle`. In Expo, you can set it with the `expo-build-properties` plugin in `app.json`:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      ["expo-build-properties", { "android": { "targetSdkVersion": 36 } }]
+    ]
+  }
+}
+```
+
+Raising the number is the quick fix. The lasting one is upgrading the Expo SDK and testing the edge-to-edge and permission changes that come with Android 16.
+
+Native code also has to work on devices that use 16 KB memory pages. Google's documentation says updates without 16 KB support can't be released from 1 February 2027. Expo SDK 53 (from 53.0.14) and React Native 0.77 and later support it, but individual native libraries may not.
+
+### Data safety form
+
+Google treats data collected by an SDK in your app as data your app collects. If you ship Firebase Analytics, Sentry, an ads SDK or RevenueCat, the form has to declare the data types they collect, whether they're shared, and why. A missing SDK is the usual cause of an "Invalid Data safety form" notice. The email often names the SDK, so start with that one.
+
+If an SDK in the list is one you no longer use, remove the dependency instead of declaring it.
+
+### Sensitive permissions and prominent disclosure
+
+Some Android permissions need a declaration in Play Console and a core feature that depends on them: SMS and call log, background location, all files access, package visibility, accessibility services, exact alarms, and broad photo and video access. Libraries often add these to the manifest without you noticing, so read the merged manifest and remove what you don't need. In Expo, `android.blockedPermissions` in `app.json` removes a permission that a library added.
+
+Background location and other sensitive data also need a prominent disclosure: a screen in the normal flow of the app, before the system prompt, that says what you collect and why, with a way to decline. What it says has to match your Data safety answers.
+
+### Account deletion, privacy policy and app access
+
+If people can create an account, Play requires a way to delete it inside the app and a web page where they can ask for deletion without reinstalling. Add the web link in Play Console under Data deletion.
+
+The privacy policy URL in Play Console has to open a public web page: no login, no geo-blocking, and not a PDF. Link the same policy from inside the app.
+
+If the app needs a login, put working credentials under App content > App access. Use an account that has realistic data in it. If login only works with one-time codes, give the reviewer a fixed code or another way in.
+
+### Production access for new personal accounts
+
+Personal developer accounts created after 13 November 2023 have to run a closed test with at least 12 testers, opted in for 14 days in a row, before applying for production. Google also looks at whether the testers used the app. If you're refused, keep the test running, ship an update based on tester feedback, and explain in the next application where the testers came from and what changed.
+
+### Store listing, payments and user-generated content
+
+The title and short description can't contain ranking or price claims like "best", "#1" or "free", and the full description can't be a list of keywords or user testimonials. Screenshots have to show the app.
+
+Digital goods and subscriptions used inside the app have to go through Google Play's billing system, apart from the regions and programs where Google allows alternative billing. A Stripe link for unlocking features in the app will be flagged.
+
+If people can see each other's content, including shared AI output, the app needs reporting, blocking and filtering, a published moderation contact, and a content rating that matches.
+
+## Fixing the problem and resubmitting
+
+1. Read the whole email and the Policy status page, and write down each policy and version code.
+2. Fix each one in code or config.
+3. If you added or removed SDKs, update the Data safety form and the advertising ID declaration.
+4. Build a new release and test it. For 16 KB pages, use an Android 15 or newer emulator image with 16 KB pages; `adb shell getconf PAGE_SIZE` should print `16384`.
+5. Upload the new bundle to every affected track. The rejected bundle can't be published.
+6. Check the pre-launch report and Policy status before rolling out.
+
+## Appealing a Google Play rejection
+
+If you've fixed a real problem, the new release is usually all you need. If you think Google got it wrong, use the appeal link in the email or in Play Console. Name the policy and version code, explain what the app does and why it complies, and attach evidence such as screenshots, a video or the relevant config. Keep it about the policy you were cited for.
+
+Removals and policy strikes have their own appeal process and deadlines, listed in the email.
+
+## Before you upload
+
+- `targetSdkVersion` is 36, and native libraries support 16 KB pages.
+- Every SDK that collects data is in the Data safety form.
+- The merged manifest has no permissions you don't use.
+- A disclosure screen appears before any background location or sensitive data request.
+- Accounts can be deleted in the app and through a web page.
+- Working demo credentials are in App access.
+- The title and short description have no promotional words.
+- On a new personal account, the 14-day closed test is planned in advance.
+
+## Checking your project before Google does
+
+PreflightPass is a free MCP server for Expo and React Native that runs on your machine. It checks the target SDK, 16 KB readiness, manifest permissions, cleartext traffic, account deletion, paywall terms and the SDKs that need to be in your Data safety form, and drafts the form answers for you.
+
+```
+claude mcp add preflight -- npx -y preflight-dev-mcp
+```
+
+Ask your agent to run preflight on the project. Nothing is uploaded during a scan.
+
+For iOS, see the [App Store rejection guide](/app-store-rejection).
+
+### Why was my app rejected by Google Play?
+
+The email and the Policy status page in Play Console name the policy. Common causes are a target API level below 36, a Data safety form that leaves out an SDK, a sensitive permission without a declaration, no account deletion, no working login for the reviewer, and promotional words in the title.
+
+### What does "Invalid Data safety form" mean?
+
+Google found data collection in your app, usually from an SDK, that your Data safety answers don't declare. The email often names the SDK. Declare what it collects, or remove the SDK if you don't use it.
+
+### Why was production access refused after my closed test?
+
+Personal accounts created after 13 November 2023 need 12 testers opted in for 14 days in a row, and Google also checks whether they used the app. Keep the test running, ship an update based on tester feedback, and apply again with details of what changed.
+
+### Can I appeal a Google Play rejection?
+
+Yes, through the link in the email or in Play Console. Name the policy and version code, explain why the app complies, and attach evidence. If you fixed a real problem, upload a new release instead; the rejected one can't be published.
+
+### How do I target API level 36 in an Expo app?
+
+Upgrade to a current Expo SDK, or set targetSdkVersion to 36 with the expo-build-properties plugin in app.json, then rebuild with EAS and test the app on Android 16.
+
+### What is a prominent disclosure?
+
+A screen inside the app, shown before the permission prompt, that says what data you collect and why, with a way to decline. Google requires it for background location and other sensitive data.
+
+# Why React Native and Expo apps get rejected, and how to fix them
+
+Source: https://preflightpass.dev/react-native-app-store-rejection
+
+Apple and Google review a React Native app the same way they review any other app. The difference is where the problems come from. In Expo and React Native projects, a lot of rejections trace back to the native layer you rarely look at: the SDK version, `app.json`, the merged Android manifest, a permission plugin you installed and forgot, or an environment variable that exists on your laptop but not in the EAS build.
+
+These are the checks that catch those problems, roughly in the order a reviewer would hit them.
+
+## The release build behaves differently from development
+
+The most common App Store rejection is Guideline 2.1: the reviewer saw a crash, an empty screen or a purchase that didn't load. With Expo, the build you tested in Expo Go or a development build is often not the build you shipped. Typical reasons:
+
+- An `EXPO_PUBLIC_` variable is in your local `.env` but not in the EAS production environment, so the release build calls an empty URL.
+- A native module needs a config plugin that isn't in `app.json`, so it works in a dev client and crashes in production.
+- The layout was only checked on one phone size. Apple reviews iPhone apps on iPad too.
+
+Build with `eas build --profile production`, install it through TestFlight or Play internal testing, and go through the app the way a reviewer would: launch, sign in with the demo account, use the main feature, open the paywall.
+
+## The Expo SDK or React Native version is too old
+
+Since April 2026, App Store uploads have to be built with Xcode 26 and the iOS 26 SDK, and older Expo SDKs often fail to build there or are refused at upload. Upgrading is usually the shortest path:
+
+```bash
+npx expo install expo@latest
+npx expo install --fix
+```
+
+On Google Play, new apps and updates have to target API level 36 since 31 August 2026. From 1 February 2027, updates also need native code that works with 16 KB memory pages. Expo SDK 53 (from 53.0.14) and React Native 0.77 and later include 16 KB support, though some third-party native libraries lag behind.
+
+More detail: [target API level 36](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size).
+
+## Privacy manifest warnings (ITMS-91053)
+
+Some libraries call iOS APIs that Apple wants a reason for, such as UserDefaults, file timestamps, system boot time and free disk space. If neither the library nor your app declares a reason, App Store Connect emails you ITMS-91053 after upload.
+
+In Expo, declare the reasons in `app.json` under `ios.privacyManifests.NSPrivacyAccessedAPITypes`, or upgrade the libraries to versions that ship their own `PrivacyInfo.xcprivacy`. The [ITMS-91053 guide](/guides/app-store-itms-91053-privacy-manifest) lists the reason codes.
+
+## Permission text is missing or too vague
+
+Every library that touches the camera, photos, location, contacts, microphone, Face ID or tracking needs an iOS purpose string that explains what the feature does with it. "This app needs camera access" gets rejected. "Take a photo of your receipt to add it to your expenses" doesn't.
+
+In Expo, set the strings in `app.json`, or in the options of that library's config plugin:
+
+```json
+{
+  "expo": {
+    "ios": {
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take a photo of your receipt to add it to your expenses."
+      }
+    }
+  }
+}
+```
+
+If a permission library is installed but unused, remove it. Apple may ask what a purpose string is for when no feature uses it. See the [Guideline 5.1.1 permissions guide](/guides/app-store-guideline-5-1-1-permissions).
+
+## Permissions are requested too early
+
+A prompt that appears the moment a screen mounts, before the person has asked for anything, gets noticed in review. Request the permission in the handler of the button that needs it, then deal with a refusal:
+
+```tsx
+const takePhoto = async () => {
+  const { status } = await ImagePicker.requestCameraPermissionsAsync();
+  if (status !== "granted") {
+    setNote("Camera is off. You can add items by name instead.");
+    return;
+  }
+  await ImagePicker.launchCameraAsync();
+};
+```
+
+## Google or Facebook login without Sign in with Apple
+
+If the main login is Google or Facebook, Guideline 4.8 expects a private alternative of equal prominence. For most apps that means adding `expo-apple-authentication` and showing the Apple button next to the others on iOS. The [Guideline 4.8 guide](/guides/app-store-guideline-4-8-login-services) covers the exceptions.
+
+## The paywall is missing required details
+
+Reviewers open the paywall and try a purchase. They check for each plan's name, billing period and price, working Terms of Use and Privacy Policy links, and a Restore Purchases button. If you promote a free trial, the price after the trial has to be at least as visible as the trial.
+
+With RevenueCat, two setup problems come up often. If you use RevenueCat's paywall templates, the Terms and Privacy links come from the dashboard, so set them there. And `Purchases.configure` needs the iOS key (`appl_`) on iOS and the Android key (`goog_`) on Android. If the key comes from an environment variable that isn't set in the production profile, the paywall loads empty.
+
+See [Guideline 3.1.2](/guides/app-store-guideline-3-1-2-subscriptions) and [Guideline 3.1.1](/guides/app-store-guideline-3-1-1-in-app-purchase).
+
+## Accounts can be created but not deleted
+
+If people sign up through Supabase, Firebase Auth, Clerk, Auth0 or your own API, both stores require a delete option inside the app. It has to remove or de-identify the account on your server; signing out isn't enough. Google Play also wants a web page where people can request deletion. The [account deletion guide](/guides/app-store-guideline-5-1-1-v-account-deletion) has Expo code for it.
+
+## AI features send data without asking
+
+Sending someone's text, photos or files to OpenAI, Anthropic, Gemini or another provider counts as sharing their data with a third party. Before the first request, show which provider gets what, and ask for agreement. Save the answer and let people change it in settings. Routing the call through your own backend doesn't remove the requirement, since the data still reaches the provider.
+
+If other people can see what the AI produces, the same reporting and blocking rules as other user content apply.
+
+## Tracking SDKs without App Tracking Transparency
+
+If an ads, attribution or analytics SDK can read the advertising identifier, add `expo-tracking-transparency`, set `NSUserTrackingUsageDescription`, and request permission before the SDK starts tracking. If you don't want to track, turn IDFA collection off in the SDK and answer the App Privacy questions to match.
+
+## Leftovers from development
+
+Reviewers find things that were meant to be temporary: lorem ipsum, "coming soon" tabs, `test@test.com` accounts, `localhost` or `192.168.x.x` URLs, ngrok tunnels, `const isPro = true`, and comments like "TODO: wire RevenueCat". Secret keys are a separate risk. An OpenAI `sk-` key or a Supabase `service_role` key in the bundle can be pulled out of the app by anyone who downloads it.
+
+Keep local URLs behind `__DEV__`, set premium from the real purchase result, and move AI and payment keys to a server or an edge function.
+
+## The store listing
+
+Apple rejects listings that mention Android or Google Play (2.3.10), use another company's brand in the name or keywords, put "free", "#1" or "best" in the name or subtitle, or describe features the build doesn't have (2.3.1). Google has similar rules for the title and short description, and doesn't allow testimonials in the description. Both stores limit the app name to 30 characters.
+
+## Pre-submit checklist
+
+- [ ] Production build tested on a real iPhone and an Android device or emulator
+- [ ] Demo account works on a fresh install, has data, and has no 2FA
+- [ ] No placeholder text, local URLs or hardcoded premium flags
+- [ ] Every purpose string describes the feature, and each prompt appears on tap
+- [ ] Each permission request handles "Don't Allow"
+- [ ] Account deletion removes the account on the server
+- [ ] Paywall shows price, period, Terms, Privacy and Restore Purchases
+- [ ] AI consent appears before the first request to a provider
+- [ ] Tracking SDKs have the ATT prompt or don't track
+- [ ] `targetSdkVersion` is 36 and native libraries support 16 KB pages
+- [ ] Required-reason APIs are declared in `ios.privacyManifests`
+- [ ] The listing doesn't mention other platforms, other brands or rankings
+
+## Running these checks automatically
+
+PreflightPass is a free MCP server that does most of this checklist for you inside Claude Code, Cursor, Codex or Gemini CLI. It reads `app.json` or `app.config`, `Info.plist`, `AndroidManifest.xml`, Gradle files, your screens and your installed packages, and reports each problem with the file and line. It also drafts the App Privacy and Data safety answers and the notes for the reviewer.
+
+```
+claude mcp add preflight -- npx -y preflight-dev-mcp
+```
+
+Then ask: "Run preflight on this project." It runs locally and uploads nothing.
+
+Store-specific guides: [App Store rejection](/app-store-rejection) and [Google Play rejection](/google-play-rejection).
+
+### Why do React Native apps get rejected?
+
+For the same guidelines as any app, but the cause is often in the native setup: an Expo SDK too old for the iOS 26 SDK, a production build missing environment variables, vague purpose strings, a paywall without its terms, or a library that needs a privacy manifest entry.
+
+### Does Apple reject apps for being built with Expo or AI tools?
+
+No. Reviewers judge the app, not how it was built. Apps built quickly with templates or AI tools tend to miss the same native and listing details, which is why the checklist on this page exists.
+
+### Which Expo SDK do I need?
+
+For App Store uploads since April 2026, a recent SDK that builds with Xcode 26; in practice that means Expo SDK 54 or later. For Google Play, the app has to target API level 36, and 16 KB page support needs Expo SDK 53 from 53.0.14.
+
+### How do I fix ITMS-91053 in an Expo app?
+
+Upgrade the library named in the email to a version with its own privacy manifest, or declare the API category and reason code in app.json under ios.privacyManifests.NSPrivacyAccessedAPITypes, then upload again.
+
+### Where do permission strings go in an Expo app?
+
+In app.json under ios.infoPlist, for keys such as NSCameraUsageDescription, or in the options of the library's config plugin.
+
+# Connect App Store Connect and Google Play to PreflightPass (read-only)
+
+Source: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play
+
+PreflightPass checks your code without any accounts, so connecting your stores is optional. Once connected, the readiness report reads what's in App Store Connect and Play Console (your listing text, review notes, age rating, privacy URL, in-app purchases and testing tracks) instead of asking you about them. You can connect one store, both, or neither.
+
+## Safe by design
+
+- The keys you create below are read-only. They can read your app's details but can't change or publish anything.
+- Keys stay on your computer. PreflightPass saves only the path to each key file, in `~/.preflightpass/stores.json`. It talks straight to Apple and Google, and only when you ask it to sync.
+- You never type your Apple ID or Google password into PreflightPass or a chat.
+- Give Claude the key's file path. Never paste the file's contents into a chat.
+
+## Google Play (about 10 minutes)
+
+Google Play uses a **service account**: a robot user that you invite to Play Console with read-only access.
+
+### 1. Pick a Google Cloud project
+
+Open [Google Cloud Console](https://console.cloud.google.com) and choose a project from the picker at the top. **An existing project is fine.** You don't need a new one, and nothing else in the project is touched. If Google won't let you create a project, you've probably hit your project limit, so use an old one.
+
+### 2. Turn on the Play API
+
+In that project, go to **APIs & Services → Library**, search for **Google Play Android Developer API** and click **Enable**. If it says "Manage" instead, it's already on.
+
+### 3. Create the service account
+
+Go to **IAM & Admin → Service Accounts → Create service account**. Name it `preflightpass-readonly` and click **Done**. Skip the optional "grant access" steps. You'll give it Play access in Play Console later.
+
+If you already have a service account that uploads builds (for example for EAS Submit or fastlane), don't reuse it, because that one can publish releases. With a separate read-only account, PreflightPass can never change your app.
+
+### 4. Download its JSON key
+
+Click the new service account, open the **Keys** tab, then **Add key → Create new key → JSON**. A `.json` file downloads.
+
+[[NOTE]] If Google says "Service account key creation is disabled", an organization policy blocks keys. Google turns this on by default for Google Workspace organizations created since May 2024. Either use a project under your personal Google account, or ask your Workspace admin to allow keys for this one project (the policy is called "Disable service account key creation").
+
+### 5. Invite it to Play Console
+
+1. Copy the service account's email from the Service Accounts page. It ends in `iam.gserviceaccount.com`.
+2. In [Play Console](https://play.google.com/console), go to **Users and permissions → Invite new users** and paste the email.
+3. Open **App permissions → Add app**, pick your app and tick only **View app information (read-only)**. Leave Account permissions off.
+4. Click **Invite user**. There's nothing to accept: service accounts join straight away.
+
+### 6. Move the key somewhere safe
+
+Keep it outside your app's project so it can never be committed:
+
+```
+mkdir -p ~/.preflightpass
+mv ~/Downloads/your-key-file.json ~/.preflightpass/play-service-account.json
+chmod 600 ~/.preflightpass/play-service-account.json
+```
+
+### 7. Connect and sync
+
+In Claude Code (or any MCP client), open your app's folder and say:
+
+```
+Connect my Google Play: service account at ~/.preflightpass/play-service-account.json
+Sync my stores
+Is my app ready for Google Play?
+```
+
+## App Store Connect (about 5 minutes)
+
+Apple uses an **API key**: a `.p8` file with a Key ID.
+
+1. In App Store Connect, go to **Users and Access → Integrations → App Store Connect API**. The first time, the Account Holder has to click **Request Access**.
+2. Under **Team Keys**, click **Generate API Key**. Give it any name and choose the **Developer** access. An individual key, generated from your own user profile, works too.
+3. Click **Download** next to the new key. Apple lets you download the `.p8` file **only once**, so don't lose it.
+4. Copy the **Key ID** from the list and the **Issuer ID** shown above the list. Individual keys don't have an Issuer ID.
+5. Move the file and connect:
+
+```
+mkdir -p ~/.preflightpass
+mv ~/Downloads/AuthKey_*.p8 ~/.preflightpass/
+chmod 600 ~/.preflightpass/AuthKey_*.p8
+```
+
+Then in Claude Code:
+
+```
+Connect App Store Connect: key ID ABC123DEFG, issuer ID 69a6de7e-..., key at ~/.preflightpass/AuthKey_ABC123DEFG.p8
+Sync my stores
+```
+
+## What syncing gives you
+
+| Store | What PreflightPass reads |
+| --- | --- |
+| App Store Connect | Name, subtitle, keywords and description; support and privacy policy URLs; whether the age rating and category are set; App Review Information (whether a demo account and notes are filled in, never the password); in-app purchase and subscription states |
+| Google Play | Title, short and full description; contact details; which testing tracks exist (for the closed testing requirement on new personal accounts) |
+
+The listing is checked against the store rules and against your code, and readiness questions the consoles can answer are filled in for you.
+
+## If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| Google: "The caller does not have permission" | Check the service account was invited with access to this app. New service accounts can take up to 24 hours to start working. If it still fails after a day, also tick **View app information and download bulk reports (read-only)** under Account permissions. |
+| Google: "Google Cloud Project already in use by another Developer account" | That project is used by a different Play developer account. Create the service account in a project only this Play account uses. |
+| Google: "API has not been used in project" | Enable the Google Play Android Developer API (step 2) and wait a few minutes. |
+| Google: key creation is disabled | See the note under step 4. |
+| Apple: 401 | Check the Key ID and Issuer ID. Leave the Issuer ID out only for an individual key. Revoked keys also fail. |
+| Apple: 403 | The key's role can't read this. Use Developer or higher. |
+| "No file at …" | The path is wrong. Check it with `ls ~/.preflightpass`. |
+
+To disconnect, delete `~/.preflightpass/stores.json`, then revoke the key in App Store Connect or remove the service account in Play Console. Nothing in your stores changes either way.
+
+# Guideline 4.3 Spam rejection, and how to get past it
+
+Source: https://preflightpass.dev/guides/app-store-guideline-4-3-spam
+
+A 4.3 rejection means the reviewer decided your app is too similar to apps already on the App Store, or to other apps on your own account. It's a judgment about what the app looks like and does; your code quality doesn't come into it. You can get past it, but you have to show the difference. Telling the reviewer "our app is unique" won't do that.
+
+## What the rejection looks like
+
+In App Store Connect, the message starts with a line such as "Guideline 4.3(a) - Design - Spam" or "Guideline 4.3(b) - Design - Spam". The text under it usually says the app shares a similar binary, metadata or concept with apps already submitted, with only minor differences. It rarely names the app it thinks yours resembles.
+
+## What Apple's guideline says
+
+Apple splits 4.3 into two parts:
+
+- 4.3(a) asks developers not to create several Bundle IDs of the same app. Apple's example is a separate map app for every city instead of one app that covers all cities. Variations for different places, teams or schools should be one app with the options inside.
+- 4.3(b) asks developers not to submit apps that are indistinguishable from what is already widely available. Apple names dating, flashlight, sound effects, wallpaper, simple timer and fortune telling apps as categories it will only accept if they offer a meaningfully different or improved experience.
+
+Apple also warns that repeated submissions of low-effort apps can lead to removal from the Apple Developer Program. So don't resubmit the same build hoping a different reviewer will let it through.
+
+## The two kinds side by side
+
+| | 4.3(a) | 4.3(b) |
+| --- | --- | --- |
+| What it means | Your app duplicates another app, often one of your own | Your app is in a crowded category and doesn't stand out |
+| Common triggers | Several near-identical apps on one account, one template used by many developers, an app rebuilt under a new account | Dating, fortune telling, wallpaper, sound effects and timer apps; simple apps that do what many others already do |
+| Main fix | Remove the duplication: merge apps or change the concept | Make the difference visible in the first minute, the screenshots and the description |
+
+## Why AI-built apps hit 4.3 more often
+
+- AI tools and templates produce similar layouts, onboarding screens and wording for everyone who asks for "a habit tracker" or "an AI chat app".
+- The first screen a reviewer sees is often a generic onboarding flow, so the feature that sets your app apart never shows up in the first minute.
+- Screenshots, names and descriptions written by the same tools look like hundreds of other submissions.
+- Building fast makes it tempting to ship several small versions of one idea, which is what 4.3(a) targets.
+
+## Find the cause before you change anything
+
+Each "yes" below is a likely reason for the rejection.
+
+- [ ] Do you have another app, on this account or one you used before, that does nearly the same thing?
+- [ ] Did you start from a template, starter kit or app generator that others also use?
+- [ ] Is your app in one of the categories Apple names, or one with thousands of similar apps?
+- [ ] Does the first minute after launch show onboarding, a login wall or an empty screen instead of the main feature?
+- [ ] Do your first two screenshots look like a competitor's?
+- [ ] Would a stranger reading only your description be unable to say what makes the app different?
+
+## How to fix a 4.3(a) rejection
+
+1. **Merge near-identical apps.** If you have several versions (for example one per city or per language), combine them into one app and let users choose inside it.
+2. **Remove the extra app from sale** if you keep only one. Duplicates left live on the same account can keep triggering the rejection.
+3. **Rework the concept.** If you used a template, change the main flow, the copy and the features. New colors and icons alone don't count.
+4. **Don't create a new account to get around it.** Apple can link accounts, and a new account for the same app can make things worse.
+
+## How to fix a 4.3(b) rejection
+
+1. **Name what is different in one sentence.** For example: "It builds outfits from photos of clothes you already own." If you can't write that sentence, the reviewer can't either.
+2. **Put that feature in the first minute.** Show it on the first screen after launch, or one tap away. Shorten or remove onboarding.
+3. **Rebuild the first two screenshots** around that feature, with a caption that names it.
+4. **Rewrite the first lines of the description** to say what the app does that others don't. Skip phrases like "the best" or "all-in-one".
+5. **Add depth if the app is thin.** A stronger core feature helps. Unrelated extras (a random camera button, a settings page) don't.
+6. **Brief the reviewer.** Use the review notes to list the distinctive features and where to find them, and attach a short screen recording.
+
+## Examples of "different enough"
+
+| Weak (likely 4.3) | Stronger |
+| --- | --- |
+| Another AI chat app with a new name and colors | An AI app that does one specific job, such as turning meeting audio into action items, shown on the first screen |
+| A daily horoscope app | A journaling app where astrology is one optional feature, with the journal on the first screen |
+| A wallpaper app with a generic photo grid | A wallpaper app that makes wallpapers from the user's own photos and calendar |
+
+## Review notes that point at the difference
+
+App Store Connect has a Notes field under App Review Information. It's easy to leave empty; for a 4.3 case, fill it in:
+
+```
+[App name] helps [who] [do what], in one sentence.
+
+What is different from similar apps:
+1. [Feature]: [why no similar app does this]. Find it: [steps].
+2. [Feature]: [why]. Find it: [steps].
+
+Demo account: [email] / [password] (sample data already loaded)
+A screen recording of the main flow is attached.
+```
+
+## Reply template for the Resolution Center
+
+Quote the reviewer's sentence, then show what changed and where to see it.
+
+```
+Hello App Review team,
+
+Thank you for the review. You wrote that the app "[quote the sentence from the rejection]".
+
+Here is what makes [App name] different, and where to see it:
+
+1. [Feature]: [what it does that similar apps don't]. To see it: [steps].
+2. [Feature]: [what it does]. To see it: [steps].
+3. [Feature]: [what it does]. To see it: [steps].
+
+Since the last review we changed: [first screen, screenshots, description].
+
+A screen recording on [device, iOS version] is attached.
+Demo account: [email] / [password]
+
+Thank you for your time.
+```
+
+## If 4.3 appears on a resubmission
+
+Sometimes the first review rejects an app for other reasons, and 4.3 shows up only after you fix those, even though nothing changed that would affect similarity. If that happens, say so politely in your reply, list what changed since the first review, and ask which part of the app raised the concern.
+
+## Other ways to get an answer
+
+- **Talk to App Review.** Apple runs App Review consultations through its Meet with Apple events. Developers stuck on 4.3 use them to ask what the reviewer saw.
+- **Appeal to the App Review Board.** Do this only after you've made the app distinct and it's still rejected. Send the same evidence: features, steps and a recording. An appeal that only says "our app is unique" rarely works.
+
+## What not to do
+
+- Don't resubmit the same build without changes.
+- Don't open a new developer account for the same app.
+- Don't add unrelated native features to look like more of an app.
+- Don't argue that similar apps are already on the store. The reviewer judges your submission.
+
+# Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes
+
+Source: https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions
+
+A 3.1.2 rejection means Apple couldn't find required subscription information, either inside your app or in your App Store listing. A common pattern is to fix the paywall, forget the listing, and get the same rejection again. Check both places before you resubmit.
+
+## What the rejection looks like
+
+The message starts with "Guideline 3.1.2 - Business - Payments - Subscriptions". It usually says the submission didn't include all the information required for auto-renewable subscriptions, then lists what is missing: a functional link to the Terms of Use (EULA), a functional link to the privacy policy, or the title, length or price of the subscription. Some messages also say the free trial is shown more clearly than the amount the user will be billed.
+
+## What Apple's guideline says
+
+- **3.1.2(a):** a subscription must give ongoing value, last at least seven days, and work across all of the user's devices. Free trials are set up as offers in App Store Connect. Apps that trick users into subscribing are removed, and the developer can be removed from the program.
+- **3.1.2(c):** before asking someone to subscribe, clearly describe what they get for the price, and meet the subscription disclosure terms in Schedule 2 of the Apple Developer Program License Agreement.
+
+In practice, reviewers check the items in the table below.
+
+## What Apple checks, and where
+
+| Item | In the app (paywall) | In App Store Connect |
+| --- | --- | --- |
+| Subscription name | Shown for each plan | Set on each subscription |
+| Length (week, month, year) | Shown for each plan | Set on each subscription |
+| Price per period | Shown, at least as clear as any trial | Set on each subscription |
+| What the user gets | Listed above the purchase button | In the description |
+| Terms of Use (EULA) | Tappable link that opens | Apple's standard EULA link in the app description, or a custom EULA in App Information |
+| Privacy Policy | Tappable link that opens | Privacy Policy URL field filled in |
+
+## The mistakes that cause repeat rejections
+
+- If you use Apple's standard EULA and link it only in the app, the rejection will likely come back. The link must also appear in your App Store description.
+- A privacy page that returns an error, points to your home page, or needs a login counts as missing.
+- "Start your free trial" in large type with the price in small grey text underneath makes the trial louder than the price. Put the price right next to the trial, at the same size or larger: "3 days free, then $4.99/week".
+- Showing "$1.25/week" for a yearly plan while hiding "$64.99/year" makes the billed amount unclear. Show what is charged.
+- If subscriptions don't load during review, the reviewer sees a blank paywall or an error, often on iPad. See the next section.
+- A leftover `isPro = true`, or a TODO where the purchase should be, unlocks premium in code. Reviewers test purchases, and an app that unlocks without paying gets rejected.
+
+## When the paywall is empty for the reviewer
+
+This shows up as a 3.1.2 rejection, but the cause is usually setup. Check each item:
+
+- [ ] The Paid Apps Agreement is active under Business in App Store Connect, with banking and tax information complete.
+- [ ] Each subscription has a reference name, product ID, price, duration, localized display name and description, and a review screenshot.
+- [ ] For your first subscription, it is attached to the app version on the version page before you submit.
+- [ ] The product IDs in your code match App Store Connect exactly.
+- [ ] Purchases load in a sandbox build on a real iPhone, and on an iPad if your app runs on iPad.
+- [ ] If products fail to load, the paywall shows a clear message and a retry button instead of an empty screen.
+
+## Fix for Expo and React Native with RevenueCat
+
+1. **Add the legal links** under the purchase button:
+
+```
+import { Linking, Text, View } from "react-native";
+
+const EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+const PRIVACY = "https://yourapp.com/privacy";
+
+export function LegalLinks() {
+  return (
+    <View style={{ flexDirection: "row", gap: 16, justifyContent: "center" }}>
+      <Text accessibilityRole="link" onPress={() => Linking.openURL(EULA)}>Terms of Use</Text>
+      <Text accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY)}>Privacy Policy</Text>
+    </View>
+  );
+}
+```
+
+2. **Show the price from the store** instead of a hardcoded number, so the reviewer sees the price for their region:
+
+```
+import Purchases from "react-native-purchases";
+
+const offerings = await Purchases.getOfferings();
+const pkg = offerings.current?.availablePackages[0];
+// pkg.product.title, pkg.product.priceString (e.g. "$4.99")
+```
+
+3. **Unlock from the entitlement,** never a hardcoded flag:
+
+```
+const info = await Purchases.getCustomerInfo();
+const isPro = info.entitlements.active["pro"] !== undefined;
+```
+
+4. **RevenueCat hosted paywalls:** the legal links and price wording live in the RevenueCat paywall editor, so set them there. Turn on the Terms and Privacy links and check the price text.
+5. **App description:** add this line at the end: `Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`
+6. **App Store Connect:** fill in the Privacy Policy URL and work through the setup checklist above.
+
+## Paywall wording that passes
+
+```
+Pro unlocks unlimited outfits, AI styling and cloud backup.
+
+Weekly: $4.99 per week
+Yearly: $49.99 per year (3-day free trial, then $49.99 per year)
+
+Payment is charged to your Apple ID. Subscriptions renew automatically unless
+cancelled at least 24 hours before the end of the current period. Manage or
+cancel in your App Store account settings.
+
+Terms of Use · Privacy Policy · Restore Purchases
+```
+
+The prices are examples. Always show the real price from the store.
+
+## Reply template for the Resolution Center
+
+```
+Hello App Review team,
+
+Thank you for the review. Here is where each required item is:
+
+1. Subscription name, length and price: on the paywall (Settings > Upgrade), shown for each plan.
+2. Terms of Use (EULA): linked on the paywall, and in the App Store description (Apple's standard EULA).
+3. Privacy Policy: linked on the paywall, and in the Privacy Policy URL field.
+
+A screenshot of the paywall is attached.
+
+Thank you for your time.
+```
+
+## New build or not?
+
+- Only the App Store description or App Store Connect fields changed: you can resubmit the same build.
+- The paywall or purchase code changed: upload a new build.
+
+# Google Play production access denied after closed testing
+
+Source: https://preflightpass.dev/guides/google-play-production-access
+
+If Google denied production access after your closed test, the test most likely didn't show that real people used the app. Reaching 12 testers for 14 days only unlocks the application. Google then reviews how the test went, and it can refuse a test where testers installed the app and never came back.
+
+## The rule
+
+- You must run a **closed test** with at least **12 testers**.
+- Those testers must stay **opted in continuously for at least 14 days** before you apply.
+- A tester who opts out before 14 days doesn't count. If someone opts out and back in, their 14 days start again.
+- Until you meet this, the Production and Pre-registration pages in Play Console stay locked.
+- Internal testing doesn't count toward the 14 days. Only the closed testing track does.
+
+## What happens after you apply
+
+1. You apply from the Dashboard in Play Console and answer a set of questions.
+2. Google reviews the application. Google says this usually takes seven days or less, but it can take longer.
+3. The account owner gets an email with the result.
+4. If approved, the Production and Open testing pages unlock.
+5. If not, Google may ask you to keep running the closed test. The reasons Google gives include fewer than 12 opted-in testers and insufficient tester engagement.
+
+## The questions Google asks
+
+| Section | What Google wants to know |
+| --- | --- |
+| Your closed test | How easy it was to recruit testers; how engaged they were (did they use all the features, and did their use look like real use); a summary of their feedback and how you collected it |
+| Your app | Who it is for; what value it gives users; how many installs you expect in the first year |
+| Production readiness | What you changed because of the test; how you decided the app is ready |
+
+If your app needs a login, Google also asks for working test credentials. Check that the app follows Google Play's content policies before you apply. The review isn't there to find problems for you.
+
+## Why applications get denied
+
+- Testers installed once and never came back. Google weighs engagement as well as the opt-in count.
+- Testers dropped out. If the count falls below 12 at any point, the 14 days are no longer continuous.
+- The test ran on the wrong track. Weeks spent on internal testing don't count.
+- The answers were vague. "Friends tested it and it worked" gives Google nothing to judge.
+- Nothing changed during the test. A test with no updates suggests nobody reported anything.
+- The reviewer couldn't log in because test credentials were missing or expired.
+
+## A 14-day plan that holds up
+
+| Day | What to do |
+| --- | --- |
+| Before day 1 | Recruit 15 to 20 testers so a few dropouts don't break the count. Set up a feedback channel (a form, email or group chat). |
+| Day 1 | Send the opt-in link and a short list of things to try. Remind everyone to stay opted in for 14 days. |
+| Day 3 | Check the opted-in count in Play Console. Replace anyone who left. |
+| Day 5 | Send a second task list covering features they haven't tried. Collect feedback. |
+| Day 7 | Ship an update that fixes what testers reported. Tell them what changed. |
+| Day 10 | Ask for final feedback. Check the count again. |
+| Day 12 | Ship a second small update if anything is still open. |
+| Day 14 or later | Apply, using your feedback notes to answer each question. |
+
+## Where to find testers
+
+Google suggests your personal and professional networks, communities where your target users gather, and social media. Pick people who match your audience, since Google asks whether their use looked like real use. Developer groups where people test each other's apps can fill the count, but those testers often open the app once and leave, which brings back the engagement problem. Paid tester services also exist. Whichever route you take, describe your recruitment as it happened.
+
+## Example answers
+
+Swap every detail for what happened in your own test.
+
+```
+How easy was it to recruit testers?
+Moderately easy. We recruited 16 testers: 10 from a fashion community where our
+target users gather, 6 from our beta signup list.
+
+How engaged were testers?
+Most testers opened the app several times a week, created outfits, saved them and
+used the AI suggestions. Usage was highest in the first and second week.
+
+Summarize the feedback and how you collected it.
+We collected feedback through a Google Form and Play's private feedback. Testers
+reported a crash on the camera screen on Android 13 and found sign-up too long.
+
+What did you change based on the test?
+Version 1.0.2 fixed the camera crash. Version 1.0.3 cut sign-up to two fields.
+
+How did you decide the app was ready?
+No crashes in the last week of testing, all reported bugs fixed, and testers
+completed the main flow without help.
+```
+
+## If you're denied again
+
+Keep the same closed test running, fix whichever of the reasons above apply, and run at least another 14 days with engaged testers. In the next application, give more detail: where testers came from, what they reported, and what you changed.
+
+# Guideline 2.1 App Completeness: crashes, demo accounts and empty screens
+
+Source: https://preflightpass.dev/guides/app-store-guideline-2-1-app-completeness
+
+A Guideline 2.1 rejection means the reviewer couldn't finish checking your app. It crashed, a screen was empty, the login didn't work, or a purchase they were supposed to test wasn't there. It's usually one of the easier rejections to fix, because the message tells you where the reviewer got stuck.
+
+## What the rejection looks like
+
+The message starts with "Guideline 2.1 - Performance - App Completeness". Below it you usually get one of these: the app crashed on launch or on a specific screen, the reviewer couldn't sign in, a feature showed placeholder content, or an in-app purchase couldn't be found. Apple often attaches a crash log or a screenshot. Read both before you change anything.
+
+## What Apple's guideline says
+
+Apple expects every submission to be final: complete metadata, working links, no placeholder text, tested on a real device. If the app needs an account, Apple expects a working demo account and a live backend during review. A built-in demo mode is only accepted with Apple's prior approval, and it has to show the full app.
+
+In-app purchases fall under 2.1 too. They have to be complete, visible to the reviewer and working. If an item you configured can't be found in the app, Apple expects you to explain why in the review notes.
+
+## The usual causes
+
+| What the reviewer saw | Likely cause |
+| --- | --- |
+| Crash on launch | A missing environment variable or API key in the release build, a native module that works in Expo Go but not in your build, or a crash on iPad |
+| Couldn't sign in | Demo account wrong, expired, protected by 2FA, or blocked by your backend's rate limit |
+| Empty screens | Demo account has no data, the staging server was used, or the backend was down during review |
+| "Lorem ipsum", "TODO", sample images | Placeholder content left in from a template or AI-generated scaffold |
+| Purchase not found | Products not approved in App Store Connect, not attached to the version, or the paywall only shows after a trial ends |
+| Feature in the description doesn't exist | Metadata written for a future version |
+
+## Why AI-built apps hit 2.1 more often
+
+- Apps tested only in Expo Go or a simulator often break in a release build on a real device: missing permission strings, native modules that aren't in the build, or a crash on the first network call.
+- Secrets that live in a local `.env` file don't make it into the production build, so the first API call fails.
+- Generated screens, sample users and "coming soon" tabs stay in the app.
+- If your app supports iPad, the reviewer may test there, and layouts generated for one phone size often break.
+
+## Fix it step by step
+
+1. **Reproduce on a real device with a release build.** For Expo, run `eas build --profile production` and install it through TestFlight. Don't rely on the simulator.
+2. **Read the crash log Apple attached.** In Xcode, open Window > Organizer > Crashes, or symbolicate the log from App Store Connect. Find the first line that names your code or a library.
+3. **Check production configuration.** Every `EXPO_PUBLIC_` variable and EAS secret the app uses should be set for the production profile.
+4. **Fix the demo account.** Use a plain email and password with no 2FA, no email verification and no expiry. Load it with realistic data so every main screen has something to show.
+5. **Keep the backend live.** Don't deploy breaking changes, rotate keys or pause servers while the app is in review.
+6. **Remove placeholders.** Search the project for lorem, TODO, test, sample and coming soon.
+7. **Make purchases reachable.** Products must be "Ready to Submit", attached to this version, and visible from the paywall without waiting for a trial.
+8. **Test iPad if you support it.** If you don't plan to support iPad, set `"supportsTablet": false` in app.json.
+
+## Find leftovers before the reviewer does
+
+```bash
+# Run in your project root
+grep -rniE "lorem|ipsum|todo|fixme|coming soon|sample user|test@test" app src components --include=*.{ts,tsx,js,jsx}
+grep -rnE "localhost|127\.0\.0\.1|192\.168\." app src --include=*.{ts,tsx,js,jsx}
+```
+
+## Review notes that prevent a second 2.1
+
+```
+Demo account: [email] / [password]
+No 2FA or email verification. Sample data is already loaded.
+
+How to test the main features:
+1. [Feature]: [steps]
+2. In-app purchase: Settings > Upgrade. Products: [product IDs].
+
+The backend is live and will stay unchanged during review.
+```
+
+## Reply template for the Resolution Center
+
+```
+Hello App Review team,
+
+Thank you for the review. We found and fixed the issue you reported:
+- [What failed, in one line]
+- [What we changed]
+
+We tested the fix on [device, iOS version] with a release build.
+Demo account: [email] / [password] (data preloaded, no 2FA).
+
+A new build, [version (build)], has been submitted.
+```
+
+## What not to do
+
+- Don't resubmit the same build and hope for a different reviewer.
+- Don't give a demo account that needs a code sent to your phone.
+- Don't hide unfinished features behind a tab the reviewer can still reach.
+- Don't promise features in the description that aren't in this build.
+
+## Sources
+
+- [App Review Guidelines, 2.1 App Completeness](https://developer.apple.com/app-store/review/guidelines/#app-completeness)
+
+# Guideline 5.1.1(v): add account deletion your reviewer will accept
+
+Source: https://preflightpass.dev/guides/app-store-guideline-5-1-1-v-account-deletion
+
+If your app lets people create an account, Apple requires a way to delete that account from inside the app. A rejection under Guideline 5.1.1(v) means the reviewer looked for that option and couldn't find it, or found something short of full deletion.
+
+## What the rejection looks like
+
+The message starts with "Guideline 5.1.1(v) - Data Collection and Storage". It usually says the app supports account creation but doesn't include an option to initiate account deletion. Sometimes it says the option only deactivates the account, or that it sends people to email or a support form.
+
+## What Apple requires
+
+- The option has to be in the app, typically in account settings, and easy to find.
+- Full deletion must be available. You can offer deactivation as an extra choice alongside it.
+- The account record and personal data go, including content the person posted. Keep only what you're legally required to keep, and say what you keep.
+- If your app creates a guest account automatically, that account needs a deletion option too.
+- A website is allowed only as a direct link: if deletion happens on your site, link straight to the deletion page. Phone, email or chat flows aren't accepted unless your app is in a highly regulated field such as banking or healthcare.
+- Asking for a password or a code to confirm is fine. Making deletion hard is not.
+- Deletion doesn't have to be instant. A manual process is fine if you say how long it takes and confirm when it's done.
+- Everyone gets the option, including people outside regions with privacy laws.
+
+## Two details that catch people
+
+**Subscriptions.** If the person has an auto-renewable subscription, tell them billing continues through Apple and point them to manage or cancel it before deleting. Apple suggests `showManageSubscriptions` on iOS 15 and later, or the link `https://apps.apple.com/account/subscriptions`.
+
+**Sign in with Apple.** If people signed in with Apple, your server should revoke their tokens with the Sign in with Apple REST API when the account is deleted.
+
+## Where to put it
+
+Put a "Delete account" item at the bottom of Settings or Profile, below "Sign out". A red button with that label is easy for a reviewer to find. Don't tuck it under "Privacy" or "Manage data".
+
+## Example in Expo / React Native
+
+```tsx
+import { Alert, Linking } from 'react-native';
+
+async function confirmDelete(hasSubscription: boolean) {
+  if (hasSubscription) {
+    Alert.alert(
+      'You have an active subscription',
+      'Deleting your account does not cancel billing. Cancel it in your App Store subscriptions first.',
+      [
+        { text: 'Manage subscription', onPress: () => Linking.openURL('https://apps.apple.com/account/subscriptions') },
+        { text: 'Continue', style: 'destructive', onPress: askAgain },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  } else {
+    askAgain();
+  }
+}
+
+function askAgain() {
+  Alert.alert('Delete account?', 'This removes your account and your data. It cannot be undone.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: deleteAccount },
+  ]);
+}
+
+async function deleteAccount() {
+  await api.delete('/me'); // server deletes data and revokes Sign in with Apple tokens
+  await signOut();
+}
+```
+
+On the server, delete the user record and their content, revoke Sign in with Apple tokens if used, and remove the person from your email and analytics tools.
+
+## Checklist before you resubmit
+
+- [ ] "Delete account" is visible within two taps of the main screen
+- [ ] It deletes the account, not only disables it
+- [ ] People with a subscription are told billing continues through Apple
+- [ ] Sign in with Apple tokens are revoked on deletion
+- [ ] The privacy policy explains deletion and what data is kept by law
+- [ ] The demo account can be deleted, or the review notes say where the option is
+
+## Review notes
+
+```
+Account deletion: Profile > Settings > Delete account (bottom of the screen).
+It deletes the account and all user content. Please use a new test account
+if you try it, so the demo account stays available.
+```
+
+## Google Play asks for this too
+
+Google Play also asks apps with accounts to offer deletion, both in the app and through a web link you add in Play Console. Build it once for both stores and you won't hit the same problem on Android later.
+
+## Sources
+
+- [Offering account deletion in your app (Apple)](https://developer.apple.com/support/offering-account-deletion-in-your-app/)
+- [App Review Guidelines, 5.1.1 Data Collection and Storage](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)
+
+# Guideline 4.8 Login Services: when you need Sign in with Apple
+
+Source: https://preflightpass.dev/guides/app-store-guideline-4-8-login-services
+
+Guideline 4.8 covers login. If your app's main sign-in uses a third-party or social login, such as Google or Facebook, Apple wants you to also offer an equivalent login that respects privacy. For most apps, that means adding Sign in with Apple.
+
+## What the rejection looks like
+
+The message starts with "Guideline 4.8 - Design - Login Services". It usually says the app uses a third-party login service but doesn't offer an equivalent option with the privacy features Apple lists.
+
+## What Apple's guideline says
+
+If your app uses a third-party or social login as its primary way to create or sign in to an account, it must also offer another login option that:
+
+- limits the data it collects to the person's name and email address
+- lets people keep their email address private when they set up the account
+- doesn't collect what people do in your app for advertising without their consent
+
+Sign in with Apple meets all three, which is why it's the usual fix. Another service that meets all three also counts.
+
+## When you don't need it
+
+Apple lists exceptions. You don't need another option if:
+
+- your app only uses your own company's account system (email and password, phone number)
+- it's an education, enterprise or business app that needs an existing account at an organization
+- it uses a government or industry-backed citizen ID
+- it's a client for one specific third-party service, where people must sign in to that service's account directly (for example, a client app for a particular email or social network)
+
+If you only offer email and password, 4.8 doesn't apply. Add "Continue with Google" next to it and it does.
+
+## Fix it in Expo
+
+1. Install the module: `npx expo install expo-apple-authentication`
+2. In app.json, set `"ios": { "usesAppleSignIn": true }`.
+3. Turn on the Sign in with Apple capability for your App ID. EAS Build can sync capabilities for you.
+4. Show Apple's official button at the same size and position as your other login buttons.
+
+```tsx
+import * as AppleAuthentication from 'expo-apple-authentication';
+
+<AppleAuthentication.AppleAuthenticationButton
+  buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+  cornerRadius={8}
+  style={{ width: '100%', height: 48 }}
+  onPress={async () => {
+    const cred = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+    });
+    await api.post('/auth/apple', { identityToken: cred.identityToken, fullName: cred.fullName });
+  }}
+/>
+```
+
+Firebase, Supabase and Clerk all support Sign in with Apple. If you use one of them, pass the identity token to its Apple provider instead of your own endpoint.
+
+## Details reviewers notice
+
+- Don't put the Apple button below the fold or make it smaller than Google's.
+- If someone signs in with Apple and hides their email, don't then force them to enter a real email or phone number before they can use the app.
+- Apple only sends the person's name the first time they sign in, so save it then.
+- Hidden emails end in `privaterelay.appleid.com`. To email those users, register your sending domain with Apple.
+- When someone deletes their account, revoke their Apple tokens. The account deletion guide covers this.
+
+## Reply template
+
+```
+Hello App Review team,
+
+Thank you for the review. We have added Sign in with Apple as an equivalent
+login option, shown on the same screen and at the same size as
+Google sign-in. It collects only name and email and supports
+Hide My Email.
+
+Build [version (build)] includes this change.
+```
+
+## Sources
+
+- [App Review Guidelines, 4.8 Login Services](https://developer.apple.com/app-store/review/guidelines/#login-services)
+- [Expo AppleAuthentication](https://docs.expo.dev/versions/latest/sdk/apple-authentication/)
+
+# Guideline 2.3 Accurate Metadata: screenshots, names and keywords
+
+Source: https://preflightpass.dev/guides/app-store-guideline-2-3-accurate-metadata
+
+Guideline 2.3 covers your App Store listing: the name, subtitle, description, keywords, screenshots and preview video. A 2.3 rejection means something in the listing doesn't match the app, or breaks one of Apple's metadata rules. You can often fix it in App Store Connect without uploading a new build.
+
+## What the rejection looks like
+
+The message starts with "Guideline 2.3 - Performance - Accurate Metadata", or a sub-rule such as 2.3.3 (screenshots), 2.3.7 (name and keywords) or 2.3.8 (age-appropriate metadata). The text usually says which part of the listing is the problem.
+
+## The rules behind most 2.3 rejections
+
+| Rule | What it means | Typical mistake |
+| --- | --- | --- |
+| 2.3.1 | The listing must describe what the app does, and new features must be explained in the review notes | Describing features that are planned but not built, or a price that isn't the real one |
+| 2.3.3 | Screenshots must show the app in use | Only a splash screen, logo, title art or login page; mockups of screens that don't exist |
+| 2.3.7 | Pick a unique name and accurate keywords | Competitor names or trademarks in keywords, "free" or prices in the name, keyword lists in the subtitle |
+| 2.3.7 | App names are limited to 30 characters | A long name padded with search terms |
+| 2.3.8 | Icons, screenshots and previews must be fine for a 4+ audience, even if the app is rated higher | Suggestive or violent images in screenshots |
+| 2.3.8 | "For Kids" and "For Children" are reserved for the Kids category | Using them in the name of an app outside it |
+
+## Why AI-built apps hit 2.3 more often
+
+Generated marketing copy tends to describe the app you imagined, including the features you cut along the way. Screenshot generators put polished frames around screens that don't match the build, or around a sign-in page. Keyword tools happily suggest competitor names, which is the fastest way to a 2.3.7 rejection.
+
+## Fix it step by step
+
+1. **Open the listing next to the app.** Read every sentence of the description and ask whether the reviewer can see it in this build. Remove anything they can't.
+2. **Retake screenshots from the real build.** Show the main screens doing their job. Text overlays and device frames are fine, but the screen inside must be real.
+3. **Clean up the name and subtitle.** Keep the name short and unique, and move search terms to the keywords field.
+4. **Clean up the keywords.** Remove brand names you don't own, competitor names, "app", "free" and repeated words. Words already in the name don't need repeating.
+5. **Check the preview video** for the same problems. It must show footage captured from the app.
+6. **Describe new features in the review notes**, including where to find them.
+
+## Keyword field: before and after
+
+```
+Before: chatgpt,ai chat,gemini,free,best ai app,assistant,ai,chat bot,openai
+After:  assistant,writing,summary,notes,questions,study,email,reply,ideas
+```
+
+## Do you need a new build?
+
+Usually not. You can change the name, subtitle, description, keywords, screenshots and previews in App Store Connect for the version in review. Make the changes, then reply in the Resolution Center so the reviewer knows. The exception is a listing that promises a feature the build doesn't have: then you need a new build or a shorter description.
+
+## Reply template
+
+```
+Hello App Review team,
+
+Thank you for the review. We updated the App Store listing:
+- [Screenshots now show the app in use: list the screens]
+- [Removed "[term]" from the keywords / name]
+- [Removed the description of [feature], which is not in this version]
+
+No new build was needed. The updated metadata is saved for version [x.y].
+```
+
+## Sources
+
+- [App Review Guidelines, 2.3 Accurate Metadata](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata)
+
+# Guideline 5.1.1 permissions: purpose strings and access requests that pass
+
+Source: https://preflightpass.dev/guides/app-store-guideline-5-1-1-permissions
+
+A Guideline 5.1.1 rejection about permissions means the reviewer didn't like how your app asks for access to the camera, photos, location, contacts or microphone. Usually the explanation was too vague, the app asked for more than it needed, or it blocked people who said no.
+
+## What the rejection looks like
+
+Common forms:
+
+- "Guideline 5.1.1 - Legal - Privacy - Data Collection and Storage" with a note that the purpose string doesn't explain the use of the data clearly enough.
+- A note that the app requires access to something unrelated to the feature, or doesn't work if the person declines.
+- "Guideline 5.1.1(iv)" when the app pushes people to change their answer, for example with a screen that won't go away until they allow access.
+
+## What Apple's guideline says
+
+- Ask before you collect, and give people an easy way to withdraw consent. Paid features can't depend on someone granting access to their data.
+- Purpose strings, the sentences iOS shows in the permission prompt, must explain the use clearly.
+- Ask only for what the feature needs. Where possible, use the system photo picker or share sheet instead of full access to Photos or Contacts.
+- Respect a "no". Don't trick or pressure people into granting access they don't need to give. Where you can, offer another way, such as typing an address when location is off. Apple's own example: don't require microphone access to post a photo.
+
+## Write purpose strings that pass
+
+A good purpose string says what you use, for which feature, and what the person gets out of it. Vague strings get rejected.
+
+| Rejected | Passes |
+| --- | --- |
+| "This app needs camera access." | "Take photos of your clothes to add them to your wardrobe." |
+| "We use your location." | "Show cafés near you on the map while the app is open." |
+| "Allow photo access for a better experience." | "Choose a photo from your library to set as your profile picture." |
+| "Microphone required." | "Record voice notes that are turned into text." |
+
+## Set them in Expo
+
+Set the strings once in app.json so every build carries them. Many Expo modules take their text as plugin options.
+
+```json
+{
+  "expo": {
+    "ios": {
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take photos of your clothes to add them to your wardrobe.",
+        "NSPhotoLibraryUsageDescription": "Choose photos of your clothes from your library.",
+        "NSLocationWhenInUseUsageDescription": "Show cafés near you on the map while the app is open."
+      }
+    },
+    "plugins": [
+      ["expo-image-picker", { "photosPermission": "Choose photos of your clothes from your library." }]
+    ]
+  }
+}
+```
+
+Then search your native build or `ios/` folder for strings you didn't write. Some libraries add default text like "Allow $(PRODUCT_NAME) to access your camera", which is too vague to pass.
+
+## Ask at the right moment
+
+- Ask when the feature is used, not on first launch. Asking for the camera before the person taps "Take photo" looks like collecting for its own sake.
+- Don't ask for permissions you don't use. A leftover location or contacts library can add a permission the reviewer will question, so remove modules you no longer need.
+- If people only pick a photo, use the limited picker: `expo-image-picker` shows the system picker, which doesn't need full library access.
+- Handle "Don't Allow". The feature can show a short note and a button that opens Settings, but the rest of the app has to keep working.
+
+## Checklist before you resubmit
+
+- [ ] Every purpose string names the feature and what the person gets
+- [ ] No permission is requested before its feature is used
+- [ ] Every requested permission is used by this build
+- [ ] The app works when each permission is declined
+- [ ] Nothing paid is locked behind granting data access
+
+## Reply template
+
+```
+Hello App Review team,
+
+Thank you for the review. We updated how the app requests access:
+- Camera: the purpose string now explains it is used to [feature].
+  Access is requested only when the user taps [button].
+- [Permission] has been removed because the app no longer uses it.
+The app continues to work if access is declined.
+
+Build [version (build)] includes these changes.
+```
+
+## Sources
+
+- [App Review Guidelines, 5.1.1 Data Collection and Storage](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)
+- [Expo ImagePicker](https://docs.expo.dev/versions/latest/sdk/imagepicker/)
+
+# Guideline 4.2 Minimum Functionality: when your app looks like a website
+
+Source: https://preflightpass.dev/guides/app-store-guideline-4-2-minimum-functionality
+
+A Guideline 4.2 rejection means the reviewer thinks your app doesn't do enough to be an app. Often it's a website inside a wrapper. It can also be an app too thin to have lasting value: a single screen, a list of links, or content that belongs in a book or on a web page.
+
+## What the rejection looks like
+
+The message starts with "Guideline 4.2 - Design - Minimum Functionality". It often says the app's experience is similar to a web browsing experience, or that it doesn't provide enough useful functionality or content.
+
+## What Apple's guideline says
+
+- **4.2:** Apps should offer features, content and UI that go beyond a repackaged website, and have lasting entertainment or utility value. An app that is only a song or a film belongs in the iTunes Store; an app that is only a book or a game guide belongs in Apple Books.
+- **4.2.2:** Except for catalogs, apps shouldn't be mainly marketing material, adverts, web clippings, content aggregators or a collection of links.
+- **4.2.3:** The app must work without another app installed. If it has to download resources on first launch, it should say how big the download is and ask first.
+
+## Is your app at risk?
+
+- Is most of the app a `WebView` showing your website?
+- Can someone do everything in the app just as well in Safari?
+- Does it have fewer than three things a person can do?
+- Is it mostly links to other sites or apps?
+- Does it show nothing useful without an internet connection?
+
+Two or more "yes" answers means high risk.
+
+## How to fix it
+
+1. **Build the main flows natively.** Keep the web for secondary pages such as help or terms.
+2. **Use what the phone can do.** Push notifications for things people care about, offline access to saved items, the camera, widgets, the share sheet, haptics and Face ID all work better in an app than on a website. Add them where they help the person using the app.
+3. **Keep people in the app.** Replace "Open website" buttons with screens that do the job.
+4. **Add lasting value.** Saved history, favorites, personal settings and progress give people a reason to come back.
+5. **Show it in the first minute.** The reviewer may only see your onboarding and the first screen, so put the native features there.
+
+## In Expo / React Native
+
+If you started with a `react-native-webview` shell around your site, move one flow at a time into native screens with Expo Router, starting with the flow people use most. Keep the WebView only for content that changes often and is web content by nature, such as a blog.
+
+Things a reviewer notices as "more than a website":
+
+- native navigation with tabs and back gestures
+- lists that scroll smoothly and load from cache when offline
+- system share sheet, photo picker and notifications
+- a home screen widget or quick actions
+
+## Review notes
+
+```
+[App name] is a native app, not a website wrapper. Features only in the app:
+1. [Offline access to saved items]: [where]
+2. [Push reminders for X]: [where]
+3. [Camera scan of Y]: [where]
+Demo account: [email] / [password]
+```
+
+## Reply template
+
+```
+Hello App Review team,
+
+Thank you for the review. We rebuilt the main flows as native screens.
+The app now [list two or three things a website can't do].
+The website is only used for [help / legal pages].
+
+Build [version (build)] includes these changes.
+```
+
+## What not to do
+
+- Don't bolt on a native feature that has nothing to do with the app. Reviewers see through it.
+- Don't resubmit the same wrapper with a new icon.
+
+## Sources
+
+- [App Review Guidelines, 4.2 Minimum Functionality](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality)
+
+# Guideline 3.1.1 In-App Purchase: what must use Apple payments
+
+Source: https://preflightpass.dev/guides/app-store-guideline-3-1-1-in-app-purchase
+
+A Guideline 3.1.1 rejection means the reviewer found a way to unlock digital features or content in your app without Apple's in-app purchase. It can also mean a button or link sends people to pay outside the app in a country where that isn't allowed.
+
+## What the rejection looks like
+
+The message starts with "Guideline 3.1.1 - Business - Payments - In-App Purchase". It usually names the screen: a "Buy on our website" button, a Stripe checkout, a promo code field or an unlock key.
+
+## What must use in-app purchase
+
+If the purchase unlocks something used inside the app, it has to go through Apple's in-app purchase. Apple's examples include subscriptions, in-game currency, levels, premium content and unlocking the full version.
+
+Apps also can't use their own unlock methods, such as license keys, QR codes, AR markers or cryptocurrency. Digital gift cards for digital goods must use in-app purchase too.
+
+## What doesn't need in-app purchase
+
+| Case | Guideline |
+| --- | --- |
+| Physical goods, or services used outside the app (food, rides, hotel rooms, a haircut) | 3.1.3(e) |
+| Real-time one-to-one services between two people, such as tutoring, a medical consultation or a fitness session | 3.1.3(d) |
+| Content bought elsewhere, if the same items are also sold in the app | 3.1.3(b) |
+| Reader apps for previously bought magazines, books, music or video | 3.1.3(a) |
+| Apps sold directly to organizations for their staff or students | 3.1.3(c) |
+| Tips to creators through in-app purchase | 3.1.1 |
+
+One-to-few and one-to-many live classes don't count as one-to-one, so they need in-app purchase.
+
+## Links to pay outside the app
+
+This depends on the storefront:
+
+- **United States:** apps may include buttons, links and other calls to action for other ways to pay, without a special entitlement.
+- **Other countries:** apart from cases covered by Apple's StoreKit External Purchase Link entitlements, the app and its listing can't include buttons, links or calls to action that send people to pay outside in-app purchase.
+
+That means a "Subscribe on our website" button can pass for US users and fail everywhere else. If you show it, show it only on the US storefront.
+
+## Fix it step by step
+
+1. **List every way to unlock something.** Paywalls, promo code fields, "Activate license" screens, links to your pricing page, and admin switches left in the code.
+2. **Move digital unlocks to in-app purchase.** With RevenueCat or `expo-iap`, create the products in App Store Connect and sell them through StoreKit.
+3. **Remove or limit outside payment links.** Take them out, or show them only when the storefront is the United States.
+4. **Remove hidden unlocks.** A debug flag such as `isPremium = true`, or a backend check that grants premium by email, looks like a way around in-app purchase.
+5. **Add Restore Purchases.** If people can buy something that should carry over to a new device, give them a way to restore it.
+6. **Make products visible.** Attach them to the version and check that the reviewer can reach the paywall.
+
+## Show a web link only on the US storefront
+
+```ts
+import Purchases from 'react-native-purchases';
+
+const storefront = await Purchases.getStorefront?.(); // RevenueCat; or StoreKit's storefront API
+const canLinkOut = storefront?.countryCode === 'USA';
+
+{canLinkOut && <Button title="Other ways to pay" onPress={() => Linking.openURL(WEB_PRICING)} />}
+```
+
+The exact storefront call can differ between library versions, so check your library's documentation.
+
+## Reply template
+
+```
+Hello App Review team,
+
+Thank you for the review. We made these changes:
+- Premium features are now sold only through in-app purchase
+  (products: [IDs]).
+- The "[button]" that linked to our website was removed
+  [or: is now shown only on the United States storefront].
+- Restore Purchases is in Settings.
+
+Build [version (build)] includes these changes.
+```
+
+## Sources
+
+- [App Review Guidelines, 3.1 Payments](https://developer.apple.com/app-store/review/guidelines/#payments)
+
+# ITMS-91053 Missing API declaration: fix your privacy manifest
+
+Source: https://preflightpass.dev/guides/app-store-itms-91053-privacy-manifest
+
+ITMS-91053 is an automatic email App Store Connect sends after you upload a build, before any reviewer sees it. It means your app, or a library inside it, uses one of Apple's "required reason" APIs without declaring why in a privacy manifest. Since 1 May 2024, App Store Connect doesn't accept apps that skip these declarations.
+
+## What the email looks like
+
+The subject mentions "ITMS-91053: Missing API declaration". The body names the API category, for example `NSPrivacyAccessedAPICategoryUserDefaults`, and sometimes the file or framework that uses it.
+
+## Why this exists
+
+Some iOS APIs can be misused to fingerprint a device. Apple lets you use them for approved reasons only, and you declare those reasons in a file called `PrivacyInfo.xcprivacy`, the privacy manifest. The reasons you declare have to match what the app does, and the data can't be used for tracking.
+
+## The API categories
+
+| Category value | What it covers | Common reason codes |
+| --- | --- | --- |
+| `NSPrivacyAccessedAPICategoryUserDefaults` | Reading and writing UserDefaults | `CA92.1`: data used only by your own app |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | File creation and modification dates | `C617.1`: files inside your app's container; `DDA9.1`: shown to the user |
+| `NSPrivacyAccessedAPICategorySystemBootTime` | Time since the device started | `35F9.1`: measuring time between events in the app |
+| `NSPrivacyAccessedAPICategoryDiskSpace` | Free and total storage space | `E174.1`: checking there is room before writing files; `85F4.1`: shown to the user |
+| `NSPrivacyAccessedAPICategoryActiveKeyboards` | The list of active keyboards | Only for custom keyboard apps and similar cases |
+
+Pick only reasons that are true for your app. Apple revises this list from time to time, so check its documentation before you copy codes.
+
+## Fix it in Expo
+
+Expo lets you declare reasons in app.json and writes them into the privacy manifest at build time.
+
+```json
+{
+  "expo": {
+    "ios": {
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": ["E174.1"]
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+Expo's own packages ship with privacy manifests. Expo's guide notes, though, that Apple doesn't always read the manifests of libraries linked as static CocoaPods, so you may still need to list a library's reasons in your app's manifest.
+
+## Steps to fix ITMS-91053
+
+1. **Read the email** and note every category it names.
+2. **Update libraries** for your SDK with `npx expo install --fix`. Newer versions often add manifests.
+3. **Find the library.** Look for `PrivacyInfo.xcprivacy` in `node_modules/<package>/ios`. If a library uses the API but has no manifest, add its reasons in app.json.
+4. **Add the declarations** to `ios.privacyManifests`, using reasons that are true.
+5. **Build and upload again.** If anything is still missing, Apple sends the email within minutes.
+
+## Bare React Native
+
+Without Expo, add or edit `ios/<YourApp>/PrivacyInfo.xcprivacy` in Xcode and confirm it's part of your app target. React Native's template includes one; check that it still lists what your libraries use.
+
+## Don't confuse it with
+
+- **App Privacy labels** in App Store Connect describe what data you collect. They're a separate requirement and also need to be accurate.
+- **Tracking** needs App Tracking Transparency. Declaring a reason doesn't give you permission to track.
+
+## Sources
+
+- [Describing use of required reason API (Apple)](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
+- [Privacy manifests in Expo](https://docs.expo.dev/guides/apple-privacy/)
+
+# Google Play Data safety form rejected: match what your SDKs collect
+
+Source: https://preflightpass.dev/guides/google-play-data-safety
+
+The Data safety section is the form in Play Console where you describe what data your app collects and shares, and Google shows it on your store listing. A rejection or policy warning about it usually means Google saw data leaving your app that the form doesn't mention, or the form is missing something required, such as a privacy policy.
+
+## What the warning looks like
+
+In Play Console you'll see a policy status or email mentioning "User Data policy" and "Data safety section", often saying the declaration is inaccurate or incomplete. Sometimes Google names the data type, for example "Device or other IDs" or "Approximate location", and sometimes the SDK that collected it.
+
+## Who has to fill it in
+
+Every app on Google Play, including apps on closed, open and production testing tracks. Apps that are only on internal testing are exempt. An app that collects nothing still has to complete the form and add a privacy policy link.
+
+## Collected or shared?
+
+| Term | Counts | Doesn't count |
+| --- | --- | --- |
+| **Collected** | Data sent off the device by your code, an SDK, or a WebView your app controls | Data processed only on the device; data end-to-end encrypted so you can't read it |
+| **Shared** | Data passed to a third party, including another app on the device | Transfers to a service provider working only for you; legally required transfers; transfers the user starts or agrees to; fully anonymized data |
+
+Data held in memory only to answer a request and then thrown away can be declared as processed ephemerally. You still list it in the form, but Google leaves it out of the public section. If you use it for ads or profiles, it no longer qualifies.
+
+## SDKs are your responsibility
+
+You have to declare the data that SDKs in your app collect or share. Typical examples:
+
+| SDK | Data it commonly collects |
+| --- | --- |
+| Firebase Analytics / Google Analytics | App interactions, device or other IDs |
+| Crashlytics, Sentry, Bugsnag | Crash logs, diagnostics, device IDs |
+| AdMob and other ad networks | Device or other IDs (advertising ID), approximate location, app interactions |
+| RevenueCat | Purchase history, user IDs |
+| Expo Notifications (via Firebase Cloud Messaging) | Device or other IDs (push token) |
+| AI APIs you call with user text or photos | Messages, photos, or other user content |
+
+Check each SDK's own Data safety guidance. Google Play's SDK Index links to many of them.
+
+## Fix it step by step
+
+1. **List every SDK in the app.** Go through `package.json` and anything that adds native code, including analytics that came with a template.
+2. **Look up what each one collects** in its Data safety documentation.
+3. **Add your own data**: account email, name, uploaded photos, messages sent to your server or to an AI API.
+4. **Fill in the purposes accurately**: app functionality, analytics, advertising, fraud prevention, account management.
+5. **Answer the security questions.** Is data encrypted in transit? With HTTPS, yes. Can people request deletion? If your app has accounts, it should offer deletion in the app and through a web link.
+6. **Check the advertising ID declaration.** If you target Android 13 or higher and use the advertising ID, the `AD_ID` permission and your Data safety answers must match.
+7. **Submit the form**, then send the app for review again if an update was rejected.
+
+## Remove what you don't use
+
+If you don't need an SDK, removing it is the easiest fix. Unused analytics or ad SDKs left over from a template make the form longer and the review harder.
+
+```bash
+npx expo install --check     # see outdated or unused packages
+npm ls --depth=0             # list what is actually installed
+```
+
+## Checklist
+
+- [ ] Every SDK's data is in the form
+- [ ] Data sent to AI APIs is declared as user content
+- [ ] Privacy policy link works and matches the form
+- [ ] Deletion is offered in the app and by web link if you have accounts
+- [ ] Advertising ID answer matches whether you use it
+
+## Sources
+
+- [Provide information for Google Play's Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469)
+
+# Google Play target API level 36: fix the upload error in Expo and React Native
+
+Source: https://preflightpass.dev/guides/google-play-target-api-level
+
+Google Play only accepts apps that target a recent version of Android. If your target API level is too low, Play Console blocks the release with an error or warns that your app will stop reaching new users. Below is the current requirement and how to meet it in Expo and bare React Native.
+
+## What the error looks like
+
+When you upload a build, Play Console says your app currently targets API level [N] and must target at least API level 36 to be submitted. You may also see a warning on the dashboard about the target API level deadline.
+
+## The current requirement
+
+| Apps | Must target |
+| --- | --- |
+| New apps and updates (since 31 August 2026) | Android 16, API level 36, or higher |
+| Wear OS and Android Automotive OS | API level 35 or higher |
+| Android TV and Android XR | API level 34 or higher |
+| Existing apps, to stay visible to new users on newer Android versions | API level 35 or higher |
+
+Apps that target API 34 or lower are only offered to people whose devices run that Android version or older. Your current users keep the app, but new users on newer phones won't find it.
+
+Play Console offered an extension until 1 November 2026. That date has passed, so updates now have to target API level 36.
+
+## Fix it in Expo
+
+Expo SDK 54 and later support Android API level 36. React Native 0.81 targets API level 36 by default.
+
+1. **Upgrade the SDK.** Run `npx expo install expo@latest`, then `npx expo install --fix`, and follow the upgrade guide for each SDK version you skip.
+2. **Or set the target directly** with `expo-build-properties`, if your SDK supports it:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      ["expo-build-properties", {
+        "android": { "compileSdkVersion": 36, "targetSdkVersion": 36 }
+      }]
+    ]
+  }
+}
+```
+
+3. **Rebuild** with `eas build --platform android --profile production` and upload the new app bundle.
+
+## Bare React Native
+
+Set the values in `android/build.gradle`:
+
+```groovy
+buildscript {
+  ext {
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+  }
+}
+```
+
+Bumping the number alone is riskier than upgrading React Native itself. The React Native Upgrade Helper shows the file changes between versions.
+
+## What changes when you target a newer Android
+
+Raising the target turns on newer Android behavior for your app. Test these after the upgrade:
+
+- **Edge-to-edge.** Android 16 draws apps edge-to-edge and you can't opt out. Use safe-area insets and check that headers and bottom buttons don't sit behind the system bars.
+- **Permissions and background work.** Try notifications, foreground services, exact alarms and photo access on a real device.
+- **Libraries.** Old native libraries may not build with the new SDK, so update them first.
+
+## Checklist
+
+- [ ] Target and compile SDK set to 36
+- [ ] All native libraries updated for your Expo or React Native version
+- [ ] Tested on an Android 16 device or emulator
+- [ ] Screens checked for edge-to-edge layout
+- [ ] App also supports 16 KB page sizes (see the related guide)
+
+## Sources
+
+- [Meet Google Play's target API level requirement](https://developer.android.com/google/play/requirements/target-sdk)
+- [React Native 0.81 release notes](https://reactnative.dev/blog/2025/08/12/react-native-0.81)
+- [Expo BuildProperties](https://docs.expo.dev/versions/latest/sdk/build-properties/)
+
+# Google Play 16 KB page size: make your React Native app compatible
+
+Source: https://preflightpass.dev/guides/google-play-16-kb-page-size
+
+Newer Android devices can use a 16 KB memory page size instead of the old 4 KB, and apps with native code have to be built for it. Google Play shows a warning when an app bundle isn't compatible. Google's documentation says that from 1 February 2027, updates that don't support 16 KB page sizes can't be released.
+
+## What the warning looks like
+
+In Play Console, the App bundle explorer or the release page says your app doesn't support 16 KB memory page sizes. On a 16 KB device or emulator, an incompatible app may show a compatibility warning or crash on launch.
+
+## Who is affected
+
+Any app that includes native code, meaning `.so` libraries. That covers almost every React Native and Expo app, because React Native itself and many popular libraries ship native code. Apps written only in Java or Kotlin, with no native libraries, already work.
+
+Google's requirement applies to apps targeting Android 15 (API level 35) and higher, on 64-bit devices.
+
+## Which versions are ready
+
+| Stack | 16 KB ready from |
+| --- | --- |
+| Expo | SDK 53 with `expo` 53.0.14 or newer, and SDK 54 and later |
+| React Native | 0.77 and later |
+| Android Gradle Plugin | 8.5.1 or higher |
+| NDK | r28 or higher builds 16 KB aligned by default |
+
+Third-party libraries with their own native code also have to be rebuilt by their authors, and one old library is enough to fail the check.
+
+## Fix it in Expo
+
+1. **Upgrade** to Expo SDK 53 (53.0.14 or newer) or later: `npx expo install expo@latest`, then `npx expo install --fix`.
+2. **Update native libraries.** `npx expo install --fix` updates the Expo-managed ones. For the rest, look on npm or GitHub for a release with 16 KB support.
+3. **Rebuild** with EAS and upload the new bundle.
+
+## Check your build yourself
+
+Before uploading, check the APK or app bundle:
+
+- **Android Studio:** Build > Analyze APK, open the `lib` folder, and look at the Alignment column. Misaligned `.so` files are flagged.
+- **Command line:** `zipalign -v -c -P 16 4 your-app.apk` should end with "Verification successful".
+- **On a device or emulator:** use an Android 15+ image with 16 KB pages. `adb shell getconf PAGE_SIZE` should print `16384`. Install your release build and run through the main flows.
+
+```bash
+# Find which native libraries are in your build
+unzip -l app-release.apk | grep "\.so$"
+```
+
+When a library fails, its file name usually points to the npm package it came from.
+
+## If a library isn't ready
+
+- Update to the newest version. Many libraries added 16 KB support in 2025.
+- Look for an open issue about 16 KB on its GitHub repository.
+- Replace it with a maintained alternative if there's no fix.
+- For your own native code, as a last resort, rebuild with NDK r28 or add the linker flags Google documents.
+
+## Checklist
+
+- [ ] Expo SDK 53.0.14+ or React Native 0.77+
+- [ ] Every native library updated
+- [ ] APK Analyzer shows no alignment warnings
+- [ ] Tested on a 16 KB emulator
+- [ ] Target API level meets Google Play's current requirement
+
+## Sources
+
+- [Support 16 KB page sizes (Android Developers)](https://developer.android.com/guide/practices/page-sizes)
+- [Android 16 KB page sizes in Expo apps](https://github.com/expo/fyi/blob/main/android-16kb-page-sizes.md)
+
+# App Removed or Suspended from Google Play: What It Means and How to Appeal
+
+Source: https://preflightpass.dev/guides/google-play-app-removed-suspended
+
+If your app was removed from Google Play, the version on the store is gone until you upload an update that fixes the policy problem, but your developer account is still in good standing. A suspension is more serious: it counts as a strike against your account, and enough strikes can get the whole Google Play developer account terminated. Read the email Google sent, find out which of the four outcomes you got, and fix the app before you touch the appeal button.
+
+## Rejected, removed, suspended or terminated
+
+Google uses specific words for each enforcement action, and they mean different things for your users and your account.
+
+| Action | What happens to the app | What happens to your account |
+| --- | --- | --- |
+| Rejection | The new app or update isn't published. If it was an update, the previous version stays live. | No impact on account standing |
+| Removal | The app and all its previous versions are taken off Google Play and the listing disappears. Users, statistics and ratings come back once a compliant update is approved. | No immediate impact, but multiple removals can lead to a suspension |
+| Suspension | The app is taken down, you can no longer use its APK or app bundle, and you lose its users, statistics and ratings | Counts as a strike. Multiple strikes can terminate the account |
+| Account termination | Every app in your catalog is removed and you can't publish new ones | Related developer accounts are terminated too |
+
+You may also see limited visibility (the app stays up but is harder to discover), limited regions, or a restricted developer account, which removes all your apps and blocks publishing until you fix the violations. Unless the email says otherwise, these actions apply in all regions.
+
+## Policy warnings and deadlines
+
+A warning means Google found a violation and gave you time to fix it. It doesn't affect your account standing, but the app is removed after the number of days stated in the warning email. There's no fixed number to plan around, so read your email. If the app is suspended after a warning, you'll need an appeal to get it back.
+
+Google says it isn't required to warn you before a suspension or termination, so don't count on getting one. Google's fair warnings page also says that launching a second app that does the same thing, instead of fixing the first, will almost certainly lead to a suspension or termination.
+
+After a removal or suspension, users may get a Google Play Protect notification telling them the app was taken down and offering to uninstall it.
+
+## Fix the app before you resubmit
+
+For a rejection or removal you can usually fix the problem yourself. You don't need to appeal or wait for support.
+
+1. Open the policy email and the Policy status page in Play Console. Read the policy it names, then check the rest of the app too. Google says its notices may not list every violation, and leftover problems can cause more enforcement.
+2. Fix the code, the listing or the App content declarations, whichever the notice points to.
+3. Upload the compliant app bundle to every track that has a release, including internal, closed and open testing.
+4. Deactivate the non-compliant bundles. In each track, create a new release and make sure the old version sits under "Not included". If the old bundle stays active, your resubmission fails.
+5. Roll the release out to 100% in each track.
+
+If the notice points to a declaration, such as a Data safety form that doesn't match the SDKs in the app, sign-in details that stopped working, or a sensitive permission without an approved declaration, see [Google Play Data safety](/guides/google-play-data-safety), [Google Play app access](/guides/google-play-app-access) and [sensitive permissions](/guides/google-play-sensitive-permissions).
+
+## How to appeal a Google Play suspension or removal
+
+Appeal when you believe Google made a mistake and your app doesn't violate the policy. If it does, fix it and resubmit instead. The appeal form is linked from the enforcement email and from Google's "Contact Google Play about an account termination, app removal, or suspension" page.
+
+- You get one appeal per removal, suspension or other enforcement action, and one per account termination. Make it count.
+- Google answers appeals only in Chinese, English, Japanese and Korean.
+- Since January 28, 2026, you have 180 days from the termination date to appeal an account termination. After that, the case is closed.
+- Abusive or inappropriate messages to support can make you ineligible for email support.
+
+A good appeal is short and specific. Name the policy, say why your app complies or what you changed, and point to where the reviewer can see it.
+
+```
+App: [app name] ([package name])
+Policy cited: [policy name from the email]
+
+We believe this action was made in error. [One or two sentences on why the
+app complies, with the exact screen or setting the reviewer can check.]
+
+Or, if you changed something:
+We have fixed the issue: [what changed]. Version [versionCode] is live on
+all tracks and the previous non-compliant bundles are deactivated.
+
+Sign-in details for review: [username] / [password] (no 2FA)
+```
+
+## What not to do
+
+- Don't create a new developer account to get around a termination. Google says any new account you open will be terminated as well, without a refund of the registration fee, and related accounts are terminated along with the original.
+- Don't republish the same app under a new package name. That's the "second app that does the same thing" case.
+- Don't resubmit a removed app until every violation is fixed. Repeated rejections and removals can turn into a suspension.
+- Don't leave an old non-compliant bundle active on a test track you forgot about.
+
+## Check before Google does
+
+PreflightPass is a free local MCP server that scans your Expo or React Native project for issues that lead to Google Play rejections and removals, including sensitive permissions (`android-sensitive-permissions`), background location (`location-always`), account deletion, SDKs missing from Data safety (`data-safety-sdks`), the advertising ID (`android-ad-id`) and target SDK (`android-target-sdk`). If you already have the email, paste it into `explain_rejection` to get what it means, the fix and a reply draft. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. For other Play rejections, see [Google Play rejection](/google-play-rejection).
+
+## Official sources
+
+- [Enforcement Process](https://support.google.com/googleplay/android-developer/answer/9899234)
+- [My app has been removed from Google Play](https://support.google.com/googleplay/android-developer/answer/2477981)
+- [Understanding Google Play developer account terminations](https://support.google.com/googleplay/android-developer/answer/2491922)
+- [Account termination appeal time limit](https://support.google.com/googleplay/android-developer/answer/16659089)
+
+# Google Play Prominent Disclosure: Requirements, Example Text and Code
+
+Source: https://preflightpass.dev/guides/google-play-prominent-disclosure
+
+A Google Play prominent disclosure is an in-app screen that tells the user what personal or sensitive data your app collects, how it's used, and whether it's shared. You show it right before the Android permission prompt or consent request. Google requires it when the data use might surprise the user, and location collected in the background is one of the cases Google names.
+
+## When the prominent disclosure and consent requirement applies
+
+The requirement is part of Google Play's User Data policy. It applies when your app's access, collection, use or sharing of personal and sensitive data may not be within what the user expects from the feature. Google's own example is data collected in the background while the user isn't using the app.
+
+Google's policy and help pages name these cases:
+
+- Location in the background (`ACCESS_BACKGROUND_LOCATION`)
+- The list of installed apps (`QUERY_ALL_PACKAGES` and similar)
+- Contacts and phone book data
+- Call log and SMS data
+- Screen recording
+- The Accessibility Service API
+- SDKs that collect personal and sensitive data by default
+
+The SDK point matters for React Native apps. If an SDK in your app collects this kind of data by default, Google can ask you for evidence that your app meets the requirement, and you have 2 weeks to provide it unless the request gives you longer.
+
+## What the disclosure must contain
+
+The User Data policy says the in-app disclosure:
+
+- Must be inside the app, not only in the store description or on a website
+- Must appear during normal use of the app, without the user going into a menu or settings
+- Must describe the data being accessed or collected
+- Must explain how the data is used and shared
+- Can't only be placed in a privacy policy or terms of service
+- Can't be combined with other disclosures unrelated to personal and sensitive data
+
+The consent request that follows must be clear, must need an affirmative action such as tapping a button or ticking a box, and must not treat tapping away, Back or Home as consent. Auto-dismissing or expiring messages don't count. And you can't start collecting until the user has granted consent.
+
+## Background location disclosure rules
+
+Google's background location help page adds specific wording rules. The disclosure must:
+
+- Include the word "location"
+- Say it happens in the background, using one of these phrases: "background", "when the app is closed", "always in use" or "when the app is not in use"
+- List every feature that uses location in the background
+- Say "used to provide ads", "support advertising" or "support ads" if location is also used for ads
+
+Google recommends this format:
+
+```
+[This app] collects location data to enable [feature], [feature], and [feature]
+even when the app is closed or not in use.
+```
+
+For background location, the same page says the disclosure itself doesn't need an "accept" button, because consent comes from the runtime permission prompt that follows. Google's best practices page still recommends two choices, such as "Agree" and "Not now", so the user can decline and you can ask again later.
+
+Background location also needs a Permissions Declaration Form in Play Console (App content > Sensitive app permissions > Location permissions). You declare one feature only, and attach a short video showing the feature, the disclosure and the runtime prompt. Google recommends 30 seconds or less. See [Google Play sensitive permissions](/guides/google-play-sensitive-permissions).
+
+## Example prominent disclosure text
+
+For a running app that tracks routes:
+
+```
+Location access
+
+RunLog collects location data to record your route and distance during a run,
+even when the app is closed or not in use.
+
+Your location is sent to our servers so you can see past runs on any device.
+We don't share it with advertisers.
+
+[Not now]   [Agree]
+```
+
+The first sentence follows Google's format. The second explains where the data goes, which the policy also asks for.
+
+## React Native example with expo-location
+
+The disclosure is a normal screen or modal that runs before any `request...PermissionsAsync` call. Only call the permission API after the user taps Agree.
+
+```tsx
+import { useState } from 'react';
+import { Modal, View, Text, Pressable, Linking } from 'react-native';
+import * as Location from 'expo-location';
+
+export function useBackgroundLocationConsent() {
+  const [visible, setVisible] = useState(false);
+
+  async function start() {
+    const fg = await Location.getForegroundPermissionsAsync();
+    const bg = await Location.getBackgroundPermissionsAsync();
+    if (fg.granted && bg.granted) return true;
+    setVisible(true); // show the disclosure first, never the system prompt
+    return false;
+  }
+
+  async function onAgree() {
+    setVisible(false);
+    const fg = await Location.requestForegroundPermissionsAsync();
+    if (!fg.granted) return false;
+    // On Android 11+ this opens the system screen where the user picks "Allow all the time"
+    const bg = await Location.requestBackgroundPermissionsAsync();
+    if (!bg.granted && !bg.canAskAgain) Linking.openSettings();
+    return bg.granted;
+  }
+
+  const disclosure = (
+    <Modal visible={visible} transparent animationType="fade">
+      <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0008' }}>
+        <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 20 }}>
+          <Text style={{ fontSize: 18, fontWeight: '600' }}>Location access</Text>
+          <Text style={{ marginTop: 12 }}>
+            RunLog collects location data to record your route and distance during a run,
+            even when the app is closed or not in use.
+          </Text>
+          <Text style={{ marginTop: 8 }}>
+            Your location is sent to our servers so you can see past runs on any device.
+            We don't share it with advertisers.
+          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 20, gap: 16 }}>
+            <Pressable onPress={() => setVisible(false)}><Text>Not now</Text></Pressable>
+            <Pressable onPress={onAgree}><Text style={{ fontWeight: '600' }}>Agree</Text></Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  return { start, disclosure };
+}
+```
+
+Call `start()` when the user taps "Start run", not on app launch, and render `disclosure` in that screen. If the user picks Not now, keep the feature usable in the foreground or explain what won't work. Google's permissions policy expects you to accommodate users who decline.
+
+For background location to work in an Expo build, enable it in the expo-location config plugin:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      ["expo-location", { "isAndroidBackgroundLocationEnabled": true }]
+    ]
+  }
+}
+```
+
+That option adds `ACCESS_BACKGROUND_LOCATION` to the manifest, which is what makes Play Console ask for the declaration. If you don't need background location, leave it off.
+
+## Checklist
+
+- [ ] Disclosure appears in normal app flow, right before the permission prompt
+- [ ] It names the data, the feature, how it's used and whether it's shared
+- [ ] Background location text includes "location" and "even when the app is closed or not in use"
+- [ ] It isn't merged with terms of service or other notices
+- [ ] Declining doesn't break the app
+- [ ] The declaration video shows the disclosure and the runtime prompt
+
+## How PreflightPass helps
+
+PreflightPass is a free local MCP server for Expo and React Native apps. Its `permission-timing` rule flags permission requests that fire when a screen opens instead of after a user action, `permission-denied-path` checks that the app handles a denied permission, and `location-always` flags background location. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. If Google already rejected the app, paste the message into `explain_rejection`. For removals, see [app removed from Google Play](/guides/google-play-app-removed-suspended).
+
+## Official sources
+
+- [User Data policy: Prominent Disclosure & Consent Requirement](https://support.google.com/googleplay/android-developer/answer/10144311)
+- [Understanding location in the background permissions](https://support.google.com/googleplay/android-developer/answer/9799150)
+- [Best practices for prominent disclosure and consent](https://support.google.com/googleplay/android-developer/answer/11150561)
+- [expo-location](https://docs.expo.dev/versions/latest/sdk/location/)
+
+# Google Play App Access: Fix Login Credentials Rejections
+
+Source: https://preflightpass.dev/guides/google-play-app-access
+
+If Google Play rejected your app because the reviewer couldn't sign in, the fix is in Play Console under App content, in the section for app access. Google's help pages now call it Sign-in details. You give the reviewer working, reusable credentials and instructions for every part of the app that's behind a login, a paywall, a location check or any other gate, then send the app for review again.
+
+## Where to find app access in Play Console
+
+Go to Monitor and improve > Policy and programs > App content. Under "Sign-in details", click Start declaration, or Manage if you've filled it in before. Then click "+ Add new instructions" and enter the access details. You can add up to five sets of instructions, which helps when the app has more than one role, such as a customer account and a driver account.
+
+If the whole app is open without signing in, you declare that instead. Sensitive permission declarations have their own access question too: in the Permissions Declaration Form you either provide test credentials or select "All functionality is available without special access".
+
+## What Google requires from the sign-in details
+
+Google's requirements page lists the rules. Your sign-in details must:
+
+- Work at all times, be reusable and stay valid regardless of the reviewer's location
+- Stay maintained without errors. If the password expires, Google may not be able to review the app and may reject it
+- Be in English. If your login is normally in another language, provide an English version
+- Come as a static URL you upload to Play Console if the login is a QR code or barcode
+- Include clear instructions if the user sets their own PIN or password to reach content
+- Include full account details and instructions if sign-in goes through another account, such as Google or Facebook
+- Work from any location if your app normally uses a location-dependent login. Google suggests "master" credentials for this
+- Give the reviewer free access to content behind a subscription paywall, even if the app has no login
+
+Google also says to provide only accounts made for testing, never a real user's credentials.
+
+## OTP, 2FA and magic links
+
+If your app normally sends a one-time password or a 2-step verification code, Google asks you to provide reusable credentials that bypass that step. The reviewer won't have your test phone or inbox.
+
+A few ways to do this in your backend:
+
+- A review account whose email or phone number is allowlisted to accept a fixed code
+- A review account with 2FA turned off
+- For phone OTP, a test number with a fixed code. Firebase Authentication, for example, lets you add test phone numbers with set verification codes in the console
+
+Use the "Any other instructions" field to explain anything unusual about the login: a one-time password, multi-factor authentication, or a login form with more than two fields.
+
+```
+Review account
+Email: playreview@yourapp.com
+Password: [password]
+
+This account skips the SMS code. If the app asks for one, enter 123456.
+Sample data is loaded: 3 orders, 1 saved address, an active subscription.
+
+Premium features: open Profile > Plan. The account already has Premium,
+no purchase is needed.
+```
+
+## Geo-restricted apps
+
+If your app only works in certain countries or checks the user's location before letting them in, the reviewer may be somewhere else. Google's requirement is that sign-in details stay valid regardless of location. Give the review account a server-side flag that skips the region check, and say in the instructions that it does.
+
+The same applies to apps that require an invite, a membership number, a company email domain or hardware. Give a way past each gate and write down the steps.
+
+## Why reviewers can't sign in
+
+Common causes in Expo and React Native projects:
+
+- The review account was created on staging and the release build points at production
+- The password was changed or expired after you filled in the form
+- Rate limiting or bot protection blocked repeated logins from Google's devices
+- The account still needs email verification
+- Sign in with Google or Apple is the only option and there's no test account for it
+- The backend was redeployed or paused during review
+
+## Fix it and resubmit
+
+You can do this without contacting the policy support team.
+
+1. Log in with the review account on a release build, on a real Android device, from a network outside your office.
+2. Go to App content > Sign-in details > Manage, update the details and save.
+3. Open Publishing overview. The change shows under "Changes ready to send for review".
+4. Click Send for review.
+
+If the app was removed rather than rejected, see [app removed from Google Play](/guides/google-play-app-removed-suspended). New personal accounts also need to meet testing requirements before production; see [Google Play production access](/guides/google-play-production-access).
+
+## Checklist
+
+- [ ] Review account works on the production backend
+- [ ] No OTP, 2FA, email verification or expiry, or a fixed bypass code is documented
+- [ ] Works from any country
+- [ ] Paywalled content is unlocked for the account
+- [ ] Every role has its own set of instructions
+- [ ] Sample data is loaded so screens aren't empty
+- [ ] Account deletion won't remove the review account during review
+
+If you have accounts, Google Play also requires an in-app and web way to delete them. The App Store has a similar rule, covered in [App Store guideline 5.1.1(v)](/guides/app-store-guideline-5-1-1-v-account-deletion).
+
+## How PreflightPass helps
+
+PreflightPass is a free local MCP server for Expo and React Native apps. The `login-first` rule flags apps that show a login wall before the reviewer sees anything, `review-demo-account` reminds you to set up a demo account when the app has sign-in and warns when the login seems to use SMS or email codes, and `account-deletion` checks for in-app deletion. `review_packet` drafts the review notes and a demo account checklist you can paste into Sign-in details. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. If you already have the rejection, paste it into `explain_rejection`.
+
+## Official sources
+
+- [Requirements for providing sign in details for review](https://support.google.com/googleplay/android-developer/answer/15748846)
+- [Prepare your app for review](https://support.google.com/googleplay/android-developer/answer/9859455)
+- [Declare permissions for your app](https://support.google.com/googleplay/android-developer/answer/9214102)
+
+# Google Play Sensitive Permissions Declaration: What Needs One and How to Remove Them
+
+Source: https://preflightpass.dev/guides/google-play-sensitive-permissions
+
+Google Play asks for a sensitive permissions declaration when your app bundle includes a high-risk permission such as `QUERY_ALL_PACKAGES`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_IMAGES`, `USE_EXACT_ALARM`, background location, SMS or call log. You either justify it in the Permissions Declaration Form in Play Console, or remove it from the manifest. In React Native apps these permissions often come from a library, so find where each one came from before deciding.
+
+## How the Permissions Declaration Form works
+
+Play Console checks permissions when you add an app bundle to a release. If the bundle requests a permission that needs a declaration and you haven't provided one, the form appears in the release flow and an alert shows under App content. Until you deal with it, you can't publish any changes to the app, including store listing changes. That includes bundles on internal, closed and open testing tracks.
+
+The form asks for the app's core functionality, instructions for the reviewer, a video demonstration (YouTube link preferred) and sign-in details if the feature is behind a login. Google says the review can take up to several weeks, during which the release is pending. If you need to ship urgently, Google's advice is to remove the permission and roll out a new release, which only gets the standard review.
+
+## The permissions Google restricts
+
+| Permission | Allowed when | Usual alternative |
+| --- | --- | --- |
+| `QUERY_ALL_PACKAGES` | The core purpose needs to see any and all installed apps: device search, antivirus, file managers, browsers | `<queries>` entries for the specific packages or intents you need |
+| `MANAGE_EXTERNAL_STORAGE` | File managers, backup and restore, antivirus, document management and a few similar core uses | Storage Access Framework, MediaStore, app-specific storage |
+| `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` | Apps targeting Android 13+ whose core function needs broad photo or video access, such as gallery apps | The Android photo picker or another system picker |
+| `USE_EXACT_ALARM` | Alarm and timer apps, and calendar apps that show event notifications | `SCHEDULE_EXACT_ALARM`, which the user grants, or inexact alarms |
+| `ACCESS_BACKGROUND_LOCATION` | Background location is core to the app and gives the user clear benefit | Foreground location while the app is visible |
+| SMS and Call Log groups (`READ_SMS`, `SEND_SMS`, `RECEIVE_SMS`, `READ_CALL_LOG` and others) | The app is the default SMS, Phone or Assistant handler | SMS Retriever API for one-time codes, manual entry |
+
+A few details from Google's policy pages:
+
+- For photo and video access, a custom picker doesn't qualify by itself. You still have to explain why the Android photo picker isn't enough. Full compliance with this policy has been mandatory since May 28, 2025.
+- `SCHEDULE_EXACT_ALARM` isn't pre-granted on fresh installs of apps targeting Android 13 or higher, and the user can revoke it, so check `canScheduleExactAlarms()` before scheduling.
+- Apps that aren't the default SMS, Phone or Assistant handler may not declare the SMS or Call Log permissions in the manifest at all, even as placeholders.
+- Background location needs a declaration for one feature, a short video, a privacy policy and an in-app prominent disclosure before the runtime prompt. See [Google Play prominent disclosure](/guides/google-play-prominent-disclosure).
+- Location rules change on January 27, 2027: apps targeting Android 17 (API 37+) must use the Android location button for one-time or infrequent location requests, and `ACCESS_FINE_LOCATION` will need a Play Console declaration explaining why coarse location or the location button isn't enough.
+
+## Find which library added a permission
+
+The permissions in your final app come from the merged manifest: your own `AndroidManifest.xml` plus the manifest of every Android library in `node_modules`. A permission you never wrote can still end up in the bundle.
+
+Check the built bundle or APK first, since that's what Google sees:
+
+```bash
+# Android App Bundle from EAS or Gradle
+bundletool dump manifest --bundle app-release.aab | grep uses-permission
+
+# APK
+aapt dump permissions app-release.apk
+```
+
+Then find the source. Search the library manifests:
+
+```bash
+grep -rl --include=AndroidManifest.xml "QUERY_ALL_PACKAGES" node_modules
+```
+
+In a bare project, or after `npx expo prebuild -p android`, open the `android` folder in Android Studio, open `app/src/main/AndroidManifest.xml` and click the Merged Manifest tab. It shows the merged result and which manifest each element came from.
+
+Don't forget Expo config plugins. Some plugins add permissions through `app.json` options, such as `isAndroidBackgroundLocationEnabled` in the expo-location plugin, which adds `ACCESS_BACKGROUND_LOCATION`.
+
+## Remove a permission in Expo
+
+Expo's docs say the only way to remove a permission added by a library's own `AndroidManifest.xml` is `android.blockedPermissions` in your app config, using the full permission name:
+
+```json
+{
+  "expo": {
+    "android": {
+      "blockedPermissions": [
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
+    }
+  }
+}
+```
+
+Rebuild with EAS and check the new bundle with `bundletool` again. Block only what you don't use: removing a permission a feature needs breaks that feature at runtime.
+
+## Remove a permission in bare React Native
+
+Add `tools:node="remove"` to a `uses-permission` entry in `android/app/src/main/AndroidManifest.xml`. The `xmlns:tools` namespace has to be declared on the `manifest` element:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
+
+</manifest>
+```
+
+If you removed `QUERY_ALL_PACKAGES` and still need to open specific apps, such as a maps app or WhatsApp, declare them in a `<queries>` block instead.
+
+## After you remove it
+
+The old bundle still counts. Google reviews bundles on every active track, so roll out the new release on each track with the old version under "Not included", or deactivate tracks you no longer use. If the app was already rejected or removed, see [app removed from Google Play](/guides/google-play-app-removed-suspended). Update your [Data safety form](/guides/google-play-data-safety) if the data you collect changed, and check your [target API level](/guides/google-play-target-api-level), since several of these rules depend on it.
+
+## How PreflightPass helps
+
+PreflightPass is a free local MCP server for Expo and React Native apps. Its `android-sensitive-permissions` rule lists the restricted permissions declared in your `app.json` and `AndroidManifest.xml`, skips ones you've removed with `blockedPermissions` or `tools:node="remove"`, and says what each one needs. `location-always` flags background location setup and `android-target-sdk` checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`.
+
+## Official sources
+
+- [Permissions and APIs that Access Sensitive Information](https://support.google.com/googleplay/android-developer/answer/16558241)
+- [Declare permissions for your app](https://support.google.com/googleplay/android-developer/answer/9214102)
+- [Expo: Permissions guide](https://docs.expo.dev/guides/permissions/)
+- [Android: Manage manifest files](https://developer.android.com/build/manage-manifests)
+
+# Guideline 5.1.2 Data Use and Sharing: Third-Party AI Consent and App Tracking Transparency
+
+Source: https://preflightpass.dev/guides/app-store-guideline-5-1-2-data-use-sharing
+
+Guideline 5.1.2 Data Use and Sharing says you can't use or share someone's personal data without their permission. Since November 2025, 5.1.2(i) names third-party AI directly: if your app sends what people type, say or photograph to an outside AI provider, you have to tell them where it goes and get explicit permission first. The same guideline requires App Tracking Transparency before you track people across other companies' apps and websites.
+
+## What the 5.1.2 rejection looks like
+
+The message starts with "Guideline 5.1.2 - Legal - Privacy - Data Use and Sharing". For AI apps it usually says the app shares personal data with a third-party AI service without disclosing it or asking first. For tracking, it usually names data the app collects for tracking, or an SDK that tracks, with no App Tracking Transparency prompt.
+
+## What guideline 5.1.2(i) says about third-party AI
+
+Here's the current text of the first part of 5.1.2(i):
+
+> Unless otherwise permitted by law, you may not use, transmit, or share someone's personal data without first obtaining their permission. You must provide access to information about how and where the data will be used. You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so.
+
+Apple added "including with third-party AI" in its November 13, 2025 guideline update, describing it as a clarification. So an app that sent prompts to an AI API before that date was already covered by the general rule; the update makes it explicit.
+
+Three requirements follow from that text:
+
+- Tell people which outside service receives their data. "We use AI" isn't enough; name the provider.
+- Ask before the first request leaves the device. A line in the privacy policy doesn't count as explicit permission.
+- Give people access to how and where the data is used, which in practice means a privacy policy link on the consent screen.
+
+5.1.1(ii) adds that people need an easy way to withdraw consent, so put a toggle in Settings too.
+
+## App Tracking Transparency rejection under 5.1.2
+
+5.1.2(i) also says: "You must receive explicit permission from users via the App Tracking Transparency APIs to track their activity." Apple defines tracking as linking data from your app with data from other companies' apps and websites for targeted ads or ad measurement, or sharing it with data brokers. Apple's examples include adding a third-party SDK that combines your users' data with other developers' data for ad targeting, even if you don't use the SDK for that yourself.
+
+Without permission, the advertising identifier (IDFA) comes back as all zeros. The guideline also says you can't require people to allow tracking to use the app or to earn a reward.
+
+If your app doesn't track, you don't need the prompt. Apple notes the identifier for vendor (IDFV) can be used for analytics across your own apps without ATT, as long as it isn't combined with other data to track people across other companies' apps.
+
+In Expo, install `expo-tracking-transparency` and set the purpose string through its config plugin:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "Your data will be used to show you ads that are more relevant to you."
+        }
+      ]
+    ]
+  }
+}
+```
+
+Request permission before any ad or attribution SDK starts collecting:
+
+```tsx
+import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
+
+export async function startAds() {
+  const { granted } = await requestTrackingPermissionsAsync();
+  // Initialize your ad SDK here, in personalized mode only if granted.
+  return granted;
+}
+```
+
+On Android this call always resolves as granted, so the logic is safe to share across platforms.
+
+## What the AI consent screen must say
+
+Write it for the person using the app, in plain words:
+
+- What is sent: the text they type, photos they attach, voice recordings.
+- Who receives it: the provider by name, for example OpenAI, Anthropic or Google.
+- Why: to generate the reply or result they asked for.
+- A link to your privacy policy.
+- Two clear choices: allow, or not now. The app should keep working where it can when they decline.
+
+## Expo code: save AI consent before the first AI call
+
+AsyncStorage keeps the choice on the device. Install it with `npx expo install @react-native-async-storage/async-storage`.
+
+```ts
+// lib/aiConsent.ts
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const KEY = 'ai-consent-v1';
+
+export async function hasAiConsent(): Promise<boolean> {
+  return (await AsyncStorage.getItem(KEY)) === 'granted';
+}
+
+export async function setAiConsent(granted: boolean): Promise<void> {
+  await AsyncStorage.setItem(KEY, granted ? 'granted' : 'declined');
+}
+```
+
+```tsx
+// components/AiConsentScreen.tsx
+import { View, Text, Button, Linking } from 'react-native';
+import { setAiConsent } from '../lib/aiConsent';
+
+export function AiConsentScreen({ onDone }: { onDone: (granted: boolean) => void }) {
+  async function choose(granted: boolean) {
+    await setAiConsent(granted);
+    onDone(granted);
+  }
+
+  return (
+    <View style={{ padding: 24, gap: 12 }}>
+      <Text style={{ fontSize: 20, fontWeight: '600' }}>Before you use AI features</Text>
+      <Text>
+        When you use Ask, the text you type and any photos you attach are sent to
+        OpenAI to generate a reply. We don't use them for advertising.
+      </Text>
+      <Text
+        style={{ textDecorationLine: 'underline' }}
+        onPress={() => Linking.openURL('https://example.com/privacy')}
+      >
+        Read our privacy policy
+      </Text>
+      <Button title="Allow and continue" onPress={() => choose(true)} />
+      <Button title="Not now" onPress={() => choose(false)} />
+    </View>
+  );
+}
+```
+
+Then check consent in the one function that talks to your AI backend, so no screen can skip it:
+
+```ts
+// lib/ai.ts
+import { hasAiConsent } from './aiConsent';
+
+export async function askAi(prompt: string) {
+  if (!(await hasAiConsent())) {
+    throw new Error('AI_CONSENT_REQUIRED');
+  }
+  const res = await fetch('https://api.example.com/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt }),
+  });
+  return res.json();
+}
+```
+
+Call your own server, which holds the provider key. A provider key in the app bundle is a separate problem, covered in [AI-generated app rejected](/guides/ai-generated-app-rejected). Bump the storage key (`ai-consent-v2`) if you add a new provider, so people are asked again.
+
+Your App Privacy answers in App Store Connect should match: if prompts or photos leave the device, declare them.
+
+## Reply template for the Resolution Center
+
+```
+Hello App Review team,
+
+Thank you for the review. We've updated the app to address Guideline 5.1.2:
+
+- Before any data is sent to [provider], the app now shows a screen that
+  explains what is sent (typed text and attached photos), who receives it
+  ([provider]) and why, with a link to our privacy policy.
+- No request is sent until the user taps "Allow and continue".
+- Users can withdraw consent at any time in Settings > AI features.
+- [If relevant] The App Tracking Transparency prompt now appears before any
+  tracking, and the app works fully if the user declines.
+
+To see it: install the new build, open [screen], tap [button].
+Demo account: [email] / [password]
+
+A new build, [version (build)], has been submitted.
+```
+
+For other privacy rejections, see [Guideline 5.1.1 permissions](/guides/app-store-guideline-5-1-1-permissions) and the overview of [App Store rejections](/app-store-rejection).
+
+## Check it with PreflightPass
+
+PreflightPass is a free MCP server that runs locally in your editor's AI assistant. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs the `ai-data-consent` rule, which looks for AI provider calls with no consent step, and `tracking-att`, which checks tracking SDKs against the ATT prompt and purpose string. `privacy_forms` drafts your App Privacy answers from the SDKs and code it finds, and `explain_rejection` maps a rejection message to the guideline and drafts a reply.
+
+## Official sources
+
+- [App Review Guidelines, 5.1.2 Data Use and Sharing](https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing)
+- [Updated App Review Guidelines now available (November 13, 2025)](https://developer.apple.com/news/?id=ey6d8onl)
+- [User Privacy and Data Use](https://developer.apple.com/app-store/user-privacy-and-data-use/)
+- [Expo TrackingTransparency](https://docs.expo.dev/versions/latest/sdk/tracking-transparency/)
+
+# ITMS-91061 Missing Privacy Manifest and ITMS-90683 Missing Purpose String
+
+Source: https://preflightpass.dev/guides/app-store-itms-91061-90683
+
+ITMS-91061 "Missing privacy manifest" means your build includes an SDK from Apple's list of commonly used third-party SDKs, and that copy of the SDK has no privacy manifest. ITMS-90683 "Missing purpose string in Info.plist" means your binary references an API that reads sensitive data, such as the camera or photos, and your Info.plist has no purpose string for it. Both come from App Store Connect's automatic checks after upload, before a reviewer opens the app.
+
+## What the ITMS-91061 email says
+
+The email names the framework. A typical line reads:
+
+> ITMS-91061: Missing privacy manifest - Your app includes "Frameworks/GTMAppAuth.framework/GTMAppAuth", which includes GTMAppAuth, an SDK that was identified in the documentation as a commonly used third-party SDK.
+
+It goes on to say that a new app that includes one of these SDKs, or an update that adds one, must include the SDK's privacy manifest, and suggests asking the SDK's provider for a version that has one.
+
+## Which SDKs need their own privacy manifest
+
+Apple publishes the list on its third-party SDK requirements page. The rule applies when you submit a new app with a listed SDK, or an update that adds one. Apple says any version of a listed SDK counts, as do SDKs that repackage one. When a listed SDK is a binary dependency, it also needs a signature.
+
+These names on Apple's list often reach React Native apps through npm packages:
+
+| SDK on Apple's list | Usually comes from |
+| --- | --- |
+| `hermes` | React Native itself |
+| `SDWebImage` | `expo-image`, `react-native-fast-image` |
+| `Lottie` | `lottie-react-native` |
+| `GoogleSignIn`, `AppAuth`, `GTMAppAuth`, `GTMSessionFetcher` | `@react-native-google-signin/google-signin` |
+| `FirebaseCore`, `FirebaseAuth`, `FirebaseMessaging`, `FirebaseCrashlytics` and other Firebase pods | `@react-native-firebase/*` |
+| `OneSignal`, `OneSignalCore`, `OneSignalExtension`, `OneSignalOutcomes` | `react-native-onesignal` |
+| `FBSDKCoreKit`, `FBSDKLoginKit`, `FBSDKShareKit` | `react-native-fbsdk-next` |
+
+The full list also includes Alamofire, Starscream, RealmSwift, OpenSSL and others. Check Apple's page before you decide a pod is safe.
+
+## How to find which library triggered ITMS-91061
+
+The framework name in the email is a CocoaPods pod, which may be a dependency of a dependency.
+
+1. Generate the native project locally: `npx expo prebuild --platform ios`.
+2. Search the lockfile for the pod and its version: `grep -n "GTMAppAuth" ios/Podfile.lock`. The `PODS:` section shows which pod depends on it.
+3. Map that pod back to its npm package (`RNGoogleSignin` is `@react-native-google-signin/google-signin`, and so on).
+4. Check whether the installed pod ships a manifest: `find ios/Pods/GTMAppAuth -name PrivacyInfo.xcprivacy`. No result means you have an old version.
+
+With Continuous Native Generation, the generated `ios` folder is only for inspection here. Delete it afterwards if you don't commit it.
+
+## Fix ITMS-91061 in Expo
+
+The fix is a newer version of the SDK that contains `PrivacyInfo.xcprivacy`. You can't fix it with app.json, because Apple wants the manifest inside the SDK.
+
+- Run `npx expo install --fix` to move Expo packages and known community packages to the versions that match your SDK.
+- Upgrade the npm package that pulls in the pod. Read its changelog for "privacy manifest".
+- If an old `Podfile.lock` pins a pod, a clean build regenerates it. On EAS, run `eas build --clear-cache`.
+- If the maintainer never added a manifest, replace the library.
+- If the email names `hermes`, the engine comes with React Native, so upgrade React Native by moving to a newer Expo SDK.
+
+## What triggers ITMS-90683 missing purpose string
+
+Apple's message says your app's code references one or more APIs that access sensitive user data, or has an entitlement that permits such access, and that Info.plist should contain a specific key, such as `NSCameraUsageDescription`, with a user-facing purpose string.
+
+The check reads the binary, so a library that links a camera or photo API triggers it even if your own code never calls that API. Developers have reported it on GitHub for `NSPhotoLibraryUsageDescription` and `NSMotionUsageDescription` where only a dependency linked the API.
+
+## Fix ITMS-90683 in Expo with ios.infoPlist
+
+Add the key the email names, with a sentence that says what your app does with the data:
+
+```json
+{
+  "expo": {
+    "ios": {
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan receipts to add them to your expense report.",
+        "NSPhotoLibraryUsageDescription": "Choose a photo of a receipt to attach to an expense.",
+        "NSMicrophoneUsageDescription": "Record voice notes that are attached to an expense."
+      }
+    }
+  }
+}
+```
+
+Many Expo libraries set these through their config plugin instead, for example the `photosPermission` option of `expo-image-picker` or `expo-media-library`. Use one place per key so the values don't fight.
+
+The text matters at review too. Guideline 5.1.1(ii) asks for purpose strings that describe your use of the data completely, and "This app needs camera access" doesn't. Info.plist changes need a new native build; an over-the-air update can't change them. More on permission wording in [Guideline 5.1.1 permissions](/guides/app-store-guideline-5-1-1-permissions).
+
+If a library you don't need is the one linking the API, removing the library also clears the email. Otherwise, keep the key and write a true sentence for it.
+
+## How ITMS-91061 differs from ITMS-91053
+
+| | ITMS-91061 | ITMS-91053 | ITMS-90683 |
+| --- | --- | --- | --- |
+| Name | Missing privacy manifest | Missing API declaration | Missing purpose string in Info.plist |
+| Cause | A listed SDK has no manifest | A required-reason API is used without a declared reason | A sensitive-data API is linked without a purpose string |
+| Fix | Upgrade the SDK | Add reasons in `ios.privacyManifests` | Add the key in `ios.infoPlist` |
+
+Adding entries to `ios.privacyManifests` in app.json fixes ITMS-91053, because that writes your app's own manifest. It doesn't fix ITMS-91061. See [ITMS-91053 missing API declaration](/guides/app-store-itms-91053-privacy-manifest) for the reason codes.
+
+## Check it with PreflightPass
+
+PreflightPass is a free MCP server that runs locally in your editor's AI assistant. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs the `ios-purpose-strings` rule, which compares the permissions your libraries need with the strings in your config, and the `privacy-manifest` rule. `privacy_forms` scans `node_modules` for required-reason APIs and drafts your App Privacy answers. For a full pre-submission pass, see [React Native App Store rejection](/react-native-app-store-rejection).
+
+## Official sources
+
+- [Third-party SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)
+- [Privacy manifest files](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)
+- [Privacy manifests in Expo](https://docs.expo.dev/guides/apple-privacy/)
+- [Permissions in Expo](https://docs.expo.dev/guides/permissions/)
+
+# AI-Generated App Rejected by the App Store? The Gaps Vibe Coded Apps Leave
+
+Source: https://preflightpass.dev/guides/ai-generated-app-rejected
+
+An AI-generated app gets rejected under the same guidelines as any other app, because Apple and Google review the app you submit, whatever tool wrote it. What changes is where the gaps are. Code generators like Cursor, Bolt and Lovable aim at a working preview or dev build, so the problems show up in the release build, the store listing and the privacy rules a preview never exercises.
+
+## Why a vibe coded app passes in preview and fails review
+
+A preview runs with your local `.env` and your test account. The reviewer gets a production build on a real device and signs in with the account in your review notes. Each section below is a gap between the two.
+
+## 4.3 spam: the app looks like a template
+
+Ask for "a habit tracker" and you get the layout and wording everyone else asking got. Guideline 4.3(b) says Apple won't accept apps that are "indistinguishable from what's already widely available" in saturated categories unless they offer a meaningfully different experience.
+
+Put the one feature that sets your app apart on the first screen, rewrite the generated copy, and rebuild the first screenshots around that feature. The full fix is in [Guideline 4.3 spam](/guides/app-store-guideline-4-3-spam).
+
+## 2.1 crash on launch from missing environment variables
+
+Guideline 2.1(a) says Apple will "reject incomplete app bundles and binaries that crash or exhibit obvious technical problems". A frequent cause in generated Expo apps: the API URL or Supabase key lives in a local `.env` file. Expo's docs point out that `.env` files are usually not committed, so they aren't available to EAS Build on a remote server. The release build starts with `undefined` and the first network call fails.
+
+Set the values for the production environment in EAS (`eas env:create`), and fail loudly when one is missing instead of crashing later:
+
+```ts
+// lib/config.ts
+const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+if (!apiUrl) {
+  throw new Error('EXPO_PUBLIC_API_URL is not set for this build');
+}
+
+export const config = { apiUrl };
+```
+
+Reference each variable as `process.env.EXPO_PUBLIC_NAME` with dot notation. Expo only inlines that exact form; destructuring from `process.env` doesn't work. Test a production build from TestFlight on a real device before you submit. More in [Guideline 2.1 app completeness](/guides/app-store-guideline-2-1-app-completeness).
+
+## Placeholder content left from the scaffold
+
+The same guideline says "placeholder text, empty websites, and other temporary content should be scrubbed before submission." Generated projects tend to carry sample users, "Lorem ipsum", "Coming soon" tabs and a privacy policy URL that goes nowhere.
+
+## Hardcoded premium flags
+
+Generated code often unlocks premium with something like `const isPro = true` to make testing easy. If that ships, the reviewer never sees the paywall. Guideline 2.1(b) requires in-app purchases to be "visible to the reviewer and functional", and 3.1.1 says paid features must be unlocked through in-app purchase. Read the entitlement from your purchase library or backend, and remove any debug unlock before the production build.
+
+## Exposed API keys in the bundle
+
+Expo's documentation warns that `EXPO_PUBLIC_` variables "will be visible in plain-text in your compiled application." A generated app that calls OpenAI directly from the client usually puts a key starting with `sk-` in one of those variables or in the source. Anyone with the app binary can pull it out and spend on your account.
+
+No guideline names this, but fix it anyway: move the call to your own server, keep the key there, and rotate the one that shipped.
+
+```bash
+grep -rnE "sk-[A-Za-z0-9_-]{20,}|sk_live_|service_role" app src components lib --include=*.{ts,tsx,js,jsx}
+```
+
+## Missing account deletion
+
+If people can create an account in your app, Apple's guideline 5.1.1(v) says you "must also offer account deletion within the app." Google Play's User Data policy has the same requirement and adds a web link where people can request deletion, which you enter in the Data safety form. Generated auth flows usually include sign up and sign out, and stop there. See [Guideline 5.1.1(v) account deletion](/guides/app-store-guideline-5-1-1-v-account-deletion).
+
+## AI consent under guideline 5.1.2
+
+Since November 2025, guideline 5.1.2(i) says you must disclose where personal data is shared with third parties, "including with third-party AI", and get explicit permission first. Sending prompts or photos to a provider with no consent screen falls under it. The consent screen and code are in [Guideline 5.1.2 data use and sharing](/guides/app-store-guideline-5-1-2-data-use-sharing).
+
+## Vague purpose strings
+
+Generated configs keep defaults like "Allow $(PRODUCT_NAME) to access your camera". Guideline 5.1.1(ii) asks for purpose strings that describe your use of the data completely. Write what the app does with it, in `ios.infoPlist` or the library's config plugin. If App Store Connect emails you ITMS-90683, see [ITMS-91061 and ITMS-90683](/guides/app-store-itms-91061-90683).
+
+## Checks before you submit an AI-built app
+
+- [ ] A production build installed from TestFlight or an internal testing track opens and loads data on a real device.
+- [ ] Every `EXPO_PUBLIC_` variable has a value in the production environment.
+- [ ] No secret keys in the source or in `EXPO_PUBLIC_` variables.
+- [ ] No lorem ipsum, TODO, sample users, coming soon tabs or `localhost` URLs.
+- [ ] The paywall appears for a new account, and purchases work in the sandbox.
+- [ ] Account deletion is reachable from Settings.
+- [ ] AI features ask for consent before the first request.
+- [ ] Each purpose string says what the app does with the data.
+- [ ] The first screen after sign-in shows what makes the app different.
+- [ ] The review notes include a demo account with data already loaded.
+
+```bash
+grep -rniE "lorem|ipsum|todo|coming soon|isPro *= *true|localhost|127\.0\.0\.1" app src components lib --include=*.{ts,tsx,js,jsx}
+```
+
+For the wider list of App Store and Google Play rejections, see [App Store rejection](/app-store-rejection) and [React Native App Store rejection](/react-native-app-store-rejection).
+
+## Check it with PreflightPass
+
+PreflightPass is a free MCP server that runs locally in the same AI assistant you build with. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs rules for these gaps, including `exposed-secrets`, `hardcoded-unlock`, `placeholder-content`, `dev-urls`, `account-deletion`, `ai-data-consent`, `ios-purpose-strings` and `review-demo-account`. `mock_review` gives your assistant a reviewer's brief and rubric to test the app against, and `review_packet` drafts the review notes, demo account details, a checklist and a recording script.
+
+## Official sources
+
+- [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+- [Environment variables in Expo](https://docs.expo.dev/guides/environment-variables/)
+- [Environment variables in EAS](https://docs.expo.dev/eas/environment-variables/)
+- [Google Play account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111)
+
+# App Store and Google Play Review Time: How Long App Review Takes
+
+Source: https://preflightpass.dev/guides/app-review-time
+
+Apple says App Review aims to review at least 50% of submissions in under 24 hours and 90% in under 48 hours. Google says Play review can take anywhere from a few hours to seven days, and longer in exceptional cases, with new developer accounts more likely to wait. Longer waits come from account history, missing review information or features that need extra checks, and you can act on each of those.
+
+## How long App Store review takes
+
+Apple's App Review Help page states the goal as "at least 50% of submissions in less than 24 hours and 90% in less than 48 hours," and says App Review works around the clock. Updates with minor changes and bug fixes typically move through quickly. Apple doesn't publish an average, so plan around the 48 hour figure.
+
+## App Store review statuses
+
+| Status | What it means | What you can do |
+| --- | --- | --- |
+| Waiting for Review | Apple has your submission but hasn't started | Edit some metadata or remove the build. You can't change screenshots or previews. |
+| In Review | A reviewer is working on it | Wait, or remove it from review |
+| Unresolved Issues / Rejected | One or more items were rejected | Read the message in the App Review section and reply or resubmit |
+| Metadata Rejected | The build is fine, the listing isn't | Edit the metadata and reply to the message |
+| Pending Developer Release | Approved, waiting for you to release | Release it when you're ready |
+| Processing for Distribution | Approved and being prepared | Apple says it'll be ready within 24 hours |
+| Ready for Distribution | Approved and live, or ready to go live | Check your agreements are in effect if it doesn't appear |
+
+If you chose manual release, Pending Developer Release means the review is done and Apple is waiting for you to release.
+
+## Why some App Store reviews take longer
+
+Apple lists the cases that need more time:
+
+- Apps with little or no prior review history, which includes your first app on a new account.
+- Apps that need documentation Apple must check: licenses, authorizations, partnership agreements.
+- Regulated content, new platform capabilities, enabled entitlements and other sensitive features.
+- Incomplete review information. Apple says a missing demo account or missing instructions can delay review or cause a rejection.
+- Investigations into fraud or manipulation, such as misrepresented identity or hidden features.
+
+Apple's advice for all of these: complete App Review Information before you submit, with a working demo account, notes and any documents attached. The [Guideline 2.1 guide](/guides/app-store-guideline-2-1-app-completeness) covers what reviewers need.
+
+## How to request an expedited App Store review
+
+Apple accepts expedite requests for genuine urgency, and names two cases: a critical bug fix and a release tied to an event you're directly associated with.
+
+1. Submit the build for review in App Store Connect first. Only submissions already with App Review can be expedited.
+2. Put the reason in the Notes field. For a bug fix, include steps to reproduce the bug in the current version. For an event, include the event, its date and how your app is connected to it.
+3. Fill out the request form at [developer.apple.com/contact/app-store/?topic=expedite](https://developer.apple.com/contact/app-store/?topic=expedite), choosing the app and platform.
+
+Apple expedites "as allowed by availability and demand," so a request isn't a guarantee. Don't use it for a launch you could have scheduled, and don't send expedite requests through the Reply to App Review field or an appeal. Apple asks you to use the form for both.
+
+## What to do if your app is stuck in Waiting for Review
+
+- Check the App Review page in App Store Connect for a message asking for more information, and answer it there.
+- Confirm your contact details in App Review Information are current, in case Apple tries to call.
+- Don't remove and resubmit to jump the queue. Resubmitting starts a new review, and Apple doesn't describe any benefit from doing it.
+- Don't file an App Review Board appeal for a status update. Apple says appeals aren't for that and points you to the Contact Us forms.
+- If you're past 48 hours with no message and a genuine deadline, an expedite request is the right channel.
+
+## How long Google Play review takes
+
+Google's Play Console Help says app changes are processed in "a few hours or up to seven days (or longer in exceptional cases)," depending on the review time your app is subject to. It also says certain developer accounts get a more thorough review, which can mean up to seven days or longer. Google recommends leaving at least a week between submitting and your planned go live date.
+
+Play Console Help doesn't describe an expedite request. To protect a launch date, submit early and use managed publishing.
+
+## Google Play review statuses and managed publishing
+
+Your update shows one of these on the Publishing overview page:
+
+- Changes not yet sent for review: you saved changes, but Google hasn't seen them.
+- In review: Google is reviewing the update.
+- Update rejected or App rejected: something failed policy. You can fix and resubmit, or appeal.
+- Changes ready to publish: approved and held by managed publishing until you publish.
+
+Managed publishing lets you time a release, but Google says you can't use it for an app's first publish.
+
+## Google Play app in review for a week
+
+If a Play update has been in review for seven days, check these first:
+
+1. Open Publishing overview and confirm the changes were sent. After a rejection, Google doesn't send your fixes for review automatically. You have to click Send for review.
+2. Open App content and clear anything under Needs attention. Missing declarations such as Data safety, app access or sensitive permissions hold up publishing. The [Data safety guide](/guides/google-play-data-safety) covers the form.
+3. On a new personal account, confirm the app has production access. See [Google Play production access](/guides/google-play-production-access).
+4. Check your inbox and Play Console notifications for a policy message you missed.
+
+If everything is sent and complete and you're past seven days, use the Help page inside Play Console to contact support.
+
+A rejection adds a second wait on top of the first. The [Expo submission checklist](/guides/expo-app-store-submission-checklist) covers what to fill in before you submit, and the [reply guide](/guides/reply-to-app-review) covers when you can answer a rejection without a new build. Common causes are in [App Store rejections](/app-store-rejection) and [Google Play rejections](/google-play-rejection).
+
+PreflightPass is a free MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Before you submit, `readiness_report` shows what's still missing for each store, and `review_packet` drafts your review notes, a demo account checklist and a recording script, so the reviewer has what they need on the first pass.
+
+## Official sources
+
+- [Track a submission's review status (Apple)](https://developer.apple.com/help/app-review/after-submitting-for-review/review-status)
+- [Request an expedited review (Apple)](https://developer.apple.com/help/app-review/after-submitting-for-review/request-expedited-review)
+- [Publish your app (Google Play)](https://support.google.com/googleplay/android-developer/answer/9859751)
+- [Control when app changes are reviewed and published (Google Play)](https://support.google.com/googleplay/android-developer/answer/9859654)
+
+# How to Reply to App Review: Templates, Resubmitting and Appeals
+
+Source: https://preflightpass.dev/guides/reply-to-app-review
+
+To reply to an App Store rejection, open the App Review section of your app in App Store Connect and use Reply to App Review on the rejection message. Reply when the fix doesn't need a new build: missing information, a broken demo account, a misunderstanding. If you changed code, upload the new build and resubmit instead, with a short note on what you fixed.
+
+## Reply or resubmit
+
+Apple's own guidance draws the line like this:
+
+| Situation | What to do |
+| --- | --- |
+| App Review asked for more information and nothing else is wrong | Reply in App Store Connect. No new build. |
+| You fixed it with metadata or a server change, like reactivating the demo account | Make the change, then reply. |
+| You were offered a Bug Fix Submission and want to accept | Reply to accept it. |
+| The rejection is about the build and you fixed the code | Upload the new build and resubmit. |
+| You think the reviewer got it wrong after you've replied | Appeal to the App Review Board. |
+
+Two details matter here. Resubmitting starts a new review, and after that App Review can't reply to the old message thread. And if you resubmit while an appeal is open, the appeal is closed. Pick one path at a time.
+
+## How to write a Resolution Center reply
+
+The Resolution Center is now the App Review page in App Store Connect, but the message thread works the same way. A specialist familiar with your app reads your reply, so write for someone who has seen the app once and has a queue behind you.
+
+- Open with the guideline number from the rejection so the reviewer can match it.
+- Say what you changed or what they missed, in one or two lines.
+- Give exact steps: which screen, which button, which account.
+- Attach a screenshot or a screen recording if the feature is hard to reach.
+- Keep one topic per reply. If they cited two guidelines, answer both in the same message, in order.
+
+Apple asks you to be specific about what you're asking and to add context if you believe the app was misunderstood. If you need more help after their reply, you can ask for a phone call in the same thread. Include your time zone and confirm your contact details in App Review Information first. Apple says calls are typically completed within three to five business days.
+
+## Reply templates for app rejections
+
+Swap every bracket for your own details. Delete anything that isn't true for your app.
+
+### Crash fixed, new build submitted
+
+```
+Hello App Review team,
+
+Thank you for the report under Guideline 2.1.
+
+Cause: [one line, e.g. the app crashed on launch on iPad because of a missing config value]
+Fix: [one line on what changed]
+
+We tested the fix in a release build on [device] running [iOS version].
+The new build, [version (build)], has been submitted for review.
+```
+
+### Demo account didn't work
+
+```
+Hello App Review team,
+
+Sorry the demo account didn't work during your review. It's now active:
+
+Username: [email]
+Password: [password]
+
+The account has no two-factor authentication or email verification, and
+sample data is already loaded. We've also updated App Review Information
+with these details. No new build is needed for this fix.
+```
+
+### Feature clarification or Guideline 4.3 differences
+
+```
+Hello App Review team,
+
+Thank you for the review under Guideline [4.3 / 4.2 / other].
+
+[App name] is [one sentence on what it does and who it's for].
+The features that set it apart:
+1. [Feature]: [where to find it, e.g. Home > Plan]
+2. [Feature]: [where to find it]
+3. [Feature]: [where to find it]
+
+We've attached a short screen recording showing these from launch.
+We don't publish other apps built from the same code or template.
+```
+
+The last line only belongs there if it's true. The [Guideline 4.3 guide](/guides/app-store-guideline-4-3-spam) covers what to change when the app does share a template.
+
+### Disagreeing politely
+
+```
+Hello App Review team,
+
+Thank you for the review. We'd like to clarify how the app meets
+Guideline [number]:
+
+- The guideline asks for [requirement, quoted or paraphrased].
+- In the app, [how the app meets it, with the screen and steps].
+
+Could you let us know if we've misunderstood the concern? We're
+happy to change anything that's still unclear.
+```
+
+### Answering a request for information
+
+```
+Hello App Review team,
+
+Here is the information you asked for:
+
+1. [Question 1 from Apple]: [answer]
+2. [Question 2 from Apple]: [answer]
+
+[If documents were requested:] We've attached [document] to
+App Review Information.
+```
+
+## App Review Board appeal process
+
+If you've replied and still think the rejection is wrong, you can appeal. Apple says to reply to the rejection in App Store Connect first and only appeal if that clarification doesn't settle it.
+
+1. Go to Apple's appeal form at [developer.apple.com/contact/app-store/?topic=appeal](https://developer.apple.com/contact/app-store/?topic=appeal).
+2. Cite the specific guideline and explain point by point how the app meets it.
+3. Include only information relevant to the rejection.
+4. Wait for the App Review Board's message in App Store Connect. They may ask for more information or schedule a call.
+
+Apple allows one appeal per rejected app, and asks you to cover every cited guideline in that one appeal. Don't appeal a request for information, a status question or an expedite request, and don't appeal after you've already fixed and resubmitted. Apple's own example of a weak appeal is "This app is important to my business and shouldn't have been rejected." A complete appeal doesn't guarantee the decision changes.
+
+## Google Play appeals
+
+Google Play has no reply thread like Apple's. When an update is rejected, Google's help pages say you can fix the issue and resubmit, or submit an appeal. The appeal link is in the rejection email and on the [Google Play removal and appeals page](https://support.google.com/googleplay/android-developer/answer/2477981). Google allows one appeal per enforcement action and responds to appeals only in Chinese, English, Japanese and Korean. Explain which policy was cited and why your app complies, using the same structure as an Apple appeal. If the rejection was right, fix it in every track, not only production, before you resubmit. The [Google Play rejection guide](/google-play-rejection) lists the common causes.
+
+## What not to do
+
+- Don't resubmit the same build without changes and hope for another reviewer. Apple says resubmitting with unresolved issues delays review and gets the same result.
+- Don't use the reply field to appeal or to ask for an expedited review. Apple has separate forms for both.
+- Don't argue about other apps on the store. Apple won't discuss other developers' apps.
+- Don't send long, emotional messages. A reviewer can act on steps and evidence.
+- Don't promise a fix in a future version unless Apple offered a Bug Fix Submission.
+
+If you're still waiting on a first review, see [App Store and Google Play review times](/guides/app-review-time). For the full list of what to set up before the next submission, see the [Expo submission checklist](/guides/expo-app-store-submission-checklist), and for the most common Apple rejections, the [App Store rejection guide](/app-store-rejection).
+
+PreflightPass is a free MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Paste a rejection into `explain_rejection` and it maps the message to the guideline, suggests a fix, drafts a reply and keeps a case history for the app. `review_packet` drafts review notes and a demo account checklist for the resubmission.
+
+## Official sources
+
+- [Contact App Review for help with a submission](https://developer.apple.com/help/app-review/after-submitting-for-review/contact-app-review)
+- [Track a submission's review status: when to resubmit](https://developer.apple.com/help/app-review/after-submitting-for-review/review-status)
+- [Appeal to the App Review Board](https://developer.apple.com/help/app-review/after-submitting-for-review/appeal-to-the-app-review-board)
+- [My app has been removed from Google Play](https://support.google.com/googleplay/android-developer/answer/2477981)
+
+# Expo App Store Submission Checklist for EAS Build and EAS Submit
+
+Source: https://preflightpass.dev/guides/expo-app-store-submission-checklist
+
+Before you run `eas submit`, check four places: app.json, eas.json, App Store Connect and Play Console. A build number that didn't change, an environment variable the production build never got, or a store form left half done can each stop a release. This checklist walks through each in the order you'll meet them, then ends with a list you can tick off.
+
+## 1. app.json fields for the App Store and Google Play
+
+These are the config keys the stores read. Expo's app config reference documents each one.
+
+| Key | What it does | What to check |
+| --- | --- | --- |
+| `version` | User-facing version (CFBundleShortVersionString on iOS, versionName on Android) | Bump it for each store release |
+| `ios.bundleIdentifier` | The app's ID on Apple's side | Matches the App ID in App Store Connect exactly |
+| `ios.buildNumber` | CFBundleVersion | Higher than the last uploaded build, unless EAS manages it remotely |
+| `android.package` | The app's ID on Google Play | Matches the app in Play Console. It can't change after the first upload. |
+| `android.versionCode` | Integer build version | Higher than the last uploaded bundle, unless EAS manages it remotely |
+| `ios.infoPlist` | Extra Info.plist entries | Every permission the app uses has a purpose string that says what it's for |
+| `ios.privacyManifests` | Entries for PrivacyInfo.xcprivacy | Required reason APIs your code uses are declared |
+| `ios.config.usesNonExemptEncryption` | Sets ITSAppUsesNonExemptEncryption | Set it once you know your encryption answer, so each build carries it |
+
+A minimal production block looks like this:
+
+```json
+{
+  "expo": {
+    "name": "Your App",
+    "version": "1.2.0",
+    "ios": {
+      "bundleIdentifier": "com.yourcompany.yourapp",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take a photo of a receipt to add it to an expense."
+      }
+    },
+    "android": {
+      "package": "com.yourcompany.yourapp"
+    }
+  }
+}
+```
+
+Only set `usesNonExemptEncryption` to false if your app uses no encryption or only encryption that's exempt under Apple's export compliance rules. Expo defaults `supportsTablet` to false. If you set it to true, the reviewer may test on iPad, so test there yourself.
+
+## 2. eas.json production profile and environment variables
+
+Two settings prevent most build-side surprises: remote versioning and a named environment.
+
+```json
+{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "production": {
+      "environment": "production",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": { "ascAppId": "1234567890" },
+      "android": { "track": "internal" }
+    }
+  }
+}
+```
+
+With `appVersionSource` set to `remote`, EAS stores `ios.buildNumber` and `android.versionCode` and `autoIncrement` bumps them on every production build. Expo's docs say the values in app config are then ignored, so you can remove them. `ascAppId` is the Apple ID shown under App Information in App Store Connect.
+
+The `environment` field tells EAS Build which set of EAS environment variables to load. A value that only lives in your local `.env` file won't reach the cloud build. Create it in EAS:
+
+```bash
+eas env:set --name EXPO_PUBLIC_API_URL --value https://api.example.com --environment production --visibility plaintext
+```
+
+A missing variable in the release build is one of the causes of a Guideline 2.1 crash on launch. See the [2.1 guide](/guides/app-store-guideline-2-1-app-completeness).
+
+## 3. EAS build and EAS submit commands
+
+```bash
+npm install --global eas-cli && eas login
+
+eas build --platform ios --profile production
+eas build --platform android --profile production
+
+eas submit --platform ios
+eas submit --platform android
+```
+
+You can also pass `--auto-submit` to `eas build` to hand the finished build to EAS Submit. On iOS, the build shows up in TestFlight after processing. `eas submit` uploads it; it doesn't send it for review. You still select the build on the app version in App Store Connect and submit it for review there. On Android, the production profile produces an `.aab`, which is what Play needs. Expo's docs say a first `eas submit` creates the first release on the internal testing track, and the app stays in draft until the store listing and setup tasks are done. EAS Submit needs a Google service account key uploaded to your Expo project for Android.
+
+Install the TestFlight or internal testing build on a real device and go through every main screen before you submit for review.
+
+## 4. App Store Connect before you submit for review
+
+- App Privacy answers match what the app and its SDKs collect.
+- Age rating questionnaire is complete.
+- Privacy policy URL and support URL work and load without a login.
+- Screenshots come from the current build and show real content.
+- App Review Information has a contact, a demo account if sign-in is required, and notes for anything a reviewer can't find alone.
+- In-app purchases are attached to this version if the app sells anything.
+- Export compliance is answered, by the Info.plist key or in App Store Connect.
+
+Apple says missing review information can delay review or lead to a rejection.
+
+## 5. Play Console before you send for review
+
+- App content: privacy policy, ads declaration, app access, content rating, target audience and Data safety are all complete, with nothing under Needs attention.
+- App access has working test credentials if any part of the app is behind a login.
+- Sensitive permission declarations are filled in if you request permissions Google treats as high risk.
+- New personal accounts created after November 13, 2023 need a closed test with at least 12 testers opted in for at least 14 days before applying for production access. See [Google Play production access](/guides/google-play-production-access).
+- The Data safety form matches your SDKs, not only your own code. See the [Data safety guide](/guides/google-play-data-safety).
+
+## Expo app store submission checklist
+
+- [ ] `version` bumped for this release
+- [ ] `ios.bundleIdentifier` and `android.package` match the store records
+- [ ] Build numbers increase, or `appVersionSource` is `remote` with `autoIncrement`
+- [ ] Every permission in `ios.infoPlist` has a specific purpose string
+- [ ] `ios.privacyManifests` covers required reason APIs your code uses
+- [ ] `ios.config.usesNonExemptEncryption` set to the right answer
+- [ ] Production profile has `"environment": "production"` and every variable exists in EAS
+- [ ] Release build tested on a real iPhone and Android device
+- [ ] No placeholder text, test accounts or localhost URLs left in the app
+- [ ] Demo account works, has no 2FA and has sample data
+- [ ] App Privacy and Data safety answers match the SDKs in the build
+- [ ] Age rating and content rating questionnaires done
+- [ ] Privacy policy reachable in the app and on the listing
+- [ ] App Review notes and Play App access instructions written
+- [ ] In-app purchases attached and reachable from the paywall
+- [ ] Closed test complete and production access granted (new personal Play accounts)
+
+For the rejection reasons themselves, see [React Native App Store rejections](/react-native-app-store-rejection). For timing, read [App Store and Google Play review times](/guides/app-review-time), and if a rejection comes back anyway, [how to reply to App Review](/guides/reply-to-app-review).
+
+PreflightPass is a free MCP server that runs locally next to your Expo project. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs 37 rule checks against your config and code, `privacy_forms` drafts App Privacy and Data safety answers from your SDKs, `check_listing` reviews your store listing, and `mock_review` rehearses the reviewer's first minute in your app.
+
+## Official sources
+
+- [Expo app config reference](https://docs.expo.dev/versions/latest/config/app/)
+- [Submit to the Apple App Store with EAS Submit](https://docs.expo.dev/submit/ios/)
+- [Submit to the Google Play Store with EAS Submit](https://docs.expo.dev/submit/android/)
+- [App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465)

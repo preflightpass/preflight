@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Generated App Rejected? Fix Vibe Coded Apps</title>
+<meta name="description" content="Built your app with Cursor, Bolt or Lovable and got rejected? The gaps generated Expo apps leave, from missing env vars to exposed keys.">
+<link rel="canonical" href="https://preflightpass.dev/guides/ai-generated-app-rejected">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AI-Generated App Rejected? Fix Vibe Coded Apps">
+<meta property="og:description" content="Built your app with Cursor, Bolt or Lovable and got rejected? The gaps generated Expo apps leave, from missing env vars to exposed keys.">
+<meta property="og:url" content="https://preflightpass.dev/guides/ai-generated-app-rejected">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI-Generated App Rejected? Fix Vibe Coded Apps">
+<meta name="twitter:description" content="Built your app with Cursor, Bolt or Lovable and got rejected? The gaps generated Expo apps leave, from missing env vars to exposed keys.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"AI-built apps","item":"https://preflightpass.dev/guides/ai-generated-app-rejected"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/ai-generated-app-rejected#article","headline":"AI-Generated App Rejected by the App Store? The Gaps Vibe Coded Apps Leave","description":"Built your app with Cursor, Bolt or Lovable and got rejected? The gaps generated Expo apps leave, from missing env vars to exposed keys.","url":"https://preflightpass.dev/guides/ai-generated-app-rejected","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/ai-generated-app-rejected"},"datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Both stores"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" aria-current="page" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<p class="crumbs"><a href="/guides">Guides</a> / Both</p>
+<div class="article-head"><h1>AI-Generated App Rejected by the App Store? The Gaps Vibe Coded Apps Leave</h1><p class="article-meta">Last verified 18 December 2026. Expo apps built with AI code generators, iOS and Android.</p></div>
+</div></div><div class="wrap">
+<div class="article">
+  <article class="prose"><p>An AI-generated app gets rejected under the same guidelines as any other app, because Apple and Google review the app you submit, whatever tool wrote it. What changes is where the gaps are. Code generators like Cursor, Bolt and Lovable aim at a working preview or dev build, so the problems show up in the release build, the store listing and the privacy rules a preview never exercises.</p>
+<h2 id="why-a-vibe-coded-app-passes-in-preview-and-fails-review">Why a vibe coded app passes in preview and fails review</h2>
+<p>A preview runs with your local <code>.env</code> and your test account. The reviewer gets a production build on a real device and signs in with the account in your review notes. Each section below is a gap between the two.</p>
+<h2 id="4-3-spam-the-app-looks-like-a-template">4.3 spam: the app looks like a template</h2>
+<p>Ask for "a habit tracker" and you get the layout and wording everyone else asking got. Guideline 4.3(b) says Apple won't accept apps that are "indistinguishable from what's already widely available" in saturated categories unless they offer a meaningfully different experience.</p>
+<p>Put the one feature that sets your app apart on the first screen, rewrite the generated copy, and rebuild the first screenshots around that feature. The full fix is in <a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 spam</a>.</p>
+<h2 id="2-1-crash-on-launch-from-missing-environment-variables">2.1 crash on launch from missing environment variables</h2>
+<p>Guideline 2.1(a) says Apple will "reject incomplete app bundles and binaries that crash or exhibit obvious technical problems". A frequent cause in generated Expo apps: the API URL or Supabase key lives in a local <code>.env</code> file. Expo's docs point out that <code>.env</code> files are usually not committed, so they aren't available to EAS Build on a remote server. The release build starts with <code>undefined</code> and the first network call fails.</p>
+<p>Set the values for the production environment in EAS (<code>eas env:create</code>), and fail loudly when one is missing instead of crashing later:</p>
+<pre><code>// lib/config.ts
+const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+if (!apiUrl) {
+  throw new Error('EXPO_PUBLIC_API_URL is not set for this build');
+}
+
+export const config = { apiUrl };</code></pre>
+<p>Reference each variable as <code>process.env.EXPO_PUBLIC_NAME</code> with dot notation. Expo only inlines that exact form; destructuring from <code>process.env</code> doesn't work. Test a production build from TestFlight on a real device before you submit. More in <a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 app completeness</a>.</p>
+<h2 id="placeholder-content-left-from-the-scaffold">Placeholder content left from the scaffold</h2>
+<p>The same guideline says "placeholder text, empty websites, and other temporary content should be scrubbed before submission." Generated projects tend to carry sample users, "Lorem ipsum", "Coming soon" tabs and a privacy policy URL that goes nowhere.</p>
+<h2 id="hardcoded-premium-flags">Hardcoded premium flags</h2>
+<p>Generated code often unlocks premium with something like <code>const isPro = true</code> to make testing easy. If that ships, the reviewer never sees the paywall. Guideline 2.1(b) requires in-app purchases to be "visible to the reviewer and functional", and 3.1.1 says paid features must be unlocked through in-app purchase. Read the entitlement from your purchase library or backend, and remove any debug unlock before the production build.</p>
+<h2 id="exposed-api-keys-in-the-bundle">Exposed API keys in the bundle</h2>
+<p>Expo's documentation warns that <code>EXPO_PUBLIC_</code> variables "will be visible in plain-text in your compiled application." A generated app that calls OpenAI directly from the client usually puts a key starting with <code>sk-</code> in one of those variables or in the source. Anyone with the app binary can pull it out and spend on your account.</p>
+<p>No guideline names this, but fix it anyway: move the call to your own server, keep the key there, and rotate the one that shipped.</p>
+<pre><code>grep -rnE "sk-[A-Za-z0-9_-]{20,}|sk_live_|service_role" app src components lib --include=*.{ts,tsx,js,jsx}</code></pre>
+<h2 id="missing-account-deletion">Missing account deletion</h2>
+<p>If people can create an account in your app, Apple's guideline 5.1.1(v) says you "must also offer account deletion within the app." Google Play's User Data policy has the same requirement and adds a web link where people can request deletion, which you enter in the Data safety form. Generated auth flows usually include sign up and sign out, and stop there. See <a href="/guides/app-store-guideline-5-1-1-v-account-deletion">Guideline 5.1.1(v) account deletion</a>.</p>
+<h2 id="ai-consent-under-guideline-5-1-2">AI consent under guideline 5.1.2</h2>
+<p>Since November 2025, guideline 5.1.2(i) says you must disclose where personal data is shared with third parties, "including with third-party AI", and get explicit permission first. Sending prompts or photos to a provider with no consent screen falls under it. The consent screen and code are in <a href="/guides/app-store-guideline-5-1-2-data-use-sharing">Guideline 5.1.2 data use and sharing</a>.</p>
+<h2 id="vague-purpose-strings">Vague purpose strings</h2>
+<p>Generated configs keep defaults like "Allow $(PRODUCT_NAME) to access your camera". Guideline 5.1.1(ii) asks for purpose strings that describe your use of the data completely. Write what the app does with it, in <code>ios.infoPlist</code> or the library's config plugin. If App Store Connect emails you ITMS-90683, see <a href="/guides/app-store-itms-91061-90683">ITMS-91061 and ITMS-90683</a>.</p>
+<h2 id="checks-before-you-submit-an-ai-built-app">Checks before you submit an AI-built app</h2>
+<ul class="checklist"><li>A production build installed from TestFlight or an internal testing track opens and loads data on a real device.</li><li>Every <code>EXPO_PUBLIC_</code> variable has a value in the production environment.</li><li>No secret keys in the source or in <code>EXPO_PUBLIC_</code> variables.</li><li>No lorem ipsum, TODO, sample users, coming soon tabs or <code>localhost</code> URLs.</li><li>The paywall appears for a new account, and purchases work in the sandbox.</li><li>Account deletion is reachable from Settings.</li><li>AI features ask for consent before the first request.</li><li>Each purpose string says what the app does with the data.</li><li>The first screen after sign-in shows what makes the app different.</li><li>The review notes include a demo account with data already loaded.</li></ul>
+<pre><code>grep -rniE "lorem|ipsum|todo|coming soon|isPro *= *true|localhost|127\.0\.0\.1" app src components lib --include=*.{ts,tsx,js,jsx}</code></pre>
+<p>For the wider list of App Store and Google Play rejections, see <a href="/app-store-rejection">App Store rejection</a> and <a href="/react-native-app-store-rejection">React Native App Store rejection</a>.</p>
+<h2 id="check-it-with-preflightpass">Check it with PreflightPass</h2>
+<p>PreflightPass is a free MCP server that runs locally in the same AI assistant you build with. Install it with <code>claude mcp add preflight -- npx -y preflight-dev-mcp</code>. <code>scan_project</code> runs rules for these gaps, including <code>exposed-secrets</code>, <code>hardcoded-unlock</code>, <code>placeholder-content</code>, <code>dev-urls</code>, <code>account-deletion</code>, <code>ai-data-consent</code>, <code>ios-purpose-strings</code> and <code>review-demo-account</code>. <code>mock_review</code> gives your assistant a reviewer's brief and rubric to test the app against, and <code>review_packet</code> drafts the review notes, demo account details, a checklist and a recording script.</p>
+<h2 id="official-sources">Official sources</h2>
+<ul><li><a href="https://developer.apple.com/app-store/review/guidelines/">App Review Guidelines</a></li><li><a href="https://docs.expo.dev/guides/environment-variables/">Environment variables in Expo</a></li><li><a href="https://docs.expo.dev/eas/environment-variables/">Environment variables in EAS</a></li><li><a href="https://support.google.com/googleplay/android-developer/answer/13327111">Google Play account deletion requirements</a></li></ul></article>
+  <aside class="rail">
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>PreflightPass checks for exposed secrets, hardcoded premium unlocks, placeholder content, dev URLs, missing account deletion and missing AI consent before you submit.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-review-time">Review times</a></li><li><a href="/guides/reply-to-app-review">Reply to review</a></li><li><a href="/guides/expo-app-store-submission-checklist">Expo checklist</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
+  </aside>
+</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

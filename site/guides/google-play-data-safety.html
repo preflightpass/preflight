@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Google Play Data safety form rejected: match what your SDKs collect | PreflightPass</title>
+<title>Google Play Data Safety Form Rejected: How to Fix It</title>
 <meta name="description" content="Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.">
 <link rel="canonical" href="https://preflightpass.dev/guides/google-play-data-safety">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="Google Play Data safety form rejected: match what your SDKs collect | PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Google Play Data Safety Form Rejected: How to Fix It">
 <meta property="og:description" content="Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.">
 <meta property="og:url" content="https://preflightpass.dev/guides/google-play-data-safety">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Google Play Data Safety Form Rejected: How to Fix It">
+<meta name="twitter:description" content="Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 <link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"Google Play","item":"https://preflightpass.dev/google-play-rejection"},{"@type":"ListItem","position":4,"name":"Data safety form rejected","item":"https://preflightpass.dev/guides/google-play-data-safety"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/google-play-data-safety#article","headline":"Google Play Data safety form rejected: match what your SDKs collect","description":"Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.","url":"https://preflightpass.dev/guides/google-play-data-safety","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/google-play-data-safety"},"datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Google Play"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,30 +38,30 @@
 <a href="/#tested">Tested</a>
 <a href="/guides" aria-current="page" class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
-<a class="btn btn-amber" href="/#install">Install free</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
 </nav></div></header>
 
 <main id="main"><div class="page-sky"><div class="wrap">
-<p class="crumbs"><a href="/guides">Guides</a> / Google Play</p>
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/google-play-rejection">Google Play</a></p>
 <div class="article-head"><h1>Google Play Data safety form rejected: match what your SDKs collect</h1><p class="article-meta">Last verified 15 December 2026. All apps on Google Play.</p></div>
 </div></div><div class="wrap">
 <div class="article">
-  <article class="prose"><p>Google Play's Data safety section is the form in Play Console where you describe what data your app collects and shares. Google shows it on your store listing. A rejection or policy warning about it usually means Google found data leaving your app that the form doesn't mention, or the form is missing something required, such as a privacy policy.</p>
+  <article class="prose"><p>The Data safety section is the form in Play Console where you describe what data your app collects and shares, and Google shows it on your store listing. A rejection or policy warning about it usually means Google saw data leaving your app that the form doesn't mention, or the form is missing something required, such as a privacy policy.</p>
 <h2 id="what-the-warning-looks-like">What the warning looks like</h2>
 <p>In Play Console you'll see a policy status or email mentioning "User Data policy" and "Data safety section", often saying the declaration is inaccurate or incomplete. Sometimes Google names the data type, for example "Device or other IDs" or "Approximate location", and sometimes the SDK that collected it.</p>
 <h2 id="who-has-to-fill-it-in">Who has to fill it in</h2>
-<p>Every app on Google Play, including closed, open and production testing tracks. Apps only on internal testing are exempt. Even an app that collects nothing has to complete the form and add a privacy policy link.</p>
+<p>Every app on Google Play, including apps on closed, open and production testing tracks. Apps that are only on internal testing are exempt. An app that collects nothing still has to complete the form and add a privacy policy link.</p>
 <h2 id="collected-or-shared">Collected or shared?</h2>
 <div class="table-wrap"><table><thead><tr><th>Term</th><th>Counts</th><th>Doesn't count</th></tr></thead><tbody><tr><td><strong>Collected</strong></td><td>Data sent off the device by your code, an SDK, or a WebView your app controls</td><td>Data processed only on the device; data end-to-end encrypted so you can't read it</td></tr><tr><td><strong>Shared</strong></td><td>Data passed to a third party, including another app on the device</td><td>Transfers to a service provider working only for you; legally required transfers; transfers the user starts or agrees to; fully anonymized data</td></tr></tbody></table></div>
-<p>Data that is only held in memory to answer a request and then thrown away can be declared as processed ephemerally. You still list it in the form, but Google doesn't show it in the public section. Using it for ads or profiles rules that out.</p>
+<p>Data held in memory only to answer a request and then thrown away can be declared as processed ephemerally. You still list it in the form, but Google leaves it out of the public section. If you use it for ads or profiles, it no longer qualifies.</p>
 <h2 id="sdks-are-your-responsibility">SDKs are your responsibility</h2>
-<p>You have to declare data that SDKs in your app collect or share. This is where most mismatches come from:</p>
+<p>You have to declare the data that SDKs in your app collect or share. Typical examples:</p>
 <div class="table-wrap"><table><thead><tr><th>SDK</th><th>Data it commonly collects</th></tr></thead><tbody><tr><td>Firebase Analytics / Google Analytics</td><td>App interactions, device or other IDs</td></tr><tr><td>Crashlytics, Sentry, Bugsnag</td><td>Crash logs, diagnostics, device IDs</td></tr><tr><td>AdMob and other ad networks</td><td>Device or other IDs (advertising ID), approximate location, app interactions</td></tr><tr><td>RevenueCat</td><td>Purchase history, user IDs</td></tr><tr><td>Expo Notifications (via Firebase Cloud Messaging)</td><td>Device or other IDs (push token)</td></tr><tr><td>AI APIs you call with user text or photos</td><td>Messages, photos, or other user content</td></tr></tbody></table></div>
 <p>Check each SDK's own Data safety guidance. Google Play's SDK Index links to many of them.</p>
 <h2 id="fix-it-step-by-step">Fix it step by step</h2>
-<ol start="1"><li><strong>List every SDK in the app.</strong> Look at <code>package.json</code> and anything that adds native code. Don't forget analytics added by a template.</li><li><strong>Look up what each one collects</strong> in its Data safety documentation.</li><li><strong>Add your own data.</strong> Account email, name, photos uploaded, messages sent to your server or to an AI API.</li><li><strong>Fill in purposes honestly.</strong> App functionality, analytics, advertising, fraud prevention, account management.</li><li><strong>Answer the security questions.</strong> Is data encrypted in transit (HTTPS: yes)? Can people request deletion? If your app has accounts, it should offer deletion in the app and through a web link.</li><li><strong>Check the advertising ID declaration.</strong> If you target Android 13 or higher and use the advertising ID, the <code>AD_ID</code> permission and your Data safety answers must match.</li><li><strong>Submit the form</strong> and then send the app for review again if an update was rejected.</li></ol>
+<ol start="1"><li><strong>List every SDK in the app.</strong> Go through <code>package.json</code> and anything that adds native code, including analytics that came with a template.</li><li><strong>Look up what each one collects</strong> in its Data safety documentation.</li><li><strong>Add your own data</strong>: account email, name, uploaded photos, messages sent to your server or to an AI API.</li><li><strong>Fill in the purposes accurately</strong>: app functionality, analytics, advertising, fraud prevention, account management.</li><li><strong>Answer the security questions.</strong> Is data encrypted in transit? With HTTPS, yes. Can people request deletion? If your app has accounts, it should offer deletion in the app and through a web link.</li><li><strong>Check the advertising ID declaration.</strong> If you target Android 13 or higher and use the advertising ID, the <code>AD_ID</code> permission and your Data safety answers must match.</li><li><strong>Submit the form</strong>, then send the app for review again if an update was rejected.</li></ol>
 <h2 id="remove-what-you-don-t-use">Remove what you don't use</h2>
-<p>The simplest fix for an SDK you don't need is to remove it. Unused analytics or ad SDKs left in from a template make the form longer and the review harder.</p>
+<p>If you don't need an SDK, removing it is the easiest fix. Unused analytics or ad SDKs left over from a template make the form longer and the review harder.</p>
 <pre><code>npx expo install --check     # see outdated or unused packages
 npm ls --depth=0             # list what is actually installed</code></pre>
 <h2 id="checklist">Checklist</h2>
@@ -60,13 +70,14 @@ npm ls --depth=0             # list what is actually installed</code></pre>
 <ul><li><a href="https://support.google.com/googleplay/android-developer/answer/10787469">Provide information for Google Play's Data safety section</a></li></ul></article>
   <aside class="rail">
     <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan lists the SDKs in your app that collect data, so your Data safety form matches.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
-    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/google-play-production-access">Production access denied</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/google-play-rejection">Google Play rejection: all reasons and fixes</a></li><li><a href="/guides/google-play-production-access">Production access denied</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li><li><a href="/guides/google-play-app-removed-suspended">Removed or suspended</a></li><li><a href="/guides/google-play-prominent-disclosure">Prominent disclosure</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
   </aside>
 </div>
 </div></main>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>

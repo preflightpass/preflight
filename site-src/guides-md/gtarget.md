@@ -1,4 +1,4 @@
-Google Play only accepts apps that target a recent version of Android. If your app's target API level is too low, Play Console blocks the release with an error, or warns that your app will stop reaching new users. This guide covers the current requirement and how to meet it in Expo and React Native.
+Google Play only accepts apps that target a recent version of Android. If your target API level is too low, Play Console blocks the release with an error or warns that your app will stop reaching new users. Below is the current requirement and how to meet it in Expo and bare React Native.
 
 ## What the error looks like
 
@@ -15,7 +15,7 @@ When you upload a build, Play Console says your app currently targets API level 
 
 Apps that target API 34 or lower are only offered to people whose devices run that Android version or older. Your current users keep the app, but new users on newer phones won't find it.
 
-Google lets you request an extension to 1 November 2026 through Play Console.
+Play Console offered an extension until 1 November 2026. That date has passed, so updates now have to target API level 36.
 
 ## Fix it in Expo
 
@@ -51,15 +51,15 @@ buildscript {
 }
 ```
 
-Upgrading React Native itself is safer than only raising the number. The React Native Upgrade Helper shows the file changes between versions.
+Bumping the number alone is riskier than upgrading React Native itself. The React Native Upgrade Helper shows the file changes between versions.
 
 ## What changes when you target a newer Android
 
-Raising the target turns on newer Android behaviour for your app. Test these after the upgrade:
+Raising the target turns on newer Android behavior for your app. Test these after the upgrade:
 
-- **Edge-to-edge.** Android 16 shows apps edge-to-edge with no way to opt out. Check that headers and bottom buttons aren't hidden behind system bars. Use safe-area insets.
-- **Permissions and background work.** Check notifications, foreground services, exact alarms and photo access on a real device.
-- **Libraries.** Old native libraries may not build with the new SDK. Update them first.
+- **Edge-to-edge.** Android 16 draws apps edge-to-edge and you can't opt out. Use safe-area insets and check that headers and bottom buttons don't sit behind the system bars.
+- **Permissions and background work.** Try notifications, foreground services, exact alarms and photo access on a real device.
+- **Libraries.** Old native libraries may not build with the new SDK, so update them first.
 
 ## Checklist
 

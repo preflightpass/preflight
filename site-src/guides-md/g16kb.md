@@ -1,4 +1,4 @@
-Newer Android devices can use a 16 KB memory page size instead of the old 4 KB. Apps with native code have to be built for it. Google Play shows a warning when an app bundle isn't compatible, and Google's documentation says that from 1 February 2027, updates that don't support 16 KB page sizes can't be released.
+Newer Android devices can use a 16 KB memory page size instead of the old 4 KB, and apps with native code have to be built for it. Google Play shows a warning when an app bundle isn't compatible. Google's documentation says that from 1 February 2027, updates that don't support 16 KB page sizes can't be released.
 
 ## What the warning looks like
 
@@ -6,7 +6,7 @@ In Play Console, the App bundle explorer or the release page says your app doesn
 
 ## Who is affected
 
-Apps that include native code, meaning `.so` libraries. That covers almost every React Native and Expo app, because React Native itself and many popular libraries ship native code. Apps written only in Java or Kotlin, with no native libraries, already work.
+Any app that includes native code, meaning `.so` libraries. That covers almost every React Native and Expo app, because React Native itself and many popular libraries ship native code. Apps written only in Java or Kotlin, with no native libraries, already work.
 
 Google's requirement applies to apps targeting Android 15 (API level 35) and higher, on 64-bit devices.
 
@@ -19,12 +19,12 @@ Google's requirement applies to apps targeting Android 15 (API level 35) and hig
 | Android Gradle Plugin | 8.5.1 or higher |
 | NDK | r28 or higher builds 16 KB aligned by default |
 
-Third-party libraries with their own native code also have to be rebuilt by their authors. One old library is enough to fail the check.
+Third-party libraries with their own native code also have to be rebuilt by their authors, and one old library is enough to fail the check.
 
 ## Fix it in Expo
 
 1. **Upgrade** to Expo SDK 53 (53.0.14 or newer) or later: `npx expo install expo@latest`, then `npx expo install --fix`.
-2. **Update native libraries.** `npx expo install --fix` updates Expo-managed ones. Check others on npm or GitHub for a 16 KB release.
+2. **Update native libraries.** `npx expo install --fix` updates the Expo-managed ones. For the rest, look on npm or GitHub for a release with 16 KB support.
 3. **Rebuild** with EAS and upload the new bundle.
 
 ## Check your build yourself
@@ -33,21 +33,21 @@ Before uploading, check the APK or app bundle:
 
 - **Android Studio:** Build > Analyze APK, open the `lib` folder, and look at the Alignment column. Misaligned `.so` files are flagged.
 - **Command line:** `zipalign -v -c -P 16 4 your-app.apk` should end with "Verification successful".
-- **On a device or emulator:** use an Android 15+ image with 16 KB pages. `adb shell getconf PAGE_SIZE` should print `16384`. Install your release build and use the main flows.
+- **On a device or emulator:** use an Android 15+ image with 16 KB pages. `adb shell getconf PAGE_SIZE` should print `16384`. Install your release build and run through the main flows.
 
 ```bash
 # Find which native libraries are in your build
 unzip -l app-release.apk | grep "\.so$"
 ```
 
-If one library fails, its file name usually tells you which npm package it came from.
+When a library fails, its file name usually points to the npm package it came from.
 
 ## If a library isn't ready
 
-- Update to the newest version; many added 16 KB support in 2025.
-- Look for an open issue on its GitHub repository about 16 KB.
+- Update to the newest version. Many libraries added 16 KB support in 2025.
+- Look for an open issue about 16 KB on its GitHub repository.
 - Replace it with a maintained alternative if there's no fix.
-- As a last resort for your own native code, rebuild with NDK r28 or add the linker flags Google documents.
+- For your own native code, as a last resort, rebuild with NDK r28 or add the linker flags Google documents.
 
 ## Checklist
 

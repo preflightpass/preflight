@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guideline 4.3 Spam rejection, and how to get past it | PreflightPass</title>
+<title>Guideline 4.3 Spam Rejection: How to Fix It</title>
 <meta name="description" content="What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.">
 <link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-4-3-spam">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="Guideline 4.3 Spam rejection, and how to get past it | PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Guideline 4.3 Spam Rejection: How to Fix It">
 <meta property="og:description" content="What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.">
 <meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-4-3-spam">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guideline 4.3 Spam Rejection: How to Fix It">
+<meta name="twitter:description" content="What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 <link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"App Store","item":"https://preflightpass.dev/app-store-rejection"},{"@type":"ListItem","position":4,"name":"Guideline 4.3 Spam","item":"https://preflightpass.dev/guides/app-store-guideline-4-3-spam"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/app-store-guideline-4-3-spam#article","headline":"Guideline 4.3 Spam rejection, and how to get past it","description":"What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.","url":"https://preflightpass.dev/guides/app-store-guideline-4-3-spam","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/app-store-guideline-4-3-spam"},"datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"App Store"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,46 +38,46 @@
 <a href="/#tested">Tested</a>
 <a href="/guides" aria-current="page" class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
-<a class="btn btn-amber" href="/#install">Install free</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
 </nav></div></header>
 
 <main id="main"><div class="page-sky"><div class="wrap">
-<p class="crumbs"><a href="/guides">Guides</a> / App Store</p>
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/app-store-rejection">Apple</a></p>
 <div class="article-head"><h1>Guideline 4.3 Spam rejection, and how to get past it</h1><p class="article-meta">Last verified 15 December 2026. iOS, iPadOS and other Apple platforms.</p></div>
 </div></div><div class="wrap">
 <div class="article">
-  <article class="prose"><p>A 4.3 rejection means the reviewer decided your app is too similar to apps already on the App Store, or to other apps on your own account. It is about what the app looks like and does, not about the quality of your code. You can get past it, but only by showing the difference clearly. Saying "our app is unique" is not enough.</p>
+  <article class="prose"><p>A 4.3 rejection means the reviewer decided your app is too similar to apps already on the App Store, or to other apps on your own account. It's a judgment about what the app looks like and does; your code quality doesn't come into it. You can get past it, but you have to show the difference. Telling the reviewer "our app is unique" won't do that.</p>
 <h2 id="what-the-rejection-looks-like">What the rejection looks like</h2>
 <p>In App Store Connect, the message starts with a line such as "Guideline 4.3(a) - Design - Spam" or "Guideline 4.3(b) - Design - Spam". The text under it usually says the app shares a similar binary, metadata or concept with apps already submitted, with only minor differences. It rarely names the app it thinks yours resembles.</p>
 <h2 id="what-apple-s-guideline-says">What Apple's guideline says</h2>
 <p>Apple splits 4.3 into two parts:</p>
-<ul><li><strong>4.3(a)</strong> asks developers not to create several Bundle IDs of the same app. Apple's example is a separate map app for every city instead of one app that covers all cities. Variations for different places, teams or schools should be one app with the options inside.</li><li><strong>4.3(b)</strong> asks developers not to submit apps that are indistinguishable from what is already widely available. Apple names dating, flashlight, sound effects, wallpaper, simple timer and fortune telling apps as categories it will only accept if they offer a meaningfully different or improved experience.</li></ul>
-<p>Apple also warns that repeated submissions of low-effort apps can lead to removal from the Apple Developer Program. Treat a 4.3 rejection seriously and don't resubmit the same build hoping for a different reviewer.</p>
+<ul><li>4.3(a) asks developers not to create several Bundle IDs of the same app. Apple's example is a separate map app for every city instead of one app that covers all cities. Variations for different places, teams or schools should be one app with the options inside.</li><li>4.3(b) asks developers not to submit apps that are indistinguishable from what is already widely available. Apple names dating, flashlight, sound effects, wallpaper, simple timer and fortune telling apps as categories it will only accept if they offer a meaningfully different or improved experience.</li></ul>
+<p>Apple also warns that repeated submissions of low-effort apps can lead to removal from the Apple Developer Program. So don't resubmit the same build hoping a different reviewer will let it through.</p>
 <h2 id="the-two-kinds-side-by-side">The two kinds side by side</h2>
 <div class="table-wrap"><table><thead><tr><th></th><th>4.3(a)</th><th>4.3(b)</th></tr></thead><tbody><tr><td>What it means</td><td>Your app duplicates another app, often one of your own</td><td>Your app is in a crowded category and doesn't stand out</td></tr><tr><td>Common triggers</td><td>Several near-identical apps on one account, one template used by many developers, an app rebuilt under a new account</td><td>Dating, fortune telling, wallpaper, sound effects and timer apps; simple apps that do what many others already do</td></tr><tr><td>Main fix</td><td>Remove the duplication: merge apps or change the concept</td><td>Make the difference visible in the first minute, the screenshots and the description</td></tr></tbody></table></div>
 <h2 id="why-ai-built-apps-hit-4-3-more-often">Why AI-built apps hit 4.3 more often</h2>
-<ul><li><strong>Same prompt, same app.</strong> AI tools and templates produce similar layouts, onboarding screens and wording for everyone who asks for "a habit tracker" or "an AI chat app".</li><li><strong>The good part is hidden.</strong> The first screen a reviewer sees is often a generic onboarding flow, so the feature that makes your app different never appears in the first minute.</li><li><strong>Generated metadata.</strong> Screenshots, names and descriptions written by the same tools look like hundreds of other submissions.</li><li><strong>Quick variants.</strong> Building fast makes it tempting to ship several small versions of one idea. That is exactly what 4.3(a) is about.</li></ul>
+<ul><li>AI tools and templates produce similar layouts, onboarding screens and wording for everyone who asks for "a habit tracker" or "an AI chat app".</li><li>The first screen a reviewer sees is often a generic onboarding flow, so the feature that sets your app apart never shows up in the first minute.</li><li>Screenshots, names and descriptions written by the same tools look like hundreds of other submissions.</li><li>Building fast makes it tempting to ship several small versions of one idea, which is what 4.3(a) targets.</li></ul>
 <h2 id="find-the-cause-before-you-change-anything">Find the cause before you change anything</h2>
-<p>Answer these questions honestly. Each "yes" is a likely reason.</p>
+<p>Each "yes" below is a likely reason for the rejection.</p>
 <ul class="checklist"><li>Do you have another app, on this account or one you used before, that does nearly the same thing?</li><li>Did you start from a template, starter kit or app generator that others also use?</li><li>Is your app in one of the categories Apple names, or one with thousands of similar apps?</li><li>Does the first minute after launch show onboarding, a login wall or an empty screen instead of the main feature?</li><li>Do your first two screenshots look like a competitor's?</li><li>Would a stranger reading only your description be unable to say what makes the app different?</li></ul>
 <h2 id="how-to-fix-a-4-3-a-rejection">How to fix a 4.3(a) rejection</h2>
-<ol start="1"><li><strong>Merge near-identical apps.</strong> If you have several versions (for example one per city or per language), combine them into one app and let users choose inside it.</li><li><strong>Remove the extra app from sale</strong> if you keep only one. Leaving duplicates live on the same account can keep triggering the rejection.</li><li><strong>Change the concept, not the paint.</strong> If you used a template, rework the main flow, the copy and the features. New colours and icons alone don't count.</li><li><strong>Don't create a new account to get around it.</strong> Apple can link accounts, and a new account for the same app can make things worse.</li></ol>
+<ol start="1"><li><strong>Merge near-identical apps.</strong> If you have several versions (for example one per city or per language), combine them into one app and let users choose inside it.</li><li><strong>Remove the extra app from sale</strong> if you keep only one. Duplicates left live on the same account can keep triggering the rejection.</li><li><strong>Rework the concept.</strong> If you used a template, change the main flow, the copy and the features. New colors and icons alone don't count.</li><li><strong>Don't create a new account to get around it.</strong> Apple can link accounts, and a new account for the same app can make things worse.</li></ol>
 <h2 id="how-to-fix-a-4-3-b-rejection">How to fix a 4.3(b) rejection</h2>
-<ol start="1"><li><strong>Name what is different in one sentence.</strong> For example: "It builds outfits from photos of clothes you already own." If you can't write that sentence, the reviewer can't either.</li><li><strong>Put that feature in the first minute.</strong> Show it on the first screen after launch, or one tap away. Shorten or remove onboarding.</li><li><strong>Rebuild the first two screenshots</strong> around that feature, with a caption that names it.</li><li><strong>Rewrite the first lines of the description</strong> to say what the app does that others don't. Avoid generic phrases like "the best" or "all-in-one".</li><li><strong>Add real depth if the app is thin.</strong> A stronger core feature helps; unrelated extras (a random camera button, a settings page) do not.</li><li><strong>Brief the reviewer.</strong> Use the review notes to list the distinctive features and where to find them, and attach a short screen recording.</li></ol>
+<ol start="1"><li><strong>Name what is different in one sentence.</strong> For example: "It builds outfits from photos of clothes you already own." If you can't write that sentence, the reviewer can't either.</li><li><strong>Put that feature in the first minute.</strong> Show it on the first screen after launch, or one tap away. Shorten or remove onboarding.</li><li><strong>Rebuild the first two screenshots</strong> around that feature, with a caption that names it.</li><li><strong>Rewrite the first lines of the description</strong> to say what the app does that others don't. Skip phrases like "the best" or "all-in-one".</li><li><strong>Add depth if the app is thin.</strong> A stronger core feature helps. Unrelated extras (a random camera button, a settings page) don't.</li><li><strong>Brief the reviewer.</strong> Use the review notes to list the distinctive features and where to find them, and attach a short screen recording.</li></ol>
 <h2 id="examples-of-different-enough">Examples of "different enough"</h2>
-<div class="table-wrap"><table><thead><tr><th>Weak (likely 4.3)</th><th>Stronger</th></tr></thead><tbody><tr><td>Another AI chat app with a new name and colours</td><td>An AI app that does one specific job, such as turning meeting audio into action items, shown on the first screen</td></tr><tr><td>A daily horoscope app</td><td>A journaling app where astrology is one optional feature, with the journal on the first screen</td></tr><tr><td>A wallpaper app with a generic photo grid</td><td>A wallpaper app that makes wallpapers from the user's own photos and calendar</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Weak (likely 4.3)</th><th>Stronger</th></tr></thead><tbody><tr><td>Another AI chat app with a new name and colors</td><td>An AI app that does one specific job, such as turning meeting audio into action items, shown on the first screen</td></tr><tr><td>A daily horoscope app</td><td>A journaling app where astrology is one optional feature, with the journal on the first screen</td></tr><tr><td>A wallpaper app with a generic photo grid</td><td>A wallpaper app that makes wallpapers from the user's own photos and calendar</td></tr></tbody></table></div>
 <h2 id="review-notes-that-point-at-the-difference">Review notes that point at the difference</h2>
-<p>App Store Connect has a Notes field under App Review Information. Most developers leave it empty. Use it:</p>
+<p>App Store Connect has a Notes field under App Review Information. It's easy to leave empty; for a 4.3 case, fill it in:</p>
 <pre><code>[App name] helps [who] [do what], in one sentence.
 
 What is different from similar apps:
-1. [Feature] – [why no similar app does this]. Find it: [steps].
-2. [Feature] – [why]. Find it: [steps].
+1. [Feature]: [why no similar app does this]. Find it: [steps].
+2. [Feature]: [why]. Find it: [steps].
 
 Demo account: [email] / [password] (sample data already loaded)
 A screen recording of the main flow is attached.</code></pre>
 <h2 id="reply-template-for-the-resolution-center">Reply template for the Resolution Center</h2>
-<p>Quote their sentence, then show what changed and where.</p>
+<p>Quote the reviewer's sentence, then show what changed and where to see it.</p>
 <pre><code>Hello App Review team,
 
 Thank you for the review. You wrote that the app "[quote the sentence from the rejection]".
@@ -85,20 +95,21 @@ Demo account: [email] / [password]
 
 Thank you for your time.</code></pre>
 <h2 id="if-4-3-appears-on-a-resubmission">If 4.3 appears on a resubmission</h2>
-<p>Sometimes a first review rejects an app for other reasons, and 4.3 appears only after you fix them, even though the app didn't change in that way. If that happens, say so politely in your reply, list what changed since the first review, and ask which part of the app raised the concern.</p>
+<p>Sometimes the first review rejects an app for other reasons, and 4.3 shows up only after you fix those, even though nothing changed that would affect similarity. If that happens, say so politely in your reply, list what changed since the first review, and ask which part of the app raised the concern.</p>
 <h2 id="other-ways-to-get-an-answer">Other ways to get an answer</h2>
-<ul><li><strong>Talk to App Review.</strong> Apple runs App Review consultations through its Meet with Apple events. Developers stuck on 4.3 use them to ask what the reviewer saw.</li><li><strong>Appeal to the App Review Board.</strong> Do this only after you have made the app clearly distinct and it is still rejected. Send the same evidence: features, steps and a recording. Appeals that only say "our app is unique" rarely work.</li></ul>
+<ul><li><strong>Talk to App Review.</strong> Apple runs App Review consultations through its Meet with Apple events. Developers stuck on 4.3 use them to ask what the reviewer saw.</li><li><strong>Appeal to the App Review Board.</strong> Do this only after you've made the app distinct and it's still rejected. Send the same evidence: features, steps and a recording. An appeal that only says "our app is unique" rarely works.</li></ul>
 <h2 id="what-not-to-do">What not to do</h2>
-<ul><li>Don't resubmit the same build without changes.</li><li>Don't open a new developer account for the same app.</li><li>Don't add unrelated native features just to look like more of an app.</li><li>Don't argue that other similar apps are already on the store. The reviewer judges your submission.</li></ul></article>
+<ul><li>Don't resubmit the same build without changes.</li><li>Don't open a new developer account for the same app.</li><li>Don't add unrelated native features to look like more of an app.</li><li>Don't argue that similar apps are already on the store. The reviewer judges your submission.</li></ul></article>
   <aside class="rail">
-    <div class="rail-box hud"><h2>Check your app for this</h2><p>Run the free scan to catch the problems that often come with a 4.3, like placeholder content. Pro writes your review notes and a recording script.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
-    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li><li><a href="/guides/app-store-guideline-2-3-accurate-metadata">Guideline 2.3 Accurate Metadata</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan catches problems that often come with a 4.3, like placeholder content, and review_packet drafts notes that point the reviewer to what makes your app different.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection: all reasons and fixes</a></li><li><a href="/guides/app-store-guideline-3-1-2-subscriptions">Guideline 3.1.2 Subscriptions</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li><li><a href="/guides/app-store-guideline-2-3-accurate-metadata">Guideline 2.3 Accurate Metadata</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
   </aside>
 </div>
 </div></main>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>

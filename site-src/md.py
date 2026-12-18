@@ -15,7 +15,9 @@ def conv(md):
             j = i + 1; buf = []
             while not lines[j].startswith('```'): buf.append(lines[j]); j += 1
             out.append('<pre><code>' + html.escape('\n'.join(buf), quote=False) + '</code></pre>'); i = j + 1; continue
-        if L.startswith('### '): out.append('<h3>' + inline(L[4:]) + '</h3>'); i += 1; continue
+        if L.startswith('### '):
+            t = L[4:]; slug = re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
+            out.append(f'<h3 id="{slug}">' + inline(t) + '</h3>'); i += 1; continue
         if L.startswith('## '):
             t = L[3:]; slug = re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
             out.append(f'<h2 id="{slug}">' + inline(t) + '</h2>'); i += 1; continue

@@ -1,11 +1,11 @@
-PreflightPass checks your code without any accounts. Connecting your stores is optional. It lets the readiness report read what's in App Store Connect and Play Console (your listing text, review notes, age rating, privacy URL, in-app purchases and testing tracks) instead of asking you about them. You can connect one store, both, or neither.
+PreflightPass checks your code without any accounts, so connecting your stores is optional. Once connected, the readiness report reads what's in App Store Connect and Play Console (your listing text, review notes, age rating, privacy URL, in-app purchases and testing tracks) instead of asking you about them. You can connect one store, both, or neither.
 
 ## Safe by design
 
-- **Read-only.** The keys you create below can read your app's details but can't change or publish anything.
-- **Keys stay on your computer.** PreflightPass saves only the path to each key file, in `~/.preflightpass/stores.json`. It talks straight to Apple and Google, and only when you ask it to sync.
-- **No passwords.** You never type your Apple ID or Google password into PreflightPass or a chat.
-- **Never paste a key's contents into a chat.** Give Claude the file path, never what's inside the file.
+- The keys you create below are read-only. They can read your app's details but can't change or publish anything.
+- Keys stay on your computer. PreflightPass saves only the path to each key file, in `~/.preflightpass/stores.json`. It talks straight to Apple and Google, and only when you ask it to sync.
+- You never type your Apple ID or Google password into PreflightPass or a chat.
+- Give Claude the key's file path. Never paste the file's contents into a chat.
 
 ## Google Play (about 10 minutes)
 
@@ -13,7 +13,7 @@ Google Play uses a **service account**: a robot user that you invite to Play Con
 
 ### 1. Pick a Google Cloud project
 
-Open [Google Cloud Console](https://console.cloud.google.com) and choose a project from the picker at the top. **An existing project is fine.** You don't need a new one, and nothing else in the project is touched. If Google won't let you create a project, you've probably hit your project limit. Use an old one.
+Open [Google Cloud Console](https://console.cloud.google.com) and choose a project from the picker at the top. **An existing project is fine.** You don't need a new one, and nothing else in the project is touched. If Google won't let you create a project, you've probably hit your project limit, so use an old one.
 
 ### 2. Turn on the Play API
 
@@ -21,9 +21,9 @@ In that project, go to **APIs & Services → Library**, search for **Google Play
 
 ### 3. Create the service account
 
-Go to **IAM & Admin → Service Accounts → Create service account**. Name it `preflightpass-readonly` and click **Done**. Skip the optional "grant access" steps: Play access is given in Play Console, not here.
+Go to **IAM & Admin → Service Accounts → Create service account**. Name it `preflightpass-readonly` and click **Done**. Skip the optional "grant access" steps. You'll give it Play access in Play Console later.
 
-If you already have a service account that uploads builds (for example for EAS Submit or fastlane), don't reuse it. That one can publish releases. A separate read-only account means PreflightPass can never change your app.
+If you already have a service account that uploads builds (for example for EAS Submit or fastlane), don't reuse it, because that one can publish releases. With a separate read-only account, PreflightPass can never change your app.
 
 ### 4. Download its JSON key
 
@@ -64,7 +64,7 @@ Apple uses an **API key**: a `.p8` file with a Key ID.
 
 1. In App Store Connect, go to **Users and Access → Integrations → App Store Connect API**. The first time, the Account Holder has to click **Request Access**.
 2. Under **Team Keys**, click **Generate API Key**. Give it any name and choose the **Developer** access. An individual key, generated from your own user profile, works too.
-3. Click **Download** next to the new key. Apple lets you download the `.p8` file **only once**, so keep it safe.
+3. Click **Download** next to the new key. Apple lets you download the `.p8` file **only once**, so don't lose it.
 4. Copy the **Key ID** from the list and the **Issuer ID** shown above the list. Individual keys don't have an Issuer ID.
 5. Move the file and connect:
 

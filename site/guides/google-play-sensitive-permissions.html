@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Play Sensitive Permissions Declaration Guide</title>
+<meta name="description" content="QUERY_ALL_PACKAGES, exact alarms, photos and videos, all files access, background location, SMS: when Play needs a declaration and how to remove them.">
+<link rel="canonical" href="https://preflightpass.dev/guides/google-play-sensitive-permissions">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Google Play Sensitive Permissions Declaration Guide">
+<meta property="og:description" content="QUERY_ALL_PACKAGES, exact alarms, photos and videos, all files access, background location, SMS: when Play needs a declaration and how to remove them.">
+<meta property="og:url" content="https://preflightpass.dev/guides/google-play-sensitive-permissions">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Google Play Sensitive Permissions Declaration Guide">
+<meta name="twitter:description" content="QUERY_ALL_PACKAGES, exact alarms, photos and videos, all files access, background location, SMS: when Play needs a declaration and how to remove them.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"Google Play","item":"https://preflightpass.dev/google-play-rejection"},{"@type":"ListItem","position":4,"name":"Sensitive permissions","item":"https://preflightpass.dev/guides/google-play-sensitive-permissions"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/google-play-sensitive-permissions#article","headline":"Google Play Sensitive Permissions Declaration: What Needs One and How to Remove Them","description":"QUERY_ALL_PACKAGES, exact alarms, photos and videos, all files access, background location, SMS: when Play needs a declaration and how to remove them.","url":"https://preflightpass.dev/guides/google-play-sensitive-permissions","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/google-play-sensitive-permissions"},"datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Google Play"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" aria-current="page" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/google-play-rejection">Google Play</a></p>
+<div class="article-head"><h1>Google Play Sensitive Permissions Declaration: What Needs One and How to Remove Them</h1><p class="article-meta">Last verified 18 December 2026. Expo and React Native apps on Google Play.</p></div>
+</div></div><div class="wrap">
+<div class="article">
+  <article class="prose"><p>Google Play asks for a sensitive permissions declaration when your app bundle includes a high-risk permission such as <code>QUERY_ALL_PACKAGES</code>, <code>MANAGE_EXTERNAL_STORAGE</code>, <code>READ_MEDIA_IMAGES</code>, <code>USE_EXACT_ALARM</code>, background location, SMS or call log. You either justify it in the Permissions Declaration Form in Play Console, or remove it from the manifest. In React Native apps these permissions often come from a library, so find where each one came from before deciding.</p>
+<h2 id="how-the-permissions-declaration-form-works">How the Permissions Declaration Form works</h2>
+<p>Play Console checks permissions when you add an app bundle to a release. If the bundle requests a permission that needs a declaration and you haven't provided one, the form appears in the release flow and an alert shows under App content. Until you deal with it, you can't publish any changes to the app, including store listing changes. That includes bundles on internal, closed and open testing tracks.</p>
+<p>The form asks for the app's core functionality, instructions for the reviewer, a video demonstration (YouTube link preferred) and sign-in details if the feature is behind a login. Google says the review can take up to several weeks, during which the release is pending. If you need to ship urgently, Google's advice is to remove the permission and roll out a new release, which only gets the standard review.</p>
+<h2 id="the-permissions-google-restricts">The permissions Google restricts</h2>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>Allowed when</th><th>Usual alternative</th></tr></thead><tbody><tr><td><code>QUERY_ALL_PACKAGES</code></td><td>The core purpose needs to see any and all installed apps: device search, antivirus, file managers, browsers</td><td><code>&lt;queries&gt;</code> entries for the specific packages or intents you need</td></tr><tr><td><code>MANAGE_EXTERNAL_STORAGE</code></td><td>File managers, backup and restore, antivirus, document management and a few similar core uses</td><td>Storage Access Framework, MediaStore, app-specific storage</td></tr><tr><td><code>READ_MEDIA_IMAGES</code>, <code>READ_MEDIA_VIDEO</code></td><td>Apps targeting Android 13+ whose core function needs broad photo or video access, such as gallery apps</td><td>The Android photo picker or another system picker</td></tr><tr><td><code>USE_EXACT_ALARM</code></td><td>Alarm and timer apps, and calendar apps that show event notifications</td><td><code>SCHEDULE_EXACT_ALARM</code>, which the user grants, or inexact alarms</td></tr><tr><td><code>ACCESS_BACKGROUND_LOCATION</code></td><td>Background location is core to the app and gives the user clear benefit</td><td>Foreground location while the app is visible</td></tr><tr><td>SMS and Call Log groups (<code>READ_SMS</code>, <code>SEND_SMS</code>, <code>RECEIVE_SMS</code>, <code>READ_CALL_LOG</code> and others)</td><td>The app is the default SMS, Phone or Assistant handler</td><td>SMS Retriever API for one-time codes, manual entry</td></tr></tbody></table></div>
+<p>A few details from Google's policy pages:</p>
+<ul><li>For photo and video access, a custom picker doesn't qualify by itself. You still have to explain why the Android photo picker isn't enough. Full compliance with this policy has been mandatory since May 28, 2025.</li><li><code>SCHEDULE_EXACT_ALARM</code> isn't pre-granted on fresh installs of apps targeting Android 13 or higher, and the user can revoke it, so check <code>canScheduleExactAlarms()</code> before scheduling.</li><li>Apps that aren't the default SMS, Phone or Assistant handler may not declare the SMS or Call Log permissions in the manifest at all, even as placeholders.</li><li>Background location needs a declaration for one feature, a short video, a privacy policy and an in-app prominent disclosure before the runtime prompt. See <a href="/guides/google-play-prominent-disclosure">Google Play prominent disclosure</a>.</li><li>Location rules change on January 27, 2027: apps targeting Android 17 (API 37+) must use the Android location button for one-time or infrequent location requests, and <code>ACCESS_FINE_LOCATION</code> will need a Play Console declaration explaining why coarse location or the location button isn't enough.</li></ul>
+<h2 id="find-which-library-added-a-permission">Find which library added a permission</h2>
+<p>The permissions in your final app come from the merged manifest: your own <code>AndroidManifest.xml</code> plus the manifest of every Android library in <code>node_modules</code>. A permission you never wrote can still end up in the bundle.</p>
+<p>Check the built bundle or APK first, since that's what Google sees:</p>
+<pre><code># Android App Bundle from EAS or Gradle
+bundletool dump manifest --bundle app-release.aab | grep uses-permission
+
+# APK
+aapt dump permissions app-release.apk</code></pre>
+<p>Then find the source. Search the library manifests:</p>
+<pre><code>grep -rl --include=AndroidManifest.xml "QUERY_ALL_PACKAGES" node_modules</code></pre>
+<p>In a bare project, or after <code>npx expo prebuild -p android</code>, open the <code>android</code> folder in Android Studio, open <code>app/src/main/AndroidManifest.xml</code> and click the Merged Manifest tab. It shows the merged result and which manifest each element came from.</p>
+<p>Don't forget Expo config plugins. Some plugins add permissions through <code>app.json</code> options, such as <code>isAndroidBackgroundLocationEnabled</code> in the expo-location plugin, which adds <code>ACCESS_BACKGROUND_LOCATION</code>.</p>
+<h2 id="remove-a-permission-in-expo">Remove a permission in Expo</h2>
+<p>Expo's docs say the only way to remove a permission added by a library's own <code>AndroidManifest.xml</code> is <code>android.blockedPermissions</code> in your app config, using the full permission name:</p>
+<pre><code>{
+  "expo": {
+    "android": {
+      "blockedPermissions": [
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
+    }
+  }
+}</code></pre>
+<p>Rebuild with EAS and check the new bundle with <code>bundletool</code> again. Block only what you don't use: removing a permission a feature needs breaks that feature at runtime.</p>
+<h2 id="remove-a-permission-in-bare-react-native">Remove a permission in bare React Native</h2>
+<p>Add <code>tools:node="remove"</code> to a <code>uses-permission</code> entry in <code>android/app/src/main/AndroidManifest.xml</code>. The <code>xmlns:tools</code> namespace has to be declared on the <code>manifest</code> element:</p>
+<pre><code>&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"&gt;
+
+    &lt;uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" /&gt;
+    &lt;uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" /&gt;
+    &lt;uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" /&gt;
+
+&lt;/manifest&gt;</code></pre>
+<p>If you removed <code>QUERY_ALL_PACKAGES</code> and still need to open specific apps, such as a maps app or WhatsApp, declare them in a <code>&lt;queries&gt;</code> block instead.</p>
+<h2 id="after-you-remove-it">After you remove it</h2>
+<p>The old bundle still counts. Google reviews bundles on every active track, so roll out the new release on each track with the old version under "Not included", or deactivate tracks you no longer use. If the app was already rejected or removed, see <a href="/guides/google-play-app-removed-suspended">app removed from Google Play</a>. Update your <a href="/guides/google-play-data-safety">Data safety form</a> if the data you collect changed, and check your <a href="/guides/google-play-target-api-level">target API level</a>, since several of these rules depend on it.</p>
+<h2 id="how-preflightpass-helps">How PreflightPass helps</h2>
+<p>PreflightPass is a free local MCP server for Expo and React Native apps. Its <code>android-sensitive-permissions</code> rule lists the restricted permissions declared in your <code>app.json</code> and <code>AndroidManifest.xml</code>, skips ones you've removed with <code>blockedPermissions</code> or <code>tools:node="remove"</code>, and says what each one needs. <code>location-always</code> flags background location setup and <code>android-target-sdk</code> checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with <code>claude mcp add preflight -- npx -y preflight-dev-mcp</code> and run <code>scan_project</code>.</p>
+<h2 id="official-sources">Official sources</h2>
+<ul><li><a href="https://support.google.com/googleplay/android-developer/answer/16558241">Permissions and APIs that Access Sensitive Information</a></li><li><a href="https://support.google.com/googleplay/android-developer/answer/9214102">Declare permissions for your app</a></li><li><a href="https://docs.expo.dev/guides/permissions/">Expo: Permissions guide</a></li><li><a href="https://developer.android.com/build/manage-manifests">Android: Manage manifest files</a></li></ul></article>
+  <aside class="rail">
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>PreflightPass lists restricted permissions declared in your app.json and AndroidManifest.xml, skips ones you&#x27;ve already blocked or removed, and says what each one needs.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/google-play-rejection">Google Play rejection: all reasons and fixes</a></li><li><a href="/guides/google-play-production-access">Production access denied</a></li><li><a href="/guides/google-play-data-safety">Data safety form rejected</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li><li><a href="/guides/google-play-app-removed-suspended">Removed or suspended</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
+  </aside>
+</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes | PreflightPass</title>
+<title>Guideline 3.1.2 Subscriptions Rejection: EULA and Paywall</title>
 <meta name="description" content="The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.">
 <link rel="canonical" href="https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="PreflightPass">
-<meta property="og:title" content="Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes | PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Guideline 3.1.2 Subscriptions Rejection: EULA and Paywall">
 <meta property="og:description" content="The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.">
 <meta property="og:url" content="https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guideline 3.1.2 Subscriptions Rejection: EULA and Paywall">
+<meta name="twitter:description" content="The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/saira-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 <link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"App Store","item":"https://preflightpass.dev/app-store-rejection"},{"@type":"ListItem","position":4,"name":"Guideline 3.1.2 Subscriptions","item":"https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions#article","headline":"Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes","description":"The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.","url":"https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions"},"datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"App Store"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,15 +38,15 @@
 <a href="/#tested">Tested</a>
 <a href="/guides" aria-current="page" class="keep">Guides</a>
 <a href="/#pricing">Pricing</a>
-<a class="btn btn-amber" href="/#install">Install free</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
 </nav></div></header>
 
 <main id="main"><div class="page-sky"><div class="wrap">
-<p class="crumbs"><a href="/guides">Guides</a> / App Store</p>
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/app-store-rejection">Apple</a></p>
 <div class="article-head"><h1>Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes</h1><p class="article-meta">Last verified 15 December 2026. Apps with auto-renewable subscriptions.</p></div>
 </div></div><div class="wrap">
 <div class="article">
-  <article class="prose"><p>A 3.1.2 rejection means Apple couldn't find required subscription information, either inside your app or in your App Store listing. Most developers fix the paywall, forget the listing, and get the same rejection again. Check both places before you resubmit.</p>
+  <article class="prose"><p>A 3.1.2 rejection means Apple couldn't find required subscription information, either inside your app or in your App Store listing. A common pattern is to fix the paywall, forget the listing, and get the same rejection again. Check both places before you resubmit.</p>
 <h2 id="what-the-rejection-looks-like">What the rejection looks like</h2>
 <p>The message starts with "Guideline 3.1.2 - Business - Payments - Subscriptions". It usually says the submission didn't include all the information required for auto-renewable subscriptions, then lists what is missing: a functional link to the Terms of Use (EULA), a functional link to the privacy policy, or the title, length or price of the subscription. Some messages also say the free trial is shown more clearly than the amount the user will be billed.</p>
 <h2 id="what-apple-s-guideline-says">What Apple's guideline says</h2>
@@ -45,10 +55,10 @@
 <h2 id="what-apple-checks-and-where">What Apple checks, and where</h2>
 <div class="table-wrap"><table><thead><tr><th>Item</th><th>In the app (paywall)</th><th>In App Store Connect</th></tr></thead><tbody><tr><td>Subscription name</td><td>Shown for each plan</td><td>Set on each subscription</td></tr><tr><td>Length (week, month, year)</td><td>Shown for each plan</td><td>Set on each subscription</td></tr><tr><td>Price per period</td><td>Shown, at least as clear as any trial</td><td>Set on each subscription</td></tr><tr><td>What the user gets</td><td>Listed above the purchase button</td><td>In the description</td></tr><tr><td>Terms of Use (EULA)</td><td>Tappable link that opens</td><td>Apple's standard EULA link in the app description, or a custom EULA in App Information</td></tr><tr><td>Privacy Policy</td><td>Tappable link that opens</td><td>Privacy Policy URL field filled in</td></tr></tbody></table></div>
 <h2 id="the-mistakes-that-cause-repeat-rejections">The mistakes that cause repeat rejections</h2>
-<ul><li><strong>The EULA link is only in the app.</strong> If you use Apple's standard EULA, its link must also appear in your App Store description. This is the most common reason the same rejection comes back.</li><li><strong>Links that don't work.</strong> A privacy page that returns an error, points to your home page, or needs a login counts as missing.</li><li><strong>The trial is louder than the price.</strong> "Start your free trial" in large type with the price hidden in small grey text underneath. Show the price right next to the trial at the same size or larger: "3 days free, then $4.99/week".</li><li><strong>Only a monthly equivalent shown.</strong> Showing "$1.25/week" for a yearly plan while hiding "$64.99/year" makes the billed amount unclear. Show what is actually charged.</li><li><strong>Subscriptions didn't load during review.</strong> The reviewer sees a blank paywall or an error, often on iPad. See the next section.</li><li><strong>Premium unlocked in code.</strong> A leftover <code>isPro = true</code> or a TODO where the purchase should be. Reviewers test purchases, and an app that unlocks without paying is rejected.</li></ul>
+<ul><li>If you use Apple's standard EULA and link it only in the app, the rejection will likely come back. The link must also appear in your App Store description.</li><li>A privacy page that returns an error, points to your home page, or needs a login counts as missing.</li><li>"Start your free trial" in large type with the price in small grey text underneath makes the trial louder than the price. Put the price right next to the trial, at the same size or larger: "3 days free, then $4.99/week".</li><li>Showing "$1.25/week" for a yearly plan while hiding "$64.99/year" makes the billed amount unclear. Show what is charged.</li><li>If subscriptions don't load during review, the reviewer sees a blank paywall or an error, often on iPad. See the next section.</li><li>A leftover <code>isPro = true</code>, or a TODO where the purchase should be, unlocks premium in code. Reviewers test purchases, and an app that unlocks without paying gets rejected.</li></ul>
 <h2 id="when-the-paywall-is-empty-for-the-reviewer">When the paywall is empty for the reviewer</h2>
-<p>This looks like a 3.1.2 problem but is really a setup problem. Check each item:</p>
-<ul class="checklist"><li>The Paid Apps Agreement is active under Business in App Store Connect, with banking and tax information complete.</li><li>Each subscription has a reference name, product ID, price, duration, localized display name and description, and a review screenshot.</li><li>For your first subscription, it is attached to the app version on the version page before you submit.</li><li>The product IDs in your code match App Store Connect exactly.</li><li>Purchases load in a sandbox build on a real iPhone, and on an iPad if your app runs on iPad.</li><li>The paywall shows a clear message and a retry button if products fail to load, instead of an empty screen.</li></ul>
+<p>This shows up as a 3.1.2 rejection, but the cause is usually setup. Check each item:</p>
+<ul class="checklist"><li>The Paid Apps Agreement is active under Business in App Store Connect, with banking and tax information complete.</li><li>Each subscription has a reference name, product ID, price, duration, localized display name and description, and a review screenshot.</li><li>For your first subscription, it is attached to the app version on the version page before you submit.</li><li>The product IDs in your code match App Store Connect exactly.</li><li>Purchases load in a sandbox build on a real iPhone, and on an iPad if your app runs on iPad.</li><li>If products fail to load, the paywall shows a clear message and a retry button instead of an empty screen.</li></ul>
 <h2 id="fix-for-expo-and-react-native-with-revenuecat">Fix for Expo and React Native with RevenueCat</h2>
 <ol start="1"><li><strong>Add the legal links</strong> under the purchase button:</li></ol>
 <pre><code>import { Linking, Text, View } from "react-native";
@@ -64,7 +74,7 @@ export function LegalLinks() {
     &lt;/View&gt;
   );
 }</code></pre>
-<ol start="2"><li><strong>Show the price from the store,</strong> not a hardcoded number, so the reviewer sees the price for their region:</li></ol>
+<ol start="2"><li><strong>Show the price from the store</strong> instead of a hardcoded number, so the reviewer sees the price for their region:</li></ol>
 <pre><code>import Purchases from "react-native-purchases";
 
 const offerings = await Purchases.getOfferings();
@@ -73,19 +83,19 @@ const pkg = offerings.current?.availablePackages[0];
 <ol start="3"><li><strong>Unlock from the entitlement,</strong> never a hardcoded flag:</li></ol>
 <pre><code>const info = await Purchases.getCustomerInfo();
 const isPro = info.entitlements.active["pro"] !== undefined;</code></pre>
-<ol start="4"><li><strong>RevenueCat hosted paywalls:</strong> the legal links and price wording live in the RevenueCat paywall editor, not in your code. Turn on the Terms and Privacy links there and check the price text.</li><li><strong>App description:</strong> add this line at the end: <code>Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</code></li><li><strong>App Store Connect:</strong> fill the Privacy Policy URL and work through the setup checklist above.</li></ol>
+<ol start="4"><li><strong>RevenueCat hosted paywalls:</strong> the legal links and price wording live in the RevenueCat paywall editor, so set them there. Turn on the Terms and Privacy links and check the price text.</li><li><strong>App description:</strong> add this line at the end: <code>Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</code></li><li><strong>App Store Connect:</strong> fill in the Privacy Policy URL and work through the setup checklist above.</li></ol>
 <h2 id="paywall-wording-that-passes">Paywall wording that passes</h2>
 <pre><code>Pro unlocks unlimited outfits, AI styling and cloud backup.
 
-Weekly – $4.99 per week
-Yearly – $49.99 per year (3-day free trial, then $49.99 per year)
+Weekly: $4.99 per week
+Yearly: $49.99 per year (3-day free trial, then $49.99 per year)
 
 Payment is charged to your Apple ID. Subscriptions renew automatically unless
 cancelled at least 24 hours before the end of the current period. Manage or
 cancel in your App Store account settings.
 
 Terms of Use · Privacy Policy · Restore Purchases</code></pre>
-<p>The prices are examples; always show the real price from the store.</p>
+<p>The prices are examples. Always show the real price from the store.</p>
 <h2 id="reply-template-for-the-resolution-center">Reply template for the Resolution Center</h2>
 <pre><code>Hello App Review team,
 
@@ -102,13 +112,14 @@ Thank you for your time.</code></pre>
 <ul><li>Only the App Store description or App Store Connect fields changed: you can resubmit the same build.</li><li>The paywall or purchase code changed: upload a new build.</li></ul></article>
   <aside class="rail">
     <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan flags a paywall with no Terms or Privacy link, a trial louder than the price, and premium switched on in code.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
-    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li><li><a href="/guides/app-store-guideline-2-3-accurate-metadata">Guideline 2.3 Accurate Metadata</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection: all reasons and fixes</a></li><li><a href="/guides/app-store-guideline-4-3-spam">Guideline 4.3 Spam</a></li><li><a href="/guides/app-store-guideline-2-1-app-completeness">Guideline 2.1 App Completeness</a></li><li><a href="/guides/app-store-guideline-5-1-1-v-account-deletion">5.1.1(v) Account deletion</a></li><li><a href="/guides/app-store-guideline-4-8-login-services">Guideline 4.8 Login Services</a></li><li><a href="/guides/app-store-guideline-2-3-accurate-metadata">Guideline 2.3 Accurate Metadata</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
   </aside>
 </div>
 </div></main>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>

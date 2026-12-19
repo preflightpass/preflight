@@ -1,5 +1,53 @@
 [
  {
+  "slug": "app-store-google-play-2027-deadlines",
+  "md": "d2027.md",
+  "store": "Both",
+  "tag": "2027 \u00b7 BOTH STORES",
+  "title": "App Store and Google Play deadlines for 2027: every date and who it affects",
+  "short": "2027 deadlines",
+  "desc": "Every App Store and Google Play deadline announced for 2027, who it affects, and what to do before January 12, January 27, February 1 and February 15.",
+  "meta": "Last verified 19 December 2026 \u00b7 App Store and Google Play",
+  "cta": "The free scan checks your SDK level, target API level, 16 KB support and restricted permissions.",
+  "seoTitle": "App Store and Google Play Deadlines 2027: All Dates"
+ },
+ {
+  "slug": "app-store-age-rating-shared-location-dating",
+  "md": "aage.md",
+  "store": "Apple",
+  "tag": "APPLE \u00b7 AGE RATING",
+  "title": "New App Store age rating questions: Shared Location and Dating, due January 12, 2027",
+  "short": "New age rating questions (January 2027)",
+  "desc": "Every App Store app must answer two new age rating questions by January 12, 2027. What counts as Shared Location or Dating, and what a yes does to your rating.",
+  "meta": "Last verified 19 December 2026 \u00b7 App Store Connect",
+  "cta": "The free scan flags vague location prompts and user content with no way to report or block.",
+  "seoTitle": "App Store Age Rating: Shared Location and Dating (2027)"
+ },
+ {
+  "slug": "google-play-contacts-location-permissions-2027",
+  "md": "g2027perm.md",
+  "store": "Google Play",
+  "tag": "GOOGLE PLAY \u00b7 JANUARY 2027",
+  "title": "Google Play contacts and location permission rules for January 27, 2027",
+  "short": "Contacts and location rules (January 2027)",
+  "desc": "Google Play limits READ_CONTACTS and precise location from January 27, 2027. Who is affected, the Expo settings to change, and how to write the declaration.",
+  "meta": "Last verified 19 December 2026 \u00b7 Expo and React Native apps on Google Play",
+  "cta": "The free scan lists the restricted permissions you declare and checks your target API level.",
+  "seoTitle": "Google Play READ_CONTACTS and Location Rules (2027)"
+ },
+ {
+  "slug": "google-play-memory-dex-optimization",
+  "md": "gmemory.md",
+  "store": "Google Play",
+  "tag": "GOOGLE PLAY \u00b7 FEBRUARY 2027",
+  "title": "Google Play memory and DEX limits: what Expo and React Native apps must change by February 15, 2027",
+  "short": "Memory and DEX limits (February 2027)",
+  "desc": "Google Play sets memory limits and a 25% code optimization minimum from February 15, 2027. How to turn on R8 in Expo and React Native and test it safely.",
+  "meta": "Last verified 19 December 2026 \u00b7 Expo and React Native apps on Google Play",
+  "cta": "The free scan checks the other Google Play build rules: target API level and 16 KB pages.",
+  "seoTitle": "Google Play DEX and Memory Limits: Expo, React Native"
+ },
+ {
   "slug": "connect-app-store-connect-and-google-play",
   "md": "setup-stores.md",
   "store": "Setup",
@@ -224,7 +272,7 @@
   "seoTitle": "Google Play Sensitive Permissions Declaration Guide",
   "short": "Sensitive permissions",
   "desc": "QUERY_ALL_PACKAGES, exact alarms, photos and videos, all files access, background location, SMS: when Play needs a declaration and how to remove them.",
-  "meta": "Last verified 18 December 2026 \u00b7 Expo and React Native apps on Google Play",
+  "meta": "Last verified 19 December 2026 \u00b7 Expo and React Native apps on Google Play",
   "cta": "PreflightPass lists restricted permissions declared in your app.json and AndroidManifest.xml, skips ones you've already blocked or removed, and says what each one needs."
  },
  {

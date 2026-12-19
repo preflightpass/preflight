@@ -61,6 +61,8 @@ Raising the target turns on newer Android behavior for your app. Test these afte
 - **Permissions and background work.** Try notifications, foreground services, exact alarms and photo access on a real device.
 - **Libraries.** Old native libraries may not build with the new SDK, so update them first.
 
+Two Google Play rules only start to apply when you target Android 17 (API 37): the Contact Picker and the location button. See [contacts and location rules for 2027](/guides/google-play-contacts-location-permissions-2027).
+
 ## Checklist
 
 - [ ] Target and compile SDK set to 36

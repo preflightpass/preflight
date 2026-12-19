@@ -25,6 +25,8 @@ On Google Play, new apps and updates have to target API level 36 since 31 August
 
 More detail: [target API level 36](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size).
 
+On February 15, 2027, Google Play also starts checking [memory use and DEX optimization](/guides/google-play-memory-dex-optimization). The Expo and React Native templates leave R8 off, so larger apps have to turn it on.
+
 ## Privacy manifest warnings (ITMS-91053)
 
 Some libraries call iOS APIs that Apple wants a reason for, such as UserDefaults, file timestamps, system boot time and free disk space. If neither the library nor your app declares a reason, App Store Connect emails you ITMS-91053 after upload.

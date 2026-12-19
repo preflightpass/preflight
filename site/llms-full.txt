@@ -117,6 +117,8 @@ A good reply quotes the reviewer's sentence, says what you changed, names the de
 - Read the listing for mentions of Android, ranking claims and other brands.
 - Move AI and payment secret keys out of the app and onto your server.
 
+New rules are on the way as well. [The 2027 deadlines](/guides/app-store-google-play-2027-deadlines) start on January 12 with two new age rating questions that every app has to answer.
+
 ## Checking your project before the reviewer does
 
 PreflightPass is an MCP server that runs on your machine inside Claude Code, Cursor, Codex or Gemini CLI. It checks your Expo or React Native project for the code patterns behind these rejections and points to the file and line for each one. It also drafts your review notes, demo account section, App Privacy answers and a screen recording script. The scan is free; the drafts come with a [Ship Pass or Pro](/#pricing).
@@ -252,6 +254,8 @@ If people can see each other's content, including shared AI output, the app need
 5. Upload the new bundle to every affected track. The rejected bundle can't be published.
 6. Check the pre-launch report and Policy status before rolling out.
 
+Google Play has more changes coming, including [contacts and location rules](/guides/google-play-contacts-location-permissions-2027) on January 27 and [memory and DEX limits](/guides/google-play-memory-dex-optimization) on February 15. See [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+
 ## Appealing a Google Play rejection
 
 If you've fixed a real problem, the new release is usually all you need. If you think Google got it wrong, use the appeal link in the email or in Play Console. Name the policy and version code, explain what the app does and why it complies, and attach evidence such as screenshots, a video or the relevant config. Keep it about the policy you were cited for.
@@ -335,6 +339,8 @@ npx expo install --fix
 On Google Play, new apps and updates have to target API level 36 since 31 August 2026. From 1 February 2027, updates also need native code that works with 16 KB memory pages. Expo SDK 53 (from 53.0.14) and React Native 0.77 and later include 16 KB support, though some third-party native libraries lag behind.
 
 More detail: [target API level 36](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size).
+
+On February 15, 2027, Google Play also starts checking [memory use and DEX optimization](/guides/google-play-memory-dex-optimization). The Expo and React Native templates leave R8 off, so larger apps have to turn it on.
 
 ## Privacy manifest warnings (ITMS-91053)
 
@@ -459,6 +465,383 @@ Upgrade the library named in the email to a version with its own privacy manifes
 ### Where do permission strings go in an Expo app?
 
 In app.json under ios.infoPlist, for keys such as NSCameraUsageDescription, or in the options of the library's config plugin.
+
+# App Store and Google Play deadlines for 2027: every date and who it affects
+
+Source: https://preflightpass.dev/guides/app-store-google-play-2027-deadlines
+
+Seven App Store and Google Play deadlines fall in 2027 so far. The first is January 12, when every App Store app must have answered two new age rating questions. Google Play follows on January 27 with new contacts, location and call log rules, then on February 1 with 16 KB pages and February 15 with memory and code size limits. The table says who each one affects, so you can skip the ones that don't apply to you.
+
+## All the 2027 dates in one table
+
+| Date | Store | What changes | Who needs to act |
+| --- | --- | --- | --- |
+| Jan 12 | App Store | Two new age rating answers: Shared Location, and Dating and Relationships | Every app, even if both answers are no |
+| Jan 27 | Google Play | Contacts, precise location, call log, geofencing and discounted subscription rules | Apps that use any of these |
+| Feb 1 | Google Play | Updates without 16 KB page support can't be released | Apps targeting Android 15 or higher with native code, which includes React Native apps |
+| Feb 15 | Google Play | Memory limits and a minimum level of code optimization | Every app for memory; apps with more than 10 MB of DEX code for optimization |
+| Apr 14 | Google Play | Rules for the AppFunctions API | Apps that expose functions to AI agents |
+| Aug 25 | Google Play | Local network permission needs a declaration | Apps targeting Android 17 (API 37) that use it |
+| Aug 25 | Google Play | Manage Contacts permission is limited to core features | Apps that use it; those targeting Android 18 (API 38) also need a declaration |
+
+## January 12: two new Apple age rating answers
+
+In App Store Connect you now have to say whether your app includes Shared Location and whether it includes Dating and Relationships. Apple says all apps must have these answers completed by January 12, 2027, and you're asked for them whenever you submit an update. Saying yes to dating sets a minimum rating of 18+.
+
+It takes a few minutes and doesn't need a new build. See [the new App Store age rating questions](/guides/app-store-age-rating-shared-location-dating).
+
+## January 27: Google Play permission rules
+
+Five changes take effect on the same day:
+
+- **Contacts.** Apps targeting Android 17 (API 37) or higher may only request `READ_CONTACTS` if the Android Contact Picker isn't enough for a core feature, and they have to declare why in Play Console.
+- **Location.** Apps targeting Android 17 must use the Android location button when they only need precise location for one-time actions. `ACCESS_FINE_LOCATION` needs a declaration.
+- **Call log.** Verifying an account through a phone call is no longer an accepted reason for `READ_CALL_LOG`.
+- **Geofencing.** It's no longer an approved use for a foreground service. Google points to the Geofence API instead.
+- **Subscriptions.** A discount that depends on eligibility, such as a student plan, must explain who qualifies, how it's verified, and the price and benefits after eligibility ends.
+
+The contacts and location rules are explained in [Google Play contacts and location rules for 2027](/guides/google-play-contacts-location-permissions-2027).
+
+## February 1: 16 KB pages
+
+Google's documentation says that from February 1, 2027, you can't release an update that doesn't support 16 KB memory page sizes. It applies to apps targeting Android 15 (API 35) and higher on 64-bit devices. If your app is on an older Expo SDK or React Native version, or has an old native library, check it now: see the [16 KB page size guide](/guides/google-play-16-kb-page-size).
+
+## February 15: memory and code size
+
+Google Play will measure how much memory your app uses on real devices, and how much of its code is shrunk, optimized and obfuscated. Google says going past the limits may affect your app's visibility and your ability to publish.
+
+This one is easy to miss in React Native, because the Expo and React Native templates leave R8 off in release builds. See [Google Play memory and DEX limits](/guides/google-play-memory-dex-optimization).
+
+## April and August
+
+**April 14:** if your app exposes AppFunctions, they may not deceive or manipulate AI agents, get around security controls or interfere with other apps.
+
+**August 25:** the local network permission is limited to apps that need it for a core feature when a device picker isn't enough. Apps targeting Android 17 or higher must submit a declaration. The Manage Contacts permission is limited in the same way, and apps targeting Android 18 (API 38) or higher must declare it. Everyone else should use the narrower platform intents.
+
+## What already applies today
+
+These aren't new in 2027, but they block more submissions than anything above:
+
+- Apple has required Xcode 26 or later and the iOS 26 SDK for uploads since April 28, 2026.
+- Google Play requires new apps and updates to [target API level 36](/guides/google-play-target-api-level).
+- Google hasn't published a date for requiring API level 37 as of December 19, 2026. The new contacts and location rules start to matter for your app when you move to it.
+
+## What to do this week
+
+1. Answer the two new age rating questions in App Store Connect.
+2. Upload a build to a Google Play testing track and look at its page size, DEX size and optimization figures in the app bundle explorer.
+3. Search your project for `READ_CONTACTS`, `ACCESS_FINE_LOCATION` and `READ_CALL_LOG`, including permissions added by libraries.
+4. Open Android vitals and check memory usage, so you have time to fix it before February 15.
+
+## How PreflightPass helps
+
+PreflightPass scans an Expo or React Native project on your own machine. It checks your iOS SDK level, target API level and 16 KB support, and lists the restricted Android permissions you declare. It doesn't read your age rating answers for the two new questions, and it can't measure memory or DEX size, because those come from App Store Connect and Play Console. The scan is free: run `npx preflight-dev-mcp scan` in your app's folder.
+
+## Official sources
+
+- [Apple: New age rating content descriptors in App Store Connect](https://developer.apple.com/news/?id=yxkh08us)
+- [Apple: Upcoming requirements](https://developer.apple.com/support/upcoming-requirements/)
+- [Google Play: Developer Program Deadlines](https://support.google.com/googleplay/android-developer/table/12921780)
+- [Android: Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes)
+- [Google Play: Target API level requirements](https://support.google.com/googleplay/android-developer/answer/11926878)
+
+# New App Store age rating questions: Shared Location and Dating, due January 12, 2027
+
+Source: https://preflightpass.dev/guides/app-store-age-rating-shared-location-dating
+
+Apple has added two questions to the App Store age rating questionnaire: does your app include Shared Location, and does it include Dating and Relationships? Every app must have both answered by January 12, 2027, including apps where the answer to both is no. You also need to answer them when you submit an update or change your age rating. It's done in App Store Connect and doesn't need a new build.
+
+## What counts as Shared Location
+
+Apple's definition is sharing a real-world location with another person or group. It covers a one-time or ongoing location, live or background sharing, and precise or approximate positions.
+
+| Feature | Answer |
+| --- | --- |
+| Live location on a map for friends or family | Yes |
+| Sending "I'm here" to a chat | Yes |
+| A driver's position shown to the customer | Likely yes: one person sees where another one is |
+| Finding nearby shops, with the location used only by the app | Likely no: no other person sees it |
+| Weather for the current city | Likely no |
+
+The last three are our reading of Apple's definition, not examples Apple gives. The test is simple: can another person see where this user is?
+
+## What counts as Dating and Relationships
+
+Apple's definition has two parts, and the second catches people out:
+
+- Features that connect real people for dating or a relationship, such as profiles, matching or introductions.
+- A virtual companion that takes part in sexual or romantic content. That includes a persistent character, avatar or chatbot, whether its lines are scripted or generated.
+
+So an AI companion app with romantic conversations answers yes, even though no two people ever meet. As we read it, a general chatbot or an app for finding hobby partners answers no, as long as it isn't built for dating.
+
+## What each answer does to your rating
+
+| Answer | Most regions | Brazil |
+| --- | --- | --- |
+| Dating and Relationships: yes | Minimum 18+ | A18 |
+| Shared Location: yes | May not change your rating in some regions | A16 |
+| Both no | No change from these two questions | No change from these two questions |
+
+If your app shares location specifically between parents and children, Apple says you can ask Brazil's Ministry of Justice for an official rating. Once it's verified, that rating is shown on the App Store in Brazil.
+
+## How to answer
+
+1. Open your app in [App Store Connect](https://appstoreconnect.apple.com).
+2. Go to App Information and find Age Rating.
+3. Open the questionnaire, go through it and answer the two new questions.
+4. Check the calculated rating for each region before you save.
+
+Repeat this for each app in your account. While you're there, check the older answers too, such as user-generated content, messaging and chat, and unrestricted web access. They should match what the app does today.
+
+## Don't pick an answer to keep a lower rating
+
+Guideline 2.3.6 asks you to answer the age rating questions honestly. A reviewer who sees a live map of friends in an app that says it has no shared location has an easy reason to reject it under [accurate metadata](/guides/app-store-guideline-2-3-accurate-metadata). Make sure your answers match your App Review notes, your screenshots and your [App Privacy answers](/guides/app-store-guideline-5-1-2-data-use-sharing).
+
+## If your app shares location
+
+A yes here often means other rules apply as well:
+
+- The location [purpose string](/guides/app-store-guideline-5-1-1-permissions) should say that other people will see the location, and who they are.
+- Background location needs a feature that clearly depends on it.
+- If people can message or find strangers, you need a way to report and block them, and the reviewer needs [two demo accounts](/guides/app-store-guideline-2-1-app-completeness) to test it.
+
+## Questions people ask
+
+### What happens if I miss January 12?
+
+Apple's post says all apps must have the answers completed by that date, but doesn't say what happens to apps that don't. With the previous round of questions, due January 31, 2026, Apple said answering on time avoids an interruption when submitting updates. Answer before your next release and you avoid the question entirely.
+
+### Do I need to submit a new version?
+
+No. The age rating is part of your app's information, so you can answer the questions without uploading a build.
+
+### Is this the same as the January 2026 change?
+
+No. That round introduced the 13+, 16+ and 18+ ratings with questions about in-app controls, capabilities, medical topics and violence. These are two further questions, added in November 2026.
+
+## How PreflightPass helps
+
+PreflightPass doesn't check these two answers: they live in App Store Connect. It can help with what sits around them. The free scan flags vague or missing location purpose strings, background location, and user content with no way to report or block. Run it in your app's folder with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+
+## Official sources
+
+- [Apple: New age rating content descriptors in App Store Connect](https://developer.apple.com/news/?id=yxkh08us)
+- [Apple: Age rating values and definitions](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)
+- [App Review Guideline 2.3.6](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata)
+
+# Google Play contacts and location permission rules for January 27, 2027
+
+Source: https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027
+
+From January 27, 2027, Google Play limits `READ_CONTACTS` and precise location. Apps targeting Android 17 (API level 37) or higher should use the Android Contact Picker and the Android location button unless a core feature really needs more, and have to justify broader access in a Play Console declaration. If your app still targets API 36, the Android 17 parts don't apply to you yet, but they will when you raise your target.
+
+## What changes and who it affects
+
+| Permission | New rule | Applies to |
+| --- | --- | --- |
+| `READ_CONTACTS` | Only if the Contact Picker isn't enough for a core feature, with a declaration | Apps targeting API 37 or higher |
+| `ACCESS_FINE_LOCATION`, one-time use | Use the Android location button | Apps targeting API 37 or higher |
+| `ACCESS_FINE_LOCATION`, anything else | Only if the location button and coarse location can't support the feature, with a declaration | Coarse location is an alternative on all versions; the button from API 37 |
+| `READ_CALL_LOG` | Verifying an account by phone call is no longer an accepted reason | All apps that use it |
+| Foreground service for geofencing | No longer an approved use; use the Geofence API | Apps that do this |
+
+Google said it would start prompting developers whose apps carry `READ_CONTACTS` in September 2026, so you may already see a notice in Play Console.
+
+## Contacts: do you still need READ_CONTACTS?
+
+Google's guidance splits it roughly like this:
+
+- **Usually not allowed:** picking a contact to invite, refer, share a file with or send money to. The picker covers these.
+- **Can qualify:** contact managers, dialers and messaging apps, caller ID and spam blocking, contact backup, and features that find which contacts already use your app.
+
+Building your own contact list screen isn't a reason to keep the permission. Google says a custom picker doesn't qualify.
+
+### In Expo
+
+The `expo-contacts` config plugin adds both `READ_CONTACTS` and `WRITE_CONTACTS` to your Android manifest. So an app that only opens a picker still ends up declaring them.
+
+If you only let people choose a contact, test your flow with the permissions blocked:
+
+```json
+{
+  "expo": {
+    "android": {
+      "blockedPermissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS"
+      ]
+    }
+  }
+}
+```
+
+Expo's changelog for `expo-contacts` 59 adds two things made for this rule: `Contact.pickDetails`, which returns chosen fields without the contacts permission, and a `readContactsAndroid` plugin option that keeps `READ_CONTACTS` out of the manifest. SDK 59 was still on npm's `next` tag on December 19, 2026, so check the version you're on.
+
+### In bare React Native
+
+On Android 17 and higher, open the picker with the `ContactsPickerSessionContract.ACTION_PICK_CONTACTS` intent. You name the fields you want, such as phone or email, and receive only what the user selects. Then remove the permission from the manifest with `tools:node="remove"`.
+
+## Location: coarse, button or fine?
+
+Start from the smallest one that works:
+
+1. **Coarse location** is enough for weather, city-level content and most "near me" lists.
+2. **The location button** fits one-time precise actions: filling in a delivery address, a check-in, or sending your position once.
+3. **Fine location** is for features that need precise location over time, such as navigation, delivery tracking or recording a run. This is the one that needs the declaration.
+
+`expo-location` declares both coarse and fine location in its own manifest. If coarse is enough for you, block the fine one:
+
+```json
+{
+  "expo": {
+    "android": {
+      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION"]
+    }
+  }
+}
+```
+
+The location button comes from an Android Jetpack library that Google still marks as experimental. It needs the `USE_LOCATION_BUTTON` permission, and an app that uses only the button adds `android:usesPermissionFlags="onlyForLocationButton"` to its `ACCESS_FINE_LOCATION` entry. We didn't find support for it in `expo-location` as of December 19, 2026, so for now it means native code.
+
+## How to write the declaration
+
+Reviewers compare your answer with the app, so describe a screen they can open. Say which feature needs the permission, what breaks without it, and why the smaller option isn't enough.
+
+> Feature: Run tracking. The app records the user's route from the Start button until they press Stop and shows distance and pace. Coarse location only gives an approximate area, so it can't draw a route. The location button gives access for a single moment, and a run lasts 20 to 60 minutes. To test: sign in with the account below, open Run, tap Start.
+
+Replace the details with your own. If you use location in the background, you also need the separate [background location declaration and prominent disclosure](/guides/google-play-prominent-disclosure).
+
+## Check your app in ten minutes
+
+1. Find your target: look for `targetSdkVersion`, or check your Expo SDK. Expo SDK 58 targets API 36 by default.
+2. List what your built app really declares, including permissions added by libraries: see [sensitive permissions](/guides/google-play-sensitive-permissions).
+3. For each of contacts, fine location and call log, name the screen that uses it. No screen means remove it.
+4. Update your [Data safety form](/guides/google-play-data-safety) if you stop collecting something.
+
+## How PreflightPass helps
+
+The free PreflightPass scan lists restricted Android permissions in your `app.json` and `AndroidManifest.xml`, such as call log and background location, and checks your target API level. It doesn't yet flag `READ_CONTACTS` or fine location against the new Android 17 rules, so use the steps above for those. Run it with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+
+## Official sources
+
+- [Google Play: Developer Program Deadlines](https://support.google.com/googleplay/android-developer/table/12921780)
+- [Google Play: Preview of the updated permissions policy](https://support.google.com/googleplay/android-developer/answer/16909972)
+- [Google Play: Restricted permissions with minimum scope alternatives](https://support.google.com/googleplay/android-developer/answer/16935362)
+- [Android: Contact picker](https://developer.android.com/about/versions/17/features/contact-picker)
+- [Android: Location button](https://developer.android.com/guide/topics/permissions/private-alternatives/location-button)
+- [Expo: Contacts](https://docs.expo.dev/versions/latest/sdk/contacts/)
+
+# Google Play memory and DEX limits: what Expo and React Native apps must change by February 15, 2027
+
+Source: https://preflightpass.dev/guides/google-play-memory-dex-optimization
+
+From February 15, 2027, Google Play measures two new things: how much memory your app uses on real devices, and how much of its Java and Kotlin code (DEX) is shrunk, optimized and obfuscated. Apps with more than 10 MB of DEX code need at least 25% on each available optimization measure. Both the Expo and React Native templates leave R8, the tool that does this, switched off in release builds, so check yours.
+
+## The code rule: 25% for larger apps
+
+| | Apps | Games |
+| --- | --- | --- |
+| Applies when DEX code is over | 10 MB | 50 MB |
+| Shrinking | 25% | 25% |
+| Optimization | 25% | 25% |
+| Obfuscation | 25% | 25% |
+
+DEX is your compiled Java and Kotlin code, including every native library's Android part. Your JavaScript bundle isn't DEX. A small app can still pass 10 MB once it includes React Native and several SDKs.
+
+You don't need to guess. Upload a build to Play Console, open the **app bundle explorer**, and it shows the DEX size and the percentages for that bundle. Google only evaluates figures that are available for your build.
+
+## Turn on R8 in Expo
+
+Install `expo-build-properties` and add it to your app config:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
+    ]
+  }
+}
+```
+
+The first option turns on R8. The second also removes unused resources, and only works together with the first.
+
+**Check your SDK version too.** The Expo SDK 58 template uses `proguard-android-optimize.txt`. The SDK 55 and 57 templates use `proguard-android.txt`, and Android's documentation says that file contains `-dontoptimize`, which turns the optimization step off. On those versions you can have R8 on and still score low on optimization, so look at the figure in Play Console.
+
+## Turn on R8 in bare React Native
+
+In `android/app/build.gradle`, change the flag the template sets to false:
+
+```groovy
+def enableProguardInReleaseBuilds = true
+```
+
+Then check that `proguardFiles` points to the optimize version:
+
+```groovy
+proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+```
+
+Older projects may still have `proguard-android.txt` here.
+
+## Test before you ship it
+
+R8 removes code it thinks nobody uses. Code that's only reached by reflection can disappear, and the app then crashes in release builds only. Before you roll out:
+
+1. Build a release version and install it on a real device. A debug build doesn't show these problems.
+2. Go through sign-in, purchases, push notifications, maps, camera and anything else that uses a native SDK.
+3. If something crashes, look for the missing class in `adb logcat` and add the keep rule from that SDK's documentation. In Expo, use `extraProguardRules` in the same plugin.
+4. Release to an internal or closed track first, then roll out in stages.
+
+Your crash reporter also needs the mapping file to show readable stack traces. Play Console picks it up from the app bundle; other services usually have their own upload step.
+
+## The memory rule
+
+Google Play looks at your daily 90th percentile over a rolling seven days in Android vitals. Put simply, nine out of ten measurements should be under the limit. These are the limits for apps; games get more room.
+
+| Device RAM | App open | Background or user-perceived service |
+| --- | --- | --- |
+| 4 GB | 2 GB | 1 GB |
+| 6 GB | 2.25 GB | 1.25 GB |
+| 8 GB | 2.25 GB | 1.5 GB |
+| 12 GB | 3.25 GB | 1.75 GB |
+| 16 GB | 4.25 GB | 2 GB |
+
+Bitmaps have their own limit when the app isn't on screen: 200 MB in the background or in a user-perceived service, and 400 MB when cached. The figures come from phones and tablets on Android 16 and higher, and all your app versions with data count, not only the newest one.
+
+Most apps stay well under these limits. The ones at risk keep many full-size images in memory, play video in lists, or leak memory on every screen change.
+
+## Lower memory use in React Native
+
+- Load images at the size you show them. A 4000 pixel photo in a 200 pixel thumbnail costs the full photo's memory.
+- Use a virtualized list for long feeds, not `ScrollView` with hundreds of children.
+- Pause and release video players when they leave the screen.
+- Clean up listeners, timers and subscriptions in the function your `useEffect` returns.
+- Open and close the same screen 20 times and watch memory in the Android Studio profiler. If it keeps climbing, that screen leaks.
+
+## What happens if you miss it
+
+Google says that going over the memory limits or missing the code requirement may affect your app's visibility and publishing capabilities on Google Play. It announced the requirements on December 9, 2026, so there's little time. Turn on R8 first: it's the bigger job to test.
+
+## How PreflightPass helps
+
+PreflightPass doesn't check this rule yet: DEX percentages and memory come from Play Console. It covers the other Google Play build requirements, including [target API level](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size), which are due around the same time. Run the free scan with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+
+## Official sources
+
+- [Google Play: Memory and DEX code optimization](https://support.google.com/googleplay/android-developer/answer/18852573)
+- [Google Play: Developer Program Deadlines](https://support.google.com/googleplay/android-developer/table/12921780)
+- [Android: Memory usage in Android vitals](https://developer.android.com/google/play/vitals/memory-usage)
+- [Android: Enable app optimization](https://developer.android.com/topic/performance/app-optimization/enable-app-optimization)
+- [Expo: BuildProperties](https://docs.expo.dev/versions/latest/sdk/build-properties/)
 
 # Connect App Store Connect and Google Play to PreflightPass (read-only)
 
@@ -1199,6 +1582,8 @@ The message starts with "Guideline 2.3 - Performance - Accurate Metadata", or a 
 | 2.3.8 | Icons, screenshots and previews must be fine for a 4+ audience, even if the app is rated higher | Suggestive or violent images in screenshots |
 | 2.3.8 | "For Kids" and "For Children" are reserved for the Kids category | Using them in the name of an app outside it |
 
+The age rating is part of the listing too. Two [new age rating questions](/guides/app-store-age-rating-shared-location-dating) need an answer in every app by January 12, 2027.
+
 ## Why AI-built apps hit 2.3 more often
 
 Generated marketing copy tends to describe the app you imagined, including the features you cut along the way. Screenshot generators put polished frames around screens that don't match the build, or around a sign-in page. Keyword tools happily suggest competitor names, which is the fastest way to a 2.3.7 rejection.
@@ -1703,6 +2088,8 @@ Raising the target turns on newer Android behavior for your app. Test these afte
 - **Permissions and background work.** Try notifications, foreground services, exact alarms and photo access on a real device.
 - **Libraries.** Old native libraries may not build with the new SDK, so update them first.
 
+Two Google Play rules only start to apply when you target Android 17 (API 37): the Contact Picker and the location button. See [contacts and location rules for 2027](/guides/google-play-contacts-location-permissions-2027).
+
 ## Checklist
 
 - [ ] Target and compile SDK set to 36
@@ -1771,6 +2158,8 @@ When a library fails, its file name usually points to the npm package it came fr
 - Look for an open issue about 16 KB on its GitHub repository.
 - Replace it with a maintained alternative if there's no fix.
 - For your own native code, as a last resort, rebuild with NDK r28 or add the linker flags Google documents.
+
+Two weeks later, on February 15, 2027, Google Play adds [memory and DEX code limits](/guides/google-play-memory-dex-optimization). Testing both in one release saves a round.
 
 ## Checklist
 
@@ -1921,6 +2310,8 @@ even when the app is closed or not in use.
 For background location, the same page says the disclosure itself doesn't need an "accept" button, because consent comes from the runtime permission prompt that follows. Google's best practices page still recommends two choices, such as "Agree" and "Not now", so the user can decline and you can ask again later.
 
 Background location also needs a Permissions Declaration Form in Play Console (App content > Sensitive app permissions > Location permissions). You declare one feature only, and attach a short video showing the feature, the disclosure and the runtime prompt. Google recommends 30 seconds or less. See [Google Play sensitive permissions](/guides/google-play-sensitive-permissions).
+
+From January 27, 2027, precise location has its own rules for apps targeting Android 17. See [contacts and location rules for 2027](/guides/google-play-contacts-location-permissions-2027).
 
 ## Example prominent disclosure text
 
@@ -2162,7 +2553,7 @@ A few details from Google's policy pages:
 - `SCHEDULE_EXACT_ALARM` isn't pre-granted on fresh installs of apps targeting Android 13 or higher, and the user can revoke it, so check `canScheduleExactAlarms()` before scheduling.
 - Apps that aren't the default SMS, Phone or Assistant handler may not declare the SMS or Call Log permissions in the manifest at all, even as placeholders.
 - Background location needs a declaration for one feature, a short video, a privacy policy and an in-app prominent disclosure before the runtime prompt. See [Google Play prominent disclosure](/guides/google-play-prominent-disclosure).
-- Location rules change on January 27, 2027: apps targeting Android 17 (API 37+) must use the Android location button for one-time or infrequent location requests, and `ACCESS_FINE_LOCATION` will need a Play Console declaration explaining why coarse location or the location button isn't enough.
+- Location rules change on January 27, 2027: apps targeting Android 17 (API 37+) must use the Android location button for one-time or infrequent location requests, and `ACCESS_FINE_LOCATION` will need a Play Console declaration explaining why coarse location or the location button isn't enough. `READ_CONTACTS` gets a similar rule on the same day. See [Google Play contacts and location rules for 2027](/guides/google-play-contacts-location-permissions-2027).
 
 ## Find which library added a permission
 
@@ -2966,6 +3357,8 @@ Install the TestFlight or internal testing build on a real device and go through
 - Export compliance is answered, by the Info.plist key or in App Store Connect.
 
 Apple says missing review information can delay review or lead to a rejection.
+
+By January 12, 2027, every app also needs answers to two [new age rating questions](/guides/app-store-age-rating-shared-location-dating): Shared Location, and Dating and Relationships.
 
 ## 5. Play Console before you send for review
 

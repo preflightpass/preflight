@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Play READ_CONTACTS and Location Rules (2027)</title>
+<meta name="description" content="Google Play limits READ_CONTACTS and precise location from January 27, 2027. Who is affected, the Expo settings to change, and how to write the declaration.">
+<link rel="canonical" href="https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Google Play READ_CONTACTS and Location Rules (2027)">
+<meta property="og:description" content="Google Play limits READ_CONTACTS and precise location from January 27, 2027. Who is affected, the Expo settings to change, and how to write the declaration.">
+<meta property="og:url" content="https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Google Play READ_CONTACTS and Location Rules (2027)">
+<meta name="twitter:description" content="Google Play limits READ_CONTACTS and precise location from January 27, 2027. Who is affected, the Expo settings to change, and how to write the declaration.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"Google Play","item":"https://preflightpass.dev/google-play-rejection"},{"@type":"ListItem","position":4,"name":"Contacts and location rules (January 2027)","item":"https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027#article","headline":"Google Play contacts and location permission rules for January 27, 2027","description":"Google Play limits READ_CONTACTS and precise location from January 27, 2027. Who is affected, the Expo settings to change, and how to write the declaration.","url":"https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027"},"datePublished":"2026-12-19","dateModified":"2026-12-19","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Google Play"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" aria-current="page" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/google-play-rejection">Google Play</a></p>
+<div class="article-head"><h1>Google Play contacts and location permission rules for January 27, 2027</h1><p class="article-meta">Last verified 19 December 2026. Expo and React Native apps on Google Play.</p></div>
+</div></div><div class="wrap">
+<div class="article">
+  <article class="prose"><p>From January 27, 2027, Google Play limits <code>READ_CONTACTS</code> and precise location. Apps targeting Android 17 (API level 37) or higher should use the Android Contact Picker and the Android location button unless a core feature really needs more, and have to justify broader access in a Play Console declaration. If your app still targets API 36, the Android 17 parts don't apply to you yet, but they will when you raise your target.</p>
+<h2 id="what-changes-and-who-it-affects">What changes and who it affects</h2>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>New rule</th><th>Applies to</th></tr></thead><tbody><tr><td><code>READ_CONTACTS</code></td><td>Only if the Contact Picker isn't enough for a core feature, with a declaration</td><td>Apps targeting API 37 or higher</td></tr><tr><td><code>ACCESS_FINE_LOCATION</code>, one-time use</td><td>Use the Android location button</td><td>Apps targeting API 37 or higher</td></tr><tr><td><code>ACCESS_FINE_LOCATION</code>, anything else</td><td>Only if the location button and coarse location can't support the feature, with a declaration</td><td>Coarse location is an alternative on all versions; the button from API 37</td></tr><tr><td><code>READ_CALL_LOG</code></td><td>Verifying an account by phone call is no longer an accepted reason</td><td>All apps that use it</td></tr><tr><td>Foreground service for geofencing</td><td>No longer an approved use; use the Geofence API</td><td>Apps that do this</td></tr></tbody></table></div>
+<p>Google said it would start prompting developers whose apps carry <code>READ_CONTACTS</code> in September 2026, so you may already see a notice in Play Console.</p>
+<h2 id="contacts-do-you-still-need-read-contacts">Contacts: do you still need READ_CONTACTS?</h2>
+<p>Google's guidance splits it roughly like this:</p>
+<ul><li><strong>Usually not allowed:</strong> picking a contact to invite, refer, share a file with or send money to. The picker covers these.</li><li><strong>Can qualify:</strong> contact managers, dialers and messaging apps, caller ID and spam blocking, contact backup, and features that find which contacts already use your app.</li></ul>
+<p>Building your own contact list screen isn't a reason to keep the permission. Google says a custom picker doesn't qualify.</p>
+<h3 id="in-expo">In Expo</h3>
+<p>The <code>expo-contacts</code> config plugin adds both <code>READ_CONTACTS</code> and <code>WRITE_CONTACTS</code> to your Android manifest. So an app that only opens a picker still ends up declaring them.</p>
+<p>If you only let people choose a contact, test your flow with the permissions blocked:</p>
+<pre><code>{
+  "expo": {
+    "android": {
+      "blockedPermissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS"
+      ]
+    }
+  }
+}</code></pre>
+<p>Expo's changelog for <code>expo-contacts</code> 59 adds two things made for this rule: <code>Contact.pickDetails</code>, which returns chosen fields without the contacts permission, and a <code>readContactsAndroid</code> plugin option that keeps <code>READ_CONTACTS</code> out of the manifest. SDK 59 was still on npm's <code>next</code> tag on December 19, 2026, so check the version you're on.</p>
+<h3 id="in-bare-react-native">In bare React Native</h3>
+<p>On Android 17 and higher, open the picker with the <code>ContactsPickerSessionContract.ACTION_PICK_CONTACTS</code> intent. You name the fields you want, such as phone or email, and receive only what the user selects. Then remove the permission from the manifest with <code>tools:node="remove"</code>.</p>
+<h2 id="location-coarse-button-or-fine">Location: coarse, button or fine?</h2>
+<p>Start from the smallest one that works:</p>
+<ol start="1"><li><strong>Coarse location</strong> is enough for weather, city-level content and most "near me" lists.</li><li><strong>The location button</strong> fits one-time precise actions: filling in a delivery address, a check-in, or sending your position once.</li><li><strong>Fine location</strong> is for features that need precise location over time, such as navigation, delivery tracking or recording a run. This is the one that needs the declaration.</li></ol>
+<p><code>expo-location</code> declares both coarse and fine location in its own manifest. If coarse is enough for you, block the fine one:</p>
+<pre><code>{
+  "expo": {
+    "android": {
+      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION"]
+    }
+  }
+}</code></pre>
+<p>The location button comes from an Android Jetpack library that Google still marks as experimental. It needs the <code>USE_LOCATION_BUTTON</code> permission, and an app that uses only the button adds <code>android:usesPermissionFlags="onlyForLocationButton"</code> to its <code>ACCESS_FINE_LOCATION</code> entry. We didn't find support for it in <code>expo-location</code> as of December 19, 2026, so for now it means native code.</p>
+<h2 id="how-to-write-the-declaration">How to write the declaration</h2>
+<p>Reviewers compare your answer with the app, so describe a screen they can open. Say which feature needs the permission, what breaks without it, and why the smaller option isn't enough.</p>
+<blockquote><p>Feature: Run tracking. The app records the user's route from the Start button until they press Stop and shows distance and pace. Coarse location only gives an approximate area, so it can't draw a route. The location button gives access for a single moment, and a run lasts 20 to 60 minutes. To test: sign in with the account below, open Run, tap Start.</p></blockquote>
+<p>Replace the details with your own. If you use location in the background, you also need the separate <a href="/guides/google-play-prominent-disclosure">background location declaration and prominent disclosure</a>.</p>
+<h2 id="check-your-app-in-ten-minutes">Check your app in ten minutes</h2>
+<ol start="1"><li>Find your target: look for <code>targetSdkVersion</code>, or check your Expo SDK. Expo SDK 58 targets API 36 by default.</li><li>List what your built app really declares, including permissions added by libraries: see <a href="/guides/google-play-sensitive-permissions">sensitive permissions</a>.</li><li>For each of contacts, fine location and call log, name the screen that uses it. No screen means remove it.</li><li>Update your <a href="/guides/google-play-data-safety">Data safety form</a> if you stop collecting something.</li></ol>
+<h2 id="how-preflightpass-helps">How PreflightPass helps</h2>
+<p>The free PreflightPass scan lists restricted Android permissions in your <code>app.json</code> and <code>AndroidManifest.xml</code>, such as call log and background location, and checks your target API level. It doesn't yet flag <code>READ_CONTACTS</code> or fine location against the new Android 17 rules, so use the steps above for those. Run it with <code>npx preflight-dev-mcp scan</code>. For the other dates, see <a href="/guides/app-store-google-play-2027-deadlines">every 2027 deadline</a>.</p>
+<h2 id="official-sources">Official sources</h2>
+<ul><li><a href="https://support.google.com/googleplay/android-developer/table/12921780">Google Play: Developer Program Deadlines</a></li><li><a href="https://support.google.com/googleplay/android-developer/answer/16909972">Google Play: Preview of the updated permissions policy</a></li><li><a href="https://support.google.com/googleplay/android-developer/answer/16935362">Google Play: Restricted permissions with minimum scope alternatives</a></li><li><a href="https://developer.android.com/about/versions/17/features/contact-picker">Android: Contact picker</a></li><li><a href="https://developer.android.com/guide/topics/permissions/private-alternatives/location-button">Android: Location button</a></li><li><a href="https://docs.expo.dev/versions/latest/sdk/contacts/">Expo: Contacts</a></li></ul></article>
+  <aside class="rail">
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan lists the restricted permissions you declare and checks your target API level.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/google-play-rejection">Google Play rejection: all reasons and fixes</a></li><li><a href="/guides/google-play-memory-dex-optimization">Memory and DEX limits (February 2027)</a></li><li><a href="/guides/google-play-production-access">Production access denied</a></li><li><a href="/guides/google-play-data-safety">Data safety form rejected</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
+  </aside>
+</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

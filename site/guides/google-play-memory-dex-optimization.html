@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Play DEX and Memory Limits: Expo, React Native</title>
+<meta name="description" content="Google Play sets memory limits and a 25% code optimization minimum from February 15, 2027. How to turn on R8 in Expo and React Native and test it safely.">
+<link rel="canonical" href="https://preflightpass.dev/guides/google-play-memory-dex-optimization">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Google Play DEX and Memory Limits: Expo, React Native">
+<meta property="og:description" content="Google Play sets memory limits and a 25% code optimization minimum from February 15, 2027. How to turn on R8 in Expo and React Native and test it safely.">
+<meta property="og:url" content="https://preflightpass.dev/guides/google-play-memory-dex-optimization">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Google Play DEX and Memory Limits: Expo, React Native">
+<meta name="twitter:description" content="Google Play sets memory limits and a 25% code optimization minimum from February 15, 2027. How to turn on R8 in Expo and React Native and test it safely.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"Google Play","item":"https://preflightpass.dev/google-play-rejection"},{"@type":"ListItem","position":4,"name":"Memory and DEX limits (February 2027)","item":"https://preflightpass.dev/guides/google-play-memory-dex-optimization"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/google-play-memory-dex-optimization#article","headline":"Google Play memory and DEX limits: what Expo and React Native apps must change by February 15, 2027","description":"Google Play sets memory limits and a 25% code optimization minimum from February 15, 2027. How to turn on R8 in Expo and React Native and test it safely.","url":"https://preflightpass.dev/guides/google-play-memory-dex-optimization","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/google-play-memory-dex-optimization"},"datePublished":"2026-12-19","dateModified":"2026-12-19","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Google Play"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" aria-current="page" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<p class="crumbs"><a href="/guides">Guides</a> / <a href="/google-play-rejection">Google Play</a></p>
+<div class="article-head"><h1>Google Play memory and DEX limits: what Expo and React Native apps must change by February 15, 2027</h1><p class="article-meta">Last verified 19 December 2026. Expo and React Native apps on Google Play.</p></div>
+</div></div><div class="wrap">
+<div class="article">
+  <article class="prose"><p>From February 15, 2027, Google Play measures two new things: how much memory your app uses on real devices, and how much of its Java and Kotlin code (DEX) is shrunk, optimized and obfuscated. Apps with more than 10 MB of DEX code need at least 25% on each available optimization measure. Both the Expo and React Native templates leave R8, the tool that does this, switched off in release builds, so check yours.</p>
+<h2 id="the-code-rule-25-for-larger-apps">The code rule: 25% for larger apps</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Apps</th><th>Games</th></tr></thead><tbody><tr><td>Applies when DEX code is over</td><td>10 MB</td><td>50 MB</td></tr><tr><td>Shrinking</td><td>25%</td><td>25%</td></tr><tr><td>Optimization</td><td>25%</td><td>25%</td></tr><tr><td>Obfuscation</td><td>25%</td><td>25%</td></tr></tbody></table></div>
+<p>DEX is your compiled Java and Kotlin code, including every native library's Android part. Your JavaScript bundle isn't DEX. A small app can still pass 10 MB once it includes React Native and several SDKs.</p>
+<p>You don't need to guess. Upload a build to Play Console, open the <strong>app bundle explorer</strong>, and it shows the DEX size and the percentages for that bundle. Google only evaluates figures that are available for your build.</p>
+<h2 id="turn-on-r8-in-expo">Turn on R8 in Expo</h2>
+<p>Install <code>expo-build-properties</code> and add it to your app config:</p>
+<pre><code>{
+  "expo": {
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
+    ]
+  }
+}</code></pre>
+<p>The first option turns on R8. The second also removes unused resources, and only works together with the first.</p>
+<p><strong>Check your SDK version too.</strong> The Expo SDK 58 template uses <code>proguard-android-optimize.txt</code>. The SDK 55 and 57 templates use <code>proguard-android.txt</code>, and Android's documentation says that file contains <code>-dontoptimize</code>, which turns the optimization step off. On those versions you can have R8 on and still score low on optimization, so look at the figure in Play Console.</p>
+<h2 id="turn-on-r8-in-bare-react-native">Turn on R8 in bare React Native</h2>
+<p>In <code>android/app/build.gradle</code>, change the flag the template sets to false:</p>
+<pre><code>def enableProguardInReleaseBuilds = true</code></pre>
+<p>Then check that <code>proguardFiles</code> points to the optimize version:</p>
+<pre><code>proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"</code></pre>
+<p>Older projects may still have <code>proguard-android.txt</code> here.</p>
+<h2 id="test-before-you-ship-it">Test before you ship it</h2>
+<p>R8 removes code it thinks nobody uses. Code that's only reached by reflection can disappear, and the app then crashes in release builds only. Before you roll out:</p>
+<ol start="1"><li>Build a release version and install it on a real device. A debug build doesn't show these problems.</li><li>Go through sign-in, purchases, push notifications, maps, camera and anything else that uses a native SDK.</li><li>If something crashes, look for the missing class in <code>adb logcat</code> and add the keep rule from that SDK's documentation. In Expo, use <code>extraProguardRules</code> in the same plugin.</li><li>Release to an internal or closed track first, then roll out in stages.</li></ol>
+<p>Your crash reporter also needs the mapping file to show readable stack traces. Play Console picks it up from the app bundle; other services usually have their own upload step.</p>
+<h2 id="the-memory-rule">The memory rule</h2>
+<p>Google Play looks at your daily 90th percentile over a rolling seven days in Android vitals. Put simply, nine out of ten measurements should be under the limit. These are the limits for apps; games get more room.</p>
+<div class="table-wrap"><table><thead><tr><th>Device RAM</th><th>App open</th><th>Background or user-perceived service</th></tr></thead><tbody><tr><td>4 GB</td><td>2 GB</td><td>1 GB</td></tr><tr><td>6 GB</td><td>2.25 GB</td><td>1.25 GB</td></tr><tr><td>8 GB</td><td>2.25 GB</td><td>1.5 GB</td></tr><tr><td>12 GB</td><td>3.25 GB</td><td>1.75 GB</td></tr><tr><td>16 GB</td><td>4.25 GB</td><td>2 GB</td></tr></tbody></table></div>
+<p>Bitmaps have their own limit when the app isn't on screen: 200 MB in the background or in a user-perceived service, and 400 MB when cached. The figures come from phones and tablets on Android 16 and higher, and all your app versions with data count, not only the newest one.</p>
+<p>Most apps stay well under these limits. The ones at risk keep many full-size images in memory, play video in lists, or leak memory on every screen change.</p>
+<h2 id="lower-memory-use-in-react-native">Lower memory use in React Native</h2>
+<ul><li>Load images at the size you show them. A 4000 pixel photo in a 200 pixel thumbnail costs the full photo's memory.</li><li>Use a virtualized list for long feeds, not <code>ScrollView</code> with hundreds of children.</li><li>Pause and release video players when they leave the screen.</li><li>Clean up listeners, timers and subscriptions in the function your <code>useEffect</code> returns.</li><li>Open and close the same screen 20 times and watch memory in the Android Studio profiler. If it keeps climbing, that screen leaks.</li></ul>
+<h2 id="what-happens-if-you-miss-it">What happens if you miss it</h2>
+<p>Google says that going over the memory limits or missing the code requirement may affect your app's visibility and publishing capabilities on Google Play. It announced the requirements on December 9, 2026, so there's little time. Turn on R8 first: it's the bigger job to test.</p>
+<h2 id="how-preflightpass-helps">How PreflightPass helps</h2>
+<p>PreflightPass doesn't check this rule yet: DEX percentages and memory come from Play Console. It covers the other Google Play build requirements, including <a href="/guides/google-play-target-api-level">target API level</a> and <a href="/guides/google-play-16-kb-page-size">16 KB page size</a>, which are due around the same time. Run the free scan with <code>npx preflight-dev-mcp scan</code>. For the other dates, see <a href="/guides/app-store-google-play-2027-deadlines">every 2027 deadline</a>.</p>
+<h2 id="official-sources">Official sources</h2>
+<ul><li><a href="https://support.google.com/googleplay/android-developer/answer/18852573">Google Play: Memory and DEX code optimization</a></li><li><a href="https://support.google.com/googleplay/android-developer/table/12921780">Google Play: Developer Program Deadlines</a></li><li><a href="https://developer.android.com/google/play/vitals/memory-usage">Android: Memory usage in Android vitals</a></li><li><a href="https://developer.android.com/topic/performance/app-optimization/enable-app-optimization">Android: Enable app optimization</a></li><li><a href="https://docs.expo.dev/versions/latest/sdk/build-properties/">Expo: BuildProperties</a></li></ul></article>
+  <aside class="rail">
+    <div class="rail-box hud"><h2>Check your app for this</h2><p>The free scan checks the other Google Play build rules: target API level and 16 KB pages.</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/#install" style="font-size:14px;margin-left:8px">Other agents</a></div>
+    <nav class="rail-box hud" aria-label="More guides"><h2>More guides</h2><ul class="rail-list"><li><a href="/google-play-rejection">Google Play rejection: all reasons and fixes</a></li><li><a href="/guides/google-play-contacts-location-permissions-2027">Contacts and location rules (January 2027)</a></li><li><a href="/guides/google-play-production-access">Production access denied</a></li><li><a href="/guides/google-play-data-safety">Data safety form rejected</a></li><li><a href="/guides/google-play-target-api-level">Target API level 36</a></li><li><a href="/guides/google-play-16-kb-page-size">16 KB page size</a></li></ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
+    <nav class="rail-box hud" aria-label="Rejection guides"><h2>Rejection basics</h2><ul class="rail-list"><li><a href="/app-store-rejection">App Store rejection</a></li><li><a href="/google-play-rejection">Google Play rejection</a></li><li><a href="/react-native-app-store-rejection">React Native app rejection</a></li></ul></nav>
+  </aside>
+</div>
+</div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

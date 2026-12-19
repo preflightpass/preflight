@@ -99,6 +99,8 @@ Install the TestFlight or internal testing build on a real device and go through
 
 Apple says missing review information can delay review or lead to a rejection.
 
+By January 12, 2027, every app also needs answers to two [new age rating questions](/guides/app-store-age-rating-shared-location-dating): Shared Location, and Dating and Relationships.
+
 ## 5. Play Console before you send for review
 
 - App content: privacy policy, ads declaration, app access, content rating, target audience and Data safety are all complete, with nothing under Needs attention.

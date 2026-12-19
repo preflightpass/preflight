@@ -49,6 +49,8 @@ When a library fails, its file name usually points to the npm package it came fr
 - Replace it with a maintained alternative if there's no fix.
 - For your own native code, as a last resort, rebuild with NDK r28 or add the linker flags Google documents.
 
+Two weeks later, on February 15, 2027, Google Play adds [memory and DEX code limits](/guides/google-play-memory-dex-optimization). Testing both in one release saves a round.
+
 ## Checklist
 
 - [ ] Expo SDK 53.0.14+ or React Native 0.77+

@@ -49,6 +49,8 @@ For background location, the same page says the disclosure itself doesn't need a
 
 Background location also needs a Permissions Declaration Form in Play Console (App content > Sensitive app permissions > Location permissions). You declare one feature only, and attach a short video showing the feature, the disclosure and the runtime prompt. Google recommends 30 seconds or less. See [Google Play sensitive permissions](/guides/google-play-sensitive-permissions).
 
+From January 27, 2027, precise location has its own rules for apps targeting Android 17. See [contacts and location rules for 2027](/guides/google-play-contacts-location-permissions-2027).
+
 ## Example prominent disclosure text
 
 For a running app that tracks routes:

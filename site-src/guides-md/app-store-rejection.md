@@ -109,6 +109,8 @@ A good reply quotes the reviewer's sentence, says what you changed, names the de
 - Read the listing for mentions of Android, ranking claims and other brands.
 - Move AI and payment secret keys out of the app and onto your server.
 
+New rules are on the way as well. [The 2027 deadlines](/guides/app-store-google-play-2027-deadlines) start on January 12 with two new age rating questions that every app has to answer.
+
 ## Checking your project before the reviewer does
 
 PreflightPass is an MCP server that runs on your machine inside Claude Code, Cursor, Codex or Gemini CLI. It checks your Expo or React Native project for the code patterns behind these rejections and points to the file and line for each one. It also drafts your review notes, demo account section, App Privacy answers and a screen recording script. The scan is free; the drafts come with a [Ship Pass or Pro](/#pricing).

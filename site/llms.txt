@@ -16,6 +16,7 @@ Without an AI agent: `npx -y preflight-dev-mcp scan` in the app's folder prints 
 
 ## App Store guidelines
 
+- [New App Store age rating questions: Shared Location and Dating, due January 12, 2027](https://preflightpass.dev/guides/app-store-age-rating-shared-location-dating): Every App Store app must answer two new age rating questions by January 12, 2027. What counts as Shared Location or Dating, and what a yes does to your rating.
 - [Guideline 4.3 Spam rejection, and how to get past it](https://preflightpass.dev/guides/app-store-guideline-4-3-spam): What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.
 - [Guideline 3.1.2 Subscriptions rejection: EULA, links and paywall fixes](https://preflightpass.dev/guides/app-store-guideline-3-1-2-subscriptions): The EULA and privacy links Apple checks, paywall wording that passes, and RevenueCat code.
 - [Guideline 2.1 App Completeness: crashes, demo accounts and empty screens](https://preflightpass.dev/guides/app-store-guideline-2-1-app-completeness): Crashes, a demo account that fails, placeholder content and purchases the reviewer can't find.
@@ -31,6 +32,8 @@ Without an AI agent: `npx -y preflight-dev-mcp scan` in the app's folder prints 
 
 ## Google Play policies
 
+- [Google Play contacts and location permission rules for January 27, 2027](https://preflightpass.dev/guides/google-play-contacts-location-permissions-2027): Google Play limits READ_CONTACTS and precise location from January 27, 2027. Who is affected, the Expo settings to change, and how to write the declaration.
+- [Google Play memory and DEX limits: what Expo and React Native apps must change by February 15, 2027](https://preflightpass.dev/guides/google-play-memory-dex-optimization): Google Play sets memory limits and a 25% code optimization minimum from February 15, 2027. How to turn on R8 in Expo and React Native and test it safely.
 - [Google Play production access denied after closed testing](https://preflightpass.dev/guides/google-play-production-access): Why 12 testers for 14 days wasn't enough, a 14-day plan, and answers to Google's questions.
 - [Google Play Data safety form rejected: match what your SDKs collect](https://preflightpass.dev/guides/google-play-data-safety): Collected vs shared, the SDKs that cause mismatches, and a checklist for the form.
 - [Google Play target API level 36: fix the upload error in Expo and React Native](https://preflightpass.dev/guides/google-play-target-api-level): The current target API rule, what happens to older apps, and how to upgrade Expo or React Native.
@@ -42,6 +45,7 @@ Without an AI agent: `npx -y preflight-dev-mcp scan` in the app's folder prints 
 
 ## Both stores
 
+- [App Store and Google Play deadlines for 2027: every date and who it affects](https://preflightpass.dev/guides/app-store-google-play-2027-deadlines): Every App Store and Google Play deadline announced for 2027, who it affects, and what to do before January 12, January 27, February 1 and February 15.
 - [AI-Generated App Rejected by the App Store? The Gaps Vibe Coded Apps Leave](https://preflightpass.dev/guides/ai-generated-app-rejected): Built your app with Cursor, Bolt or Lovable and got rejected? The gaps generated Expo apps leave, from missing env vars to exposed keys.
 - [App Store and Google Play Review Time: How Long App Review Takes](https://preflightpass.dev/guides/app-review-time): How long App Store and Google Play review take, per Apple and Google, what each status means, how to request an expedited review, and what to do if stuck.
 - [How to Reply to App Review: Templates, Resubmitting and Appeals](https://preflightpass.dev/guides/reply-to-app-review): When to reply to an App Store rejection or resubmit, five copyable reply templates, how the App Review Board appeal works, and Google Play appeals.

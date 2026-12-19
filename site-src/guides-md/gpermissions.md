@@ -23,7 +23,7 @@ A few details from Google's policy pages:
 - `SCHEDULE_EXACT_ALARM` isn't pre-granted on fresh installs of apps targeting Android 13 or higher, and the user can revoke it, so check `canScheduleExactAlarms()` before scheduling.
 - Apps that aren't the default SMS, Phone or Assistant handler may not declare the SMS or Call Log permissions in the manifest at all, even as placeholders.
 - Background location needs a declaration for one feature, a short video, a privacy policy and an in-app prominent disclosure before the runtime prompt. See [Google Play prominent disclosure](/guides/google-play-prominent-disclosure).
-- Location rules change on January 27, 2027: apps targeting Android 17 (API 37+) must use the Android location button for one-time or infrequent location requests, and `ACCESS_FINE_LOCATION` will need a Play Console declaration explaining why coarse location or the location button isn't enough.
+- Location rules change on January 27, 2027: apps targeting Android 17 (API 37+) must use the Android location button for one-time or infrequent location requests, and `ACCESS_FINE_LOCATION` will need a Play Console declaration explaining why coarse location or the location button isn't enough. `READ_CONTACTS` gets a similar rule on the same day. See [Google Play contacts and location rules for 2027](/guides/google-play-contacts-location-permissions-2027).
 
 ## Find which library added a permission
 

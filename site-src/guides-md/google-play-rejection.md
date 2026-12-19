@@ -93,6 +93,8 @@ If people can see each other's content, including shared AI output, the app need
 5. Upload the new bundle to every affected track. The rejected bundle can't be published.
 6. Check the pre-launch report and Policy status before rolling out.
 
+Google Play has more changes coming, including [contacts and location rules](/guides/google-play-contacts-location-permissions-2027) on January 27 and [memory and DEX limits](/guides/google-play-memory-dex-optimization) on February 15. See [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+
 ## Appealing a Google Play rejection
 
 If you've fixed a real problem, the new release is usually all you need. If you think Google got it wrong, use the appeal link in the email or in Play Console. Name the policy and version code, explain what the app does and why it complies, and attach evidence such as screenshots, a video or the relevant config. Keep it about the policy you were cited for.

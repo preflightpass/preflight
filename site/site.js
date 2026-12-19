@@ -69,7 +69,7 @@ if (figs.length) import("/vendor/hairline.min.js").then((h) => figs.forEach((el)
   const b = document.createElement("div");
   b.className = "thanks";
   b.setAttribute("role", "status");
-  b.innerHTML = '<strong>Thanks, PreflightPass Pro is yours.</strong> Your licence key is in the email from Polar. In Claude Code or Cursor, say: <code>Activate PreflightPass Pro with key PFP-…</code> (the tool is <code>activate_pro</code>). Questions: support@preflightpass.dev <button type="button" aria-label="Close">×</button>';
+  b.innerHTML = '<strong>Thanks, PreflightPass Pro is yours.</strong> Your licence key is in the email from Polar. In Claude Code or Cursor, say: <code>Activate PreflightPass Pro with key PFP-…</code> (the tool is <code>activate_pro</code>). Questions? Use the <a href="/#contact">contact form</a>. <button type="button" aria-label="Close">×</button>';
   b.querySelector("button").addEventListener("click", () => b.remove());
   document.body.prepend(b);
   history.replaceState(null, "", location.pathname + location.hash);

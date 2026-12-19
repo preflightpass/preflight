@@ -121,6 +121,15 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
 .session { min-width: 0; max-width: 100%; }
 .session .cmd pre { min-width: 0; font-size: 12.8px; white-space: pre; overflow-x: auto; word-break: normal; }
 
+/* offline and privacy promises, straight after the hero */
+#offline .offline-top { align-items: center; }
+#offline h2 { font-size: clamp(32px, 4.6vw, 50px); text-wrap: balance; }
+#offline .cmd-next { border-top: 1px solid var(--line); }
+.promises { margin-top: clamp(40px, 6vw, 64px); }
+.promises .cap { padding-top: 26px; }
+.promises .cap h3 { font-size: 21px; margin: 0; }
+.lead strong { color: var(--ink); font-weight: 500; }
+
 /* install tabs */
 .install { border: 1px solid var(--line-2); border-radius: 12px; background: var(--raise); overflow: hidden; }
 .tabs { display: flex; gap: 2px; padding: 6px; border-bottom: 1px solid var(--line); }
@@ -205,8 +214,9 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
 .more { margin-top: 36px; }
 
 /* pricing */
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.plan { border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; display: flex; flex-direction: column; }
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.plan li strong { color: var(--ink); font-weight: 500; }
+.plan { border: 1px solid var(--line); border-radius: 12px; padding: 28px 20px; display: flex; flex-direction: column; }
 .plan.pro { border-color: var(--line-2); background: var(--raise); box-shadow: inset 0 1px 0 rgba(255,178,74,.5); }
 .plan h3 { font-size: 15px; color: var(--muted); font-weight: 500; }
 .price { font-size: 44px; color: var(--ink); letter-spacing: -0.03em; margin-top: 12px; line-height: 1; }
@@ -319,7 +329,7 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
   .split, .faq-wrap, .contact-grid, .split-head, .article { grid-template-columns: minmax(0, 1fr); }
   .split-head .fig { max-width: 320px; }
   .caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .plans { grid-template-columns: minmax(0, 1fr); }
+  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rail { position: static; }
   .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .area-fig { grid-column: auto; }
@@ -433,3 +443,5 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
 
 /* phones: wrap the install command instead of cutting it off */
 @media (max-width: 560px) { .session .cmd pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; } }
+
+@media (max-width: 720px) { .plans { grid-template-columns: minmax(0, 1fr); } }

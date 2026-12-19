@@ -150,7 +150,7 @@ That option adds `ACCESS_BACKGROUND_LOCATION` to the manifest, which is what mak
 
 ## How PreflightPass helps
 
-PreflightPass is a free local MCP server for Expo and React Native apps. Its `permission-timing` rule flags permission requests that fire when a screen opens instead of after a user action, `permission-denied-path` checks that the app handles a denied permission, and `location-always` flags background location. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. If Google already rejected the app, paste the message into `explain_rejection`. For removals, see [app removed from Google Play](/guides/google-play-app-removed-suspended).
+PreflightPass is a local MCP server for Expo and React Native apps. Its `permission-timing` rule flags permission requests that fire when a screen opens instead of after a user action, `permission-denied-path` checks that the app handles a denied permission, and `location-always` flags background location. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. If Google already rejected the app, paste the message into `explain_rejection`. For removals, see [app removed from Google Play](/guides/google-play-app-removed-suspended). The scan is free; the reply draft from `explain_rejection` comes with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

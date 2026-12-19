@@ -111,7 +111,7 @@ A good reply quotes the reviewer's sentence, says what you changed, names the de
 
 ## Checking your project before the reviewer does
 
-PreflightPass is a free MCP server that runs on your machine inside Claude Code, Cursor, Codex or Gemini CLI. It checks your Expo or React Native project for the code patterns behind these rejections and points to the file and line for each one. It also drafts your review notes, demo account section, App Privacy answers and a screen recording script.
+PreflightPass is an MCP server that runs on your machine inside Claude Code, Cursor, Codex or Gemini CLI. It checks your Expo or React Native project for the code patterns behind these rejections and points to the file and line for each one. It also drafts your review notes, demo account section, App Privacy answers and a screen recording script. The scan is free; the drafts come with a [Ship Pass or Pro](/#pricing).
 
 ```
 claude mcp add preflight -- npx -y preflight-dev-mcp

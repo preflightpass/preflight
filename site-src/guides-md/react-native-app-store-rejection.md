@@ -119,7 +119,7 @@ Apple rejects listings that mention Android or Google Play (2.3.10), use another
 
 ## Running these checks automatically
 
-PreflightPass is a free MCP server that does most of this checklist for you inside Claude Code, Cursor, Codex or Gemini CLI. It reads `app.json` or `app.config`, `Info.plist`, `AndroidManifest.xml`, Gradle files, your screens and your installed packages, and reports each problem with the file and line. It also drafts the App Privacy and Data safety answers and the notes for the reviewer.
+PreflightPass is an MCP server that does most of this checklist for you inside Claude Code, Cursor, Codex or Gemini CLI. It reads `app.json` or `app.config`, `Info.plist`, `AndroidManifest.xml`, Gradle files, your screens and your installed packages, and reports each problem with the file and line. It also drafts the App Privacy and Data safety answers and the notes for the reviewer. The scan is free; the drafts come with a [Ship Pass or Pro](/#pricing).
 
 ```
 claude mcp add preflight -- npx -y preflight-dev-mcp

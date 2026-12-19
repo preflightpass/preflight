@@ -132,7 +132,7 @@ Google Play has no reply thread like Apple's. When an update is rejected, Google
 
 If you're still waiting on a first review, see [App Store and Google Play review times](/guides/app-review-time). For the full list of what to set up before the next submission, see the [Expo submission checklist](/guides/expo-app-store-submission-checklist), and for the most common Apple rejections, the [App Store rejection guide](/app-store-rejection).
 
-PreflightPass is a free MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Paste a rejection into `explain_rejection` and it maps the message to the guideline, suggests a fix, drafts a reply and keeps a case history for the app. `review_packet` drafts review notes and a demo account checklist for the resubmission.
+PreflightPass is an MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Paste a rejection into `explain_rejection` and it maps the message to the guideline, suggests a fix, drafts a reply and keeps a case history for the app. `review_packet` drafts review notes and a demo account checklist for the resubmission. The scan is free; `review_packet` and reply drafts come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

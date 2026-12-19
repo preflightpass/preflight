@@ -33,6 +33,17 @@ INSTALL_NOTE = {
     "codex": "Add to ~/.codex/config.toml, then ask Codex to run preflight.",
     "gemini": "Add to ~/.gemini/settings.json, then ask Gemini to run preflight.",
 }
+PACKAGE_NOTE = '<code>preflight-dev-mcp</code> is the official PreflightPass package. See it on <a href="https://www.npmjs.com/package/preflight-dev-mcp">npm</a> or read the <a href="https://github.com/preflightpass/preflight">source on GitHub</a>.'
+
+PASS_CHECKOUT = os.environ.get("PASS_CHECKOUT", "https://buy.polar.sh/polar_cl_CoVzJNnycqDaLyD7MHg1ZHiV22MJPUpE14fpX2tvcfk")  # Polar checkout link for the Ship Pass
+
+# Policy and support pages: slug, title, description, date checked
+PAGES = [
+    ("privacy", "Privacy policy", "What PreflightPass reads, what it sends and what it never sends.", "19 December 2026"),
+    ("terms", "Terms", "Terms for the PreflightPass package, the Ship Pass, Pro and Done for you.", "19 December 2026"),
+    ("support", "Support", "Fixes for common PreflightPass problems, licence keys and how to reach support.", "19 December 2026"),
+    ("changelog", "Changelog", "What changed in each version of PreflightPass.", "19 December 2026"),
+]
 
 LOGO = '<svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>'
 
@@ -56,13 +67,14 @@ def ld_software():
         "@type": "SoftwareApplication", "@id": SITE + "/#app", "name": "PreflightPass",
         "softwareVersion": VERSION, "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Windows, Linux",
-        "description": "Local MCP server that checks Expo and React Native apps for App Store and Google Play rejection risks, drafts privacy forms, runs a mock review and writes the review packet.",
+        "description": "Local MCP server and terminal scanner that checks Expo and React Native apps for App Store and Google Play rejection risks, works offline, drafts privacy forms, runs a mock review and writes the review packet.",
         "url": SITE + "/", "installUrl": SITE + "/#install",
         "downloadUrl": "https://www.npmjs.com/package/preflight-dev-mcp",
         "publisher": {"@id": SITE + "/#org"},
         "offers": [
-            {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "All 37 code checks, readiness report, mock review, review packet, privacy forms and listing check."},
-            {"@type": "Offer", "name": "Pro", "price": "12", "priceCurrency": "USD", "description": "Per month, or $99 a year. Adds read-only App Store Connect and Google Play sync. Store sync is free during launch until 31 January 2027."},
+            {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "All 37 code checks with fixes, offline terminal scan, listing check and rejection explanations."},
+            {"@type": "Offer", "name": "Ship Pass", "price": "29", "priceCurrency": "USD", "description": "One payment for one app. Full readiness report, mock review, review packet, privacy form drafts and rejection replies."},
+            {"@type": "Offer", "name": "Pro", "price": "12", "priceCurrency": "USD", "description": "Per month, or $99 a year. The Ship Pass tools for every app, plus read-only App Store Connect and Google Play sync. Store sync is free during launch until 31 January 2027."},
         ],
     }
 
@@ -169,7 +181,7 @@ def header(current=""):
 def footer():
     return f"""<footer class="site-foot"><div class="wrap">
 <div class="foot-brand"><a class="brand" href="/">{LOGO}PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
-<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/#contact">Contact</a></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="/site.js" defer></script>
@@ -180,7 +192,7 @@ def footer():
 def install_box(prefix="i"):
     tabs = "".join(f'<button role="tab" id="{prefix}-t-{k}" aria-controls="{prefix}-p-{k}" aria-selected="{"true" if n == 0 else "false"}" tabindex="{0 if n == 0 else -1}">{label}</button>' for n, (k, label, _) in enumerate(INSTALL))
     panels = "".join(f'<div role="tabpanel" id="{prefix}-p-{k}" aria-labelledby="{prefix}-t-{k}"{"" if n == 0 else " hidden"}><div class="cmd"><pre id="{prefix}-c-{k}">{esc(cmd)}</pre><button class="copy" type="button" data-copy="{prefix}-c-{k}" aria-label="Copy {label} setup">Copy</button></div><p class="install-note">{esc(INSTALL_NOTE[k])}</p></div>' for n, (k, label, cmd) in enumerate(INSTALL))
-    return f'<div class="install" data-tabs><div class="tabs" role="tablist" aria-label="Install for">{tabs}</div>{panels}</div>'
+    return f'<div class="install" data-tabs><div class="tabs" role="tablist" aria-label="Install for">{tabs}</div>{panels}<p class="install-note">{PACKAGE_NOTE}</p></div>'
 
 # ---------------------------------------------------------------- home
 GROUPS = [
@@ -209,7 +221,7 @@ SHORT = {  # plain names for the checks list
 PLAT_LABEL = {"ios": "iOS", "android": "Android", "both": "Both"}
 assert sum(len(x[1]) for x in GROUPS) == len(PLAT) == 37 and set(SHORT) == set(PLAT)
 
-OSS = [  # scan of 16 December 2026, rules 2026-12-15.8
+OSS = [  # scan of 19 December 2026, rules 2026-12-19.1
     ("Bluesky", "bluesky-social/social-app", "rv", "Review 1", "rv", "Review 1", "Placeholder text in one screen"),
     ("Expensify", "Expensify/App", "rv", "Review 2", "rv", "Review 4", "Sensitive Android permissions, background location, a permission with no “denied” path"),
     ("Mattermost", "mattermost/mattermost-mobile", "rv", "Review 1", "rv", "Review 2", "Plain HTTP allowed on both platforms, a sensitive permission"),
@@ -230,11 +242,11 @@ OSS = [  # scan of 16 December 2026, rules 2026-12-15.8
 from home_part import home_body, HOME_FAQ
 
 HOME_TITLE = "App Store & Google Play Rejection Checks | PreflightPass"
-HOME_DESC = "Find App Store and Google Play rejection risks in your Expo or React Native app before you submit. 37 free local checks, review notes and rejection replies."
+HOME_DESC = "Find App Store and Google Play rejection risks in your Expo or React Native app before you submit. 37 free checks that work offline, with nothing uploaded."
 HOME_SCHEMA = [ld_org(), ld_website(), ld_software(), ld_faq(HOME_FAQ)]
 
 def home():
-    return head(HOME_TITLE, HOME_DESC, "/", schema=HOME_SCHEMA) + home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc, PILLARS) + footer()
+    return head(HOME_TITLE, HOME_DESC, "/", schema=HOME_SCHEMA) + home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc, PILLARS, PASS_CHECKOUT) + footer()
 
 # ---------------------------------------------------------------- guides & pillars
 def meta_line(meta):
@@ -336,7 +348,7 @@ def pillar_page(p):
 <div class="article">
   <article class="prose">{body_html}</article>
   <aside class="rail">
-    {rail_install("Catch these before you submit", "PreflightPass runs 37 checks on your Expo or React Native project locally and drafts the review notes your reviewer needs.")}
+    {rail_install("Catch these before you submit", "PreflightPass runs 37 checks on your Expo or React Native project locally, free. A Ship Pass adds the review notes your reviewer needs.")}
     <nav class="rail-box hud" aria-label="On this page"><h2>On this page</h2><ul class="rail-list">{toc_html(md)}<li><a href="#faq">Frequently asked questions</a></li></ul></nav>
     <nav class="rail-box hud" aria-label="Related guides"><h2>Related guides</h2><ul class="rail-list">{rel_html}</ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
     <nav class="rail-box hud" aria-label="More rejections"><h2>More rejection guides</h2><ul class="rail-list">{other_pillars(p["slug"])}</ul></nav>
@@ -386,9 +398,11 @@ def llms_txt():
         "",
         "> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.",
         "",
-        "PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. It has 37 free code checks (each citing its guideline and verified date), a readiness report, mock review, privacy form drafts, a store listing check, a review packet and a rejection explainer. Store sync with read-only App Store Connect and Google Play keys is Pro, free during launch until 31 January 2027.",
+        "PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. Free: 37 code checks (each citing its guideline and verified date), a store listing check and rejection explanations. Ship Pass ($29 once, one app): full readiness report, mock review, privacy form drafts, review packet and rejection reply drafts. Pro ($12 a month or $99 a year): those tools for every app, plus store sync with read-only App Store Connect and Google Play keys. Store sync is free for everyone until 31 January 2027.",
         "",
         "Install: `claude mcp add preflight -- npx -y preflight-dev-mcp` (npm: preflight-dev-mcp).",
+        "",
+        "Without an AI agent: `npx -y preflight-dev-mcp scan` in the app's folder prints the report. To scan offline, install once with `npm install -g preflight-dev-mcp`, then run `preflight-dev-mcp scan` with no internet. Scans make no network calls, upload nothing, need no account or API key, and use no AI tokens. Open source, MIT.",
         "",
         "## Rejection guides",
         "",
@@ -410,6 +424,14 @@ def llms_txt():
     lines += ["", "## Optional", "", f'- [All guides as one Markdown file]({SITE}/llms-full.txt)', f'- [All guides]({SITE}/guides)', f'- [Home]({SITE}/)', ""]
     return "\n".join(lines)
 
+def text_page(slug, title, desc, date):
+    body = conv(open(os.path.join(HERE, "pages-md", slug + ".md")).read())
+    return head(f"{title} | PreflightPass", desc, f"/{slug}", schema=[ld_breadcrumbs([("Home", "/"), (title, f"/{slug}")])]) + f"""{header()}
+<main id="main"><div class="page-sky"><div class="wrap">
+<div class="article-head"><h1>{esc(title)}</h1><p class="article-meta">Last updated {esc(date)}.</p></div>
+</div></div><div class="wrap"><div class="article"><article class="prose">{body}</article></div></div></main>
+""" + footer()
+
 def not_found():
     return head("Page not found | PreflightPass", "This page doesn't exist.", "/404", robots="noindex", canonical=False) + header() + """<main id="main"><div class="page-sky"><div class="wrap"><div class="page-head" style="padding-bottom:160px"><h1>This page doesn’t exist.</h1><p>It may have moved. Try the <a href="/guides">guides</a> or the <a href="/">home page</a>.</p><div class="fig fig-404" data-figure="query" role="img" aria-label="A question mark whose hook turns toward the pointer"></div></div></div></div></main>""" + footer()
 
@@ -420,6 +442,7 @@ open(os.path.join(OUT, "index.html"), "w").write(home())
 open(os.path.join(OUT, "guides.html"), "w").write(guides_index())
 for g in GUIDES: open(os.path.join(OUT, "guides", g["slug"] + ".html"), "w").write(guide_page(g))
 for p in PILLARS: open(os.path.join(OUT, p["slug"] + ".html"), "w").write(pillar_page(p))
+for pg in PAGES: open(os.path.join(OUT, pg[0] + ".html"), "w").write(text_page(*pg))
 open(os.path.join(OUT, "404.html"), "w").write(not_found())
 open(os.path.join(OUT, "llms.txt"), "w").write(llms_txt())
 full = ["# PreflightPass guides", "", "> Every App Store and Google Play rejection guide on preflightpass.dev, as plain Markdown.", ""]
@@ -445,6 +468,7 @@ for _f in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "logo.svg", "lo
 # Sitemap: home, guides index, pillar pages, then every guide
 urls = [("/", TODAY, "1.0"), ("/guides", TODAY, "0.8")]
 urls += [(f'/{p["slug"]}', TODAY, "0.9") for p in PILLARS]
+urls += [(f"/{s}", meta_date(d), "0.3") for s, _, _, d in PAGES]
 urls += [(f'/guides/{g["slug"]}', meta_date(g["meta"]), "0.7") for g in GUIDES]
 open(os.path.join(OUT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -452,3 +476,4 @@ open(os.path.join(OUT, "sitemap.xml"), "w").write(
     "</urlset>\n")
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 print("built", len(urls), "pages")
+if not PASS_CHECKOUT: print("NOTE: no Ship Pass checkout link yet; its button opens the contact form")

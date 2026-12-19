@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support | PreflightPass</title>
+<meta name="description" content="Fixes for common PreflightPass problems, licence keys and how to reach support.">
+<link rel="canonical" href="https://preflightpass.dev/support">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Support | PreflightPass">
+<meta property="og:description" content="Fixes for common PreflightPass problems, licence keys and how to reach support.">
+<meta property="og:url" content="https://preflightpass.dev/support">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Support | PreflightPass">
+<meta name="twitter:description" content="Fixes for common PreflightPass problems, licence keys and how to reach support.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Support","item":"https://preflightpass.dev/support"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<div class="article-head"><h1>Support</h1><p class="article-meta">Last updated 19 December 2026.</p></div>
+</div></div><div class="wrap"><div class="article"><article class="prose"><p>Most problems have a quick fix below. For anything else, use the <a href="/#contact">contact form</a>; we reply within two working days, and Pro customers come first.</p>
+<h2 id="the-scan-says-no-app-was-found">The scan says no app was found</h2>
+<p>Run it in the folder that has your app's <code>package.json</code>, or pass the path: <code>preflight-dev-mcp scan path/to/app</code>. PreflightPass reads Expo and React Native projects. Flutter and fully native apps aren't supported yet.</p>
+<h2 id="my-agent-can-t-see-preflightpass">My agent can't see PreflightPass</h2>
+<p>Restart the agent after adding it. Check that <code>node --version</code> prints 18 or later. Then ask: "Run preflight on this project."</p>
+<h2 id="it-doesn-t-start-offline">It doesn't start offline</h2>
+<p><code>npx</code> contacts npm each time it starts. Install PreflightPass once with <code>npm install -g preflight-dev-mcp</code>, then run <code>preflight-dev-mcp scan</code>.</p>
+<h2 id="activate-a-key">Activate a key</h2>
+<p>Open your app's folder in your agent and say: "Activate PreflightPass with key" followed by the key from your purchase email. A Ship Pass key belongs to the app in that folder. A Pro key covers every app on the machine.</p>
+<h2 id="move-a-key-to-another-machine">Move a key to another machine</h2>
+<p>Say "Remove my PreflightPass key" on the old machine, then activate it on the new one. One key works on up to 3 machines.</p>
+<h2 id="a-finding-looks-wrong">A finding looks wrong</h2>
+<p>Each finding says when it's safe to ignore. If that applies to your app, tell your agent to ignore it and why, or add a comment <code>preflight-ignore: rule-id</code> in the code. If the check itself is wrong, <a href="https://github.com/preflightpass/preflight/issues">open an issue on GitHub</a> with the rule ID. Please don't include private code.</p>
+<h2 id="connect-your-stores">Connect your stores</h2>
+<p>Follow the <a href="/guides/connect-app-store-connect-and-google-play">step-by-step guide</a> to create read-only keys.</p></article></div></div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

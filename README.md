@@ -63,6 +63,12 @@ args = ["-y", "preflight-dev-mcp"]
 { "mcpServers": { "preflight": { "command": "npx", "args": ["-y", "preflight-dev-mcp"] } } }
 ```
 
+## Listed on Glama
+
+[![preflightpass/preflight MCP server](https://glama.ai/mcp/servers/preflightpass/preflight/badges/score.svg)](https://glama.ai/mcp/servers/preflightpass/preflight)
+
+On the [PreflightPass page on Glama](https://glama.ai/mcp/servers/preflightpass/preflight) you can browse the tools and see the server's quality score before you install it.
+
 ## Try it
 
 In your agent, inside an app project:
@@ -91,7 +97,7 @@ The facts are collected by plain code on your machine, so they're the same every
 
 ## Limits
 
-It reads code and config only. It can't see App Store Connect or Play Console settings yet, so the packet's checklist covers those by hand. Results are guidance from known rejection patterns, not a guarantee of approval.
+Scans read code and config only. App Store Connect and Play Console settings are read only if you connect your stores and sync; otherwise the packet's checklist covers those by hand. Results are guidance from known rejection patterns, not a guarantee of approval.
 
 ## Test
 
@@ -101,7 +107,13 @@ npm test
 
 ## Connecting your stores (optional)
 
-Read-only keys for Google Play and App Store Connect, step by step: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play
+In your app's folder:
+
+```bash
+npx -y preflight-dev-mcp connect
+```
+
+It takes you through App Store Connect or Google Play step by step. PreflightPass only reads from your stores. The Google Play key is read-only; Apple has no read-only key, so keep that file private. Full guide: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play
 
 ## Plans
 

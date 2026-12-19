@@ -87,7 +87,7 @@ If you have accounts, Google Play also requires an in-app and web way to delete 
 
 ## How PreflightPass helps
 
-PreflightPass is a free local MCP server for Expo and React Native apps. The `login-first` rule flags apps that show a login wall before the reviewer sees anything, `review-demo-account` reminds you to set up a demo account when the app has sign-in and warns when the login seems to use SMS or email codes, and `account-deletion` checks for in-app deletion. `review_packet` drafts the review notes and a demo account checklist you can paste into Sign-in details. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. If you already have the rejection, paste it into `explain_rejection`.
+PreflightPass is a local MCP server for Expo and React Native apps. The `login-first` rule flags apps that show a login wall before the reviewer sees anything, `review-demo-account` reminds you to set up a demo account when the app has sign-in and warns when the login seems to use SMS or email codes, and `account-deletion` checks for in-app deletion. `review_packet` drafts the review notes and a demo account checklist you can paste into Sign-in details. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. If you already have the rejection, paste it into `explain_rejection`. The scan is free; `review_packet` and the reply draft from `explain_rejection` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

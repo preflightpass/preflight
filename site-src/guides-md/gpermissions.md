@@ -93,7 +93,7 @@ The old bundle still counts. Google reviews bundles on every active track, so ro
 
 ## How PreflightPass helps
 
-PreflightPass is a free local MCP server for Expo and React Native apps. Its `android-sensitive-permissions` rule lists the restricted permissions declared in your `app.json` and `AndroidManifest.xml`, skips ones you've removed with `blockedPermissions` or `tools:node="remove"`, and says what each one needs. `location-always` flags background location setup and `android-target-sdk` checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`.
+PreflightPass is a local MCP server for Expo and React Native apps. Its `android-sensitive-permissions` rule lists the restricted permissions declared in your `app.json` and `AndroidManifest.xml`, skips ones you've removed with `blockedPermissions` or `tools:node="remove"`, and says what each one needs. `location-always` flags background location setup and `android-target-sdk` checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. The scan is free.
 
 ## Official sources
 

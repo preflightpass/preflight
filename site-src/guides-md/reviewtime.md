@@ -78,7 +78,7 @@ If everything is sent and complete and you're past seven days, use the Help page
 
 A rejection adds a second wait on top of the first. The [Expo submission checklist](/guides/expo-app-store-submission-checklist) covers what to fill in before you submit, and the [reply guide](/guides/reply-to-app-review) covers when you can answer a rejection without a new build. Common causes are in [App Store rejections](/app-store-rejection) and [Google Play rejections](/google-play-rejection).
 
-PreflightPass is a free MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Before you submit, `readiness_report` shows what's still missing for each store, and `review_packet` drafts your review notes, a demo account checklist and a recording script, so the reviewer has what they need on the first pass.
+PreflightPass is an MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Before you submit, `readiness_report` shows what's still missing for each store, and `review_packet` drafts your review notes, a demo account checklist and a recording script, so the reviewer has what they need on the first pass. The scan is free; the full `readiness_report` and `review_packet` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

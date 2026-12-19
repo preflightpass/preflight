@@ -119,7 +119,7 @@ A good reply quotes the reviewer's sentence, says what you changed, names the de
 
 ## Checking your project before the reviewer does
 
-PreflightPass is a free MCP server that runs on your machine inside Claude Code, Cursor, Codex or Gemini CLI. It checks your Expo or React Native project for the code patterns behind these rejections and points to the file and line for each one. It also drafts your review notes, demo account section, App Privacy answers and a screen recording script.
+PreflightPass is an MCP server that runs on your machine inside Claude Code, Cursor, Codex or Gemini CLI. It checks your Expo or React Native project for the code patterns behind these rejections and points to the file and line for each one. It also drafts your review notes, demo account section, App Privacy answers and a screen recording script. The scan is free; the drafts come with a [Ship Pass or Pro](/#pricing).
 
 ```
 claude mcp add preflight -- npx -y preflight-dev-mcp
@@ -271,7 +271,7 @@ Removals and policy strikes have their own appeal process and deadlines, listed 
 
 ## Checking your project before Google does
 
-PreflightPass is a free MCP server for Expo and React Native that runs on your machine. It checks the target SDK, 16 KB readiness, manifest permissions, cleartext traffic, account deletion, paywall terms and the SDKs that need to be in your Data safety form, and drafts the form answers for you.
+PreflightPass is an MCP server for Expo and React Native that runs on your machine. It checks the target SDK, 16 KB readiness, manifest permissions, cleartext traffic, account deletion, paywall terms and the SDKs that need to be in your Data safety form, and drafts the form answers for you. The scan is free; the form drafts come with a [Ship Pass or Pro](/#pricing).
 
 ```
 claude mcp add preflight -- npx -y preflight-dev-mcp
@@ -430,7 +430,7 @@ Apple rejects listings that mention Android or Google Play (2.3.10), use another
 
 ## Running these checks automatically
 
-PreflightPass is a free MCP server that does most of this checklist for you inside Claude Code, Cursor, Codex or Gemini CLI. It reads `app.json` or `app.config`, `Info.plist`, `AndroidManifest.xml`, Gradle files, your screens and your installed packages, and reports each problem with the file and line. It also drafts the App Privacy and Data safety answers and the notes for the reviewer.
+PreflightPass is an MCP server that does most of this checklist for you inside Claude Code, Cursor, Codex or Gemini CLI. It reads `app.json` or `app.config`, `Info.plist`, `AndroidManifest.xml`, Gradle files, your screens and your installed packages, and reports each problem with the file and line. It also drafts the App Privacy and Data safety answers and the notes for the reviewer. The scan is free; the drafts come with a [Ship Pass or Pro](/#pricing).
 
 ```
 claude mcp add preflight -- npx -y preflight-dev-mcp
@@ -1858,7 +1858,7 @@ Sign-in details for review: [username] / [password] (no 2FA)
 
 ## Check before Google does
 
-PreflightPass is a free local MCP server that scans your Expo or React Native project for issues that lead to Google Play rejections and removals, including sensitive permissions (`android-sensitive-permissions`), background location (`location-always`), account deletion, SDKs missing from Data safety (`data-safety-sdks`), the advertising ID (`android-ad-id`) and target SDK (`android-target-sdk`). If you already have the email, paste it into `explain_rejection` to get what it means, the fix and a reply draft. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. For other Play rejections, see [Google Play rejection](/google-play-rejection).
+PreflightPass is a local MCP server that scans your Expo or React Native project for issues that lead to Google Play rejections and removals, including sensitive permissions (`android-sensitive-permissions`), background location (`location-always`), account deletion, SDKs missing from Data safety (`data-safety-sdks`), the advertising ID (`android-ad-id`) and target SDK (`android-target-sdk`). If you already have the email, paste it into `explain_rejection` to get what it means, the fix and a reply draft. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. For other Play rejections, see [Google Play rejection](/google-play-rejection). The scan is free; the reply draft comes with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2023,7 +2023,7 @@ That option adds `ACCESS_BACKGROUND_LOCATION` to the manifest, which is what mak
 
 ## How PreflightPass helps
 
-PreflightPass is a free local MCP server for Expo and React Native apps. Its `permission-timing` rule flags permission requests that fire when a screen opens instead of after a user action, `permission-denied-path` checks that the app handles a denied permission, and `location-always` flags background location. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. If Google already rejected the app, paste the message into `explain_rejection`. For removals, see [app removed from Google Play](/guides/google-play-app-removed-suspended).
+PreflightPass is a local MCP server for Expo and React Native apps. Its `permission-timing` rule flags permission requests that fire when a screen opens instead of after a user action, `permission-denied-path` checks that the app handles a denied permission, and `location-always` flags background location. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. If Google already rejected the app, paste the message into `explain_rejection`. For removals, see [app removed from Google Play](/guides/google-play-app-removed-suspended). The scan is free; the reply draft from `explain_rejection` comes with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2125,7 +2125,7 @@ If you have accounts, Google Play also requires an in-app and web way to delete 
 
 ## How PreflightPass helps
 
-PreflightPass is a free local MCP server for Expo and React Native apps. The `login-first` rule flags apps that show a login wall before the reviewer sees anything, `review-demo-account` reminds you to set up a demo account when the app has sign-in and warns when the login seems to use SMS or email codes, and `account-deletion` checks for in-app deletion. `review_packet` drafts the review notes and a demo account checklist you can paste into Sign-in details. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. If you already have the rejection, paste it into `explain_rejection`.
+PreflightPass is a local MCP server for Expo and React Native apps. The `login-first` rule flags apps that show a login wall before the reviewer sees anything, `review-demo-account` reminds you to set up a demo account when the app has sign-in and warns when the login seems to use SMS or email codes, and `account-deletion` checks for in-app deletion. `review_packet` drafts the review notes and a demo account checklist you can paste into Sign-in details. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. If you already have the rejection, paste it into `explain_rejection`. The scan is free; `review_packet` and the reply draft from `explain_rejection` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2232,7 +2232,7 @@ The old bundle still counts. Google reviews bundles on every active track, so ro
 
 ## How PreflightPass helps
 
-PreflightPass is a free local MCP server for Expo and React Native apps. Its `android-sensitive-permissions` rule lists the restricted permissions declared in your `app.json` and `AndroidManifest.xml`, skips ones you've removed with `blockedPermissions` or `tools:node="remove"`, and says what each one needs. `location-always` flags background location setup and `android-target-sdk` checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`.
+PreflightPass is a local MCP server for Expo and React Native apps. Its `android-sensitive-permissions` rule lists the restricted permissions declared in your `app.json` and `AndroidManifest.xml`, skips ones you've removed with `blockedPermissions` or `tools:node="remove"`, and says what each one needs. `location-always` flags background location setup and `android-target-sdk` checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. The scan is free.
 
 ## Official sources
 
@@ -2414,7 +2414,7 @@ For other privacy rejections, see [Guideline 5.1.1 permissions](/guides/app-stor
 
 ## Check it with PreflightPass
 
-PreflightPass is a free MCP server that runs locally in your editor's AI assistant. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs the `ai-data-consent` rule, which looks for AI provider calls with no consent step, and `tracking-att`, which checks tracking SDKs against the ATT prompt and purpose string. `privacy_forms` drafts your App Privacy answers from the SDKs and code it finds, and `explain_rejection` maps a rejection message to the guideline and drafts a reply.
+PreflightPass is an MCP server that runs locally in your editor's AI assistant. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs the `ai-data-consent` rule, which looks for AI provider calls with no consent step, and `tracking-att`, which checks tracking SDKs against the ATT prompt and purpose string. `privacy_forms` drafts your App Privacy answers from the SDKs and code it finds, and `explain_rejection` maps a rejection message to the guideline and drafts a reply. The scan is free; `privacy_forms` and reply drafts come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2518,7 +2518,7 @@ Adding entries to `ios.privacyManifests` in app.json fixes ITMS-91053, because t
 
 ## Check it with PreflightPass
 
-PreflightPass is a free MCP server that runs locally in your editor's AI assistant. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs the `ios-purpose-strings` rule, which compares the permissions your libraries need with the strings in your config, and the `privacy-manifest` rule. `privacy_forms` scans `node_modules` for required-reason APIs and drafts your App Privacy answers. For a full pre-submission pass, see [React Native App Store rejection](/react-native-app-store-rejection).
+PreflightPass is an MCP server that runs locally in your editor's AI assistant. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs the `ios-purpose-strings` rule, which compares the permissions your libraries need with the strings in your config, and the `privacy-manifest` rule. `privacy_forms` scans `node_modules` for required-reason APIs and drafts your App Privacy answers. For a full pre-submission pass, see [React Native App Store rejection](/react-native-app-store-rejection). The scan is free; `privacy_forms` comes with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2613,7 +2613,7 @@ For the wider list of App Store and Google Play rejections, see [App Store rejec
 
 ## Check it with PreflightPass
 
-PreflightPass is a free MCP server that runs locally in the same AI assistant you build with. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs rules for these gaps, including `exposed-secrets`, `hardcoded-unlock`, `placeholder-content`, `dev-urls`, `account-deletion`, `ai-data-consent`, `ios-purpose-strings` and `review-demo-account`. `mock_review` gives your assistant a reviewer's brief and rubric to test the app against, and `review_packet` drafts the review notes, demo account details, a checklist and a recording script.
+PreflightPass is an MCP server that runs locally in the same AI assistant you build with. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs rules for these gaps, including `exposed-secrets`, `hardcoded-unlock`, `placeholder-content`, `dev-urls`, `account-deletion`, `ai-data-consent`, `ios-purpose-strings` and `review-demo-account`. `mock_review` gives your assistant a reviewer's brief and rubric to test the app against, and `review_packet` drafts the review notes, demo account details, a checklist and a recording script. The scan is free; `mock_review` and `review_packet` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2706,7 +2706,7 @@ If everything is sent and complete and you're past seven days, use the Help page
 
 A rejection adds a second wait on top of the first. The [Expo submission checklist](/guides/expo-app-store-submission-checklist) covers what to fill in before you submit, and the [reply guide](/guides/reply-to-app-review) covers when you can answer a rejection without a new build. Common causes are in [App Store rejections](/app-store-rejection) and [Google Play rejections](/google-play-rejection).
 
-PreflightPass is a free MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Before you submit, `readiness_report` shows what's still missing for each store, and `review_packet` drafts your review notes, a demo account checklist and a recording script, so the reviewer has what they need on the first pass.
+PreflightPass is an MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Before you submit, `readiness_report` shows what's still missing for each store, and `review_packet` drafts your review notes, a demo account checklist and a recording script, so the reviewer has what they need on the first pass. The scan is free; the full `readiness_report` and `review_packet` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2853,7 +2853,7 @@ Google Play has no reply thread like Apple's. When an update is rejected, Google
 
 If you're still waiting on a first review, see [App Store and Google Play review times](/guides/app-review-time). For the full list of what to set up before the next submission, see the [Expo submission checklist](/guides/expo-app-store-submission-checklist), and for the most common Apple rejections, the [App Store rejection guide](/app-store-rejection).
 
-PreflightPass is a free MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Paste a rejection into `explain_rejection` and it maps the message to the guideline, suggests a fix, drafts a reply and keeps a case history for the app. `review_packet` drafts review notes and a demo account checklist for the resubmission.
+PreflightPass is an MCP server that runs locally next to your code. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. Paste a rejection into `explain_rejection` and it maps the message to the guideline, suggests a fix, drafts a reply and keeps a case history for the app. `review_packet` drafts review notes and a demo account checklist for the resubmission. The scan is free; `review_packet` and reply drafts come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 
@@ -2996,7 +2996,7 @@ Apple says missing review information can delay review or lead to a rejection.
 
 For the rejection reasons themselves, see [React Native App Store rejections](/react-native-app-store-rejection). For timing, read [App Store and Google Play review times](/guides/app-review-time), and if a rejection comes back anyway, [how to reply to App Review](/guides/reply-to-app-review).
 
-PreflightPass is a free MCP server that runs locally next to your Expo project. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs 37 rule checks against your config and code, `privacy_forms` drafts App Privacy and Data safety answers from your SDKs, `check_listing` reviews your store listing, and `mock_review` rehearses the reviewer's first minute in your app.
+PreflightPass is an MCP server that runs locally next to your Expo project. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs 37 rule checks against your config and code, `privacy_forms` drafts App Privacy and Data safety answers from your SDKs, `check_listing` reviews your store listing, and `mock_review` rehearses the reviewer's first minute in your app. The scan is free; `privacy_forms` and `mock_review` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

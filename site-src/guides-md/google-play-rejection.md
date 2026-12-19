@@ -112,7 +112,7 @@ Removals and policy strikes have their own appeal process and deadlines, listed 
 
 ## Checking your project before Google does
 
-PreflightPass is a free MCP server for Expo and React Native that runs on your machine. It checks the target SDK, 16 KB readiness, manifest permissions, cleartext traffic, account deletion, paywall terms and the SDKs that need to be in your Data safety form, and drafts the form answers for you.
+PreflightPass is an MCP server for Expo and React Native that runs on your machine. It checks the target SDK, 16 KB readiness, manifest permissions, cleartext traffic, account deletion, paywall terms and the SDKs that need to be in your Data safety form, and drafts the form answers for you. The scan is free; the form drafts come with a [Ship Pass or Pro](/#pricing).
 
 ```
 claude mcp add preflight -- npx -y preflight-dev-mcp

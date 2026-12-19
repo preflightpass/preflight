@@ -67,7 +67,7 @@ Sign-in details for review: [username] / [password] (no 2FA)
 
 ## Check before Google does
 
-PreflightPass is a free local MCP server that scans your Expo or React Native project for issues that lead to Google Play rejections and removals, including sensitive permissions (`android-sensitive-permissions`), background location (`location-always`), account deletion, SDKs missing from Data safety (`data-safety-sdks`), the advertising ID (`android-ad-id`) and target SDK (`android-target-sdk`). If you already have the email, paste it into `explain_rejection` to get what it means, the fix and a reply draft. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. For other Play rejections, see [Google Play rejection](/google-play-rejection).
+PreflightPass is a local MCP server that scans your Expo or React Native project for issues that lead to Google Play rejections and removals, including sensitive permissions (`android-sensitive-permissions`), background location (`location-always`), account deletion, SDKs missing from Data safety (`data-safety-sdks`), the advertising ID (`android-ad-id`) and target SDK (`android-target-sdk`). If you already have the email, paste it into `explain_rejection` to get what it means, the fix and a reply draft. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. For other Play rejections, see [Google Play rejection](/google-play-rejection). The scan is free; the reply draft comes with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

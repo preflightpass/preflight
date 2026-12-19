@@ -20,7 +20,7 @@
   "short": "Guideline 4.3 Spam",
   "desc": "What 4.3(a) and 4.3(b) mean, how to show what makes your app different, and a reply template.",
   "meta": "Last verified 15 December 2026 \u00b7 iOS, iPadOS and other Apple platforms",
-  "cta": "The free scan catches problems that often come with a 4.3, like placeholder content, and review_packet drafts notes that point the reviewer to what makes your app different.",
+  "cta": "The free scan catches problems that often come with a 4.3, like placeholder content, and review_packet (Ship Pass or Pro) drafts notes that point the reviewer to what makes your app different.",
   "seoTitle": "Guideline 4.3 Spam Rejection: How to Fix It"
  },
  {
@@ -92,7 +92,7 @@
   "short": "Guideline 2.3 Accurate Metadata",
   "desc": "Screenshots that pass, keyword mistakes, the 30-character name and when you don't need a new build.",
   "meta": "Last verified 15 December 2026 \u00b7 App Store listings",
-  "cta": "The free listing check reads your name, subtitle and description for the words and claims that get flagged, and review_packet writes notes that match the listing to the build.",
+  "cta": "The free listing check reads your name, subtitle and description for the words and claims that get flagged, and review_packet (Ship Pass or Pro) writes notes that match the listing to the build.",
   "seoTitle": "Guideline 2.3 Accurate Metadata Rejection: How to Fix It"
  },
  {
@@ -273,7 +273,7 @@
   "short": "Review times",
   "desc": "How long App Store and Google Play review take, per Apple and Google, what each status means, how to request an expedited review, and what to do if stuck.",
   "meta": "Last verified 18 December 2026 \u00b7 Anyone submitting to the App Store or Google Play",
-  "cta": "PreflightPass shows what's missing before you submit with readiness_report and drafts review notes and a demo account checklist with review_packet, so the first review doesn't stall."
+  "cta": "PreflightPass shows what's missing before you submit with readiness_report and drafts review notes and a demo account checklist with review_packet, so the first review doesn't stall. Both come with a Ship Pass or Pro."
  },
  {
   "slug": "reply-to-app-review",
@@ -285,7 +285,7 @@
   "short": "Reply to review",
   "desc": "When to reply to an App Store rejection or resubmit, five copyable reply templates, how the App Review Board appeal works, and Google Play appeals.",
   "meta": "Last verified 18 December 2026 \u00b7 Developers with an App Store or Google Play rejection",
-  "cta": "Paste a rejection into PreflightPass's explain_rejection to get the guideline it maps to, a fix and a reply draft, with a case history kept for the app."
+  "cta": "Paste a rejection into PreflightPass's explain_rejection to get the guideline it maps to and what to fix, free. A Ship Pass or Pro adds the reply draft."
  },
  {
   "slug": "expo-app-store-submission-checklist",
@@ -297,6 +297,6 @@
   "short": "Expo checklist",
   "desc": "Step-by-step Expo submission checklist: app.json keys, eas.json production profile, EAS env vars, eas build and eas submit, App Store Connect and Play Console.",
   "meta": "Last verified 18 December 2026 \u00b7 Expo and React Native apps built with EAS",
-  "cta": "PreflightPass runs 37 rule checks on your Expo config and code with scan_project and drafts App Privacy and Data safety answers with privacy_forms before you submit."
+  "cta": "PreflightPass runs 37 rule checks on your Expo config and code with scan_project and drafts App Privacy and Data safety answers with privacy_forms (Ship Pass or Pro) before you submit."
  }
 ]

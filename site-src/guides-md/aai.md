@@ -80,7 +80,7 @@ For the wider list of App Store and Google Play rejections, see [App Store rejec
 
 ## Check it with PreflightPass
 
-PreflightPass is a free MCP server that runs locally in the same AI assistant you build with. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs rules for these gaps, including `exposed-secrets`, `hardcoded-unlock`, `placeholder-content`, `dev-urls`, `account-deletion`, `ai-data-consent`, `ios-purpose-strings` and `review-demo-account`. `mock_review` gives your assistant a reviewer's brief and rubric to test the app against, and `review_packet` drafts the review notes, demo account details, a checklist and a recording script.
+PreflightPass is an MCP server that runs locally in the same AI assistant you build with. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs rules for these gaps, including `exposed-secrets`, `hardcoded-unlock`, `placeholder-content`, `dev-urls`, `account-deletion`, `ai-data-consent`, `ios-purpose-strings` and `review-demo-account`. `mock_review` gives your assistant a reviewer's brief and rubric to test the app against, and `review_packet` drafts the review notes, demo account details, a checklist and a recording script. The scan is free; `mock_review` and `review_packet` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

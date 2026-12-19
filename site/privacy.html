@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy | PreflightPass</title>
+<meta name="description" content="What PreflightPass reads, what it sends and what it never sends.">
+<link rel="canonical" href="https://preflightpass.dev/privacy">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Privacy policy | PreflightPass">
+<meta property="og:description" content="What PreflightPass reads, what it sends and what it never sends.">
+<meta property="og:url" content="https://preflightpass.dev/privacy">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy policy | PreflightPass">
+<meta name="twitter:description" content="What PreflightPass reads, what it sends and what it never sends.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Privacy policy","item":"https://preflightpass.dev/privacy"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/guides" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install free</a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<div class="article-head"><h1>Privacy policy</h1><p class="article-meta">Last updated 19 December 2026.</p></div>
+</div></div><div class="wrap"><div class="article"><article class="prose"><p>PreflightPass is built so that there is very little to say here. Your code is read on your own machine and we never receive it.</p>
+<h2 id="scans">Scans</h2>
+<p>A scan reads your project files locally and makes no network calls. Nothing is uploaded, and the package contains no analytics or tracking. Scan results are saved in a <code>.preflight</code> folder inside your project, which git ignores by default.</p>
+<p>If you run PreflightPass inside an AI agent such as Claude Code, Cursor, Codex or Gemini CLI, the agent reads the report, including the lines of code quoted in it. What the agent's provider does with that is covered by its own privacy policy. A scan run from your terminal involves no AI provider.</p>
+<h2 id="store-sync">Store sync</h2>
+<p>Store sync is optional. When you run it, PreflightPass connects from your machine straight to Apple and Google with your own read-only keys. The key files stay where you put them; only their paths are saved, in <code>~/.preflightpass</code>. The listing and settings it reads are saved in your project's <code>.preflight</code> folder. None of it comes to us.</p>
+<h2 id="licence-keys">Licence keys</h2>
+<p>Ship Pass and Pro keys are checked with Polar, which runs our checkout. Each check sends the key, a random install label and an activation ID, at most once a week. It never sends code, file names or your app's name.</p>
+<h2 id="payments">Payments</h2>
+<p>Polar handles checkout and payment. It shares your name, email address and order details with us so we can support your purchase. We never see your card number. See <a href="https://polar.sh/legal/privacy">Polar's privacy policy</a>.</p>
+<h2 id="this-website">This website</h2>
+<p>The site sets no cookies and runs no analytics. It is hosted on Cloudflare, which processes standard request data such as IP addresses to serve and protect it.</p>
+<p>The contact form is delivered by Web3Forms. It sends us the name, email address, topic and message you type, and we use them only to reply and to do any work you ask for.</p>
+<h2 id="your-choices">Your choices</h2>
+<p>To see, correct or delete what we hold about you, such as messages or order details, send a request through the <a href="/#contact">contact form</a>. To remove everything PreflightPass saved on your machine, delete the <code>.preflight</code> folder in your project and <code>~/.preflightpass</code> in your home folder.</p></article></div></div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

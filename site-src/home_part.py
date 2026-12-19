@@ -4,9 +4,13 @@ HOME_FAQ = [
     {"q": "Does it guarantee approval?",
      "a": "No tool can. It catches the patterns behind common rejections and prepares what the reviewer needs, so fewer things are left to chance."},
     {"q": "What leaves my computer?",
-     "a": "Nothing during a scan: it reads your project files locally and makes no network calls. Store sync, if you turn it on, talks straight to Apple and Google with read-only keys stored on your machine."},
+     "a": "PreflightPass uploads nothing during a scan: it reads your project files locally and makes no network calls. If you run it inside an AI agent, the agent reads the report like any other file it works on, under its own privacy terms. Run the scan from your terminal and nothing leaves at all. Store sync, if you turn it on, talks straight to Apple and Google with read-only keys stored on your machine."},
+    {"q": "Does it work offline?",
+     "a": "Yes. Install it once with npm install -g preflight-dev-mcp, then run preflight-dev-mcp scan in your app's folder with no internet. The npx command needs a connection when it starts, because npm looks the package up. Your AI agent may need internet, and store sync always does."},
     {"q": "My app was built with AI. Does that matter?",
      "a": "Stores judge the app, not how it was made. AI-built apps tend to miss the same few rules, because coding models know React Native far better than they know App Review."},
+    {"q": "What does the Ship Pass include?",
+     "a": "One payment of $29 unlocks the full readiness report, mock review, review packet, privacy form drafts and rejection replies for one app, including its later updates. There is no subscription. The 37 code checks stay free for every app."},
     {"q": "Which frameworks?",
      "a": "Expo and React Native, including the native iOS and Android config in your project. Monorepos work too. Flutter is next."},
     {"q": "Why was my app rejected by the App Store?",
@@ -43,7 +47,9 @@ def fig(name, label, play=False, cls=""):
     a11y = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
     return f'<div class="fig {cls}" data-figure="{name}"{" data-play" if play else ""} {a11y}></div>'
 
-def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc, PILLARS):
+def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES, STORE_NAME, FORM_KEY, esc, PILLARS, PASS_CHECKOUT):
+    # Until the Ship Pass has a checkout link, its button opens the contact form instead of a dead link.
+    pass_button = f'<a class="btn btn-primary" href="{esc(PASS_CHECKOUT)}">Get a Ship Pass</a>' if PASS_CHECKOUT else '<a class="btn btn-primary" href="#contact" data-topic="Plans and licence keys">Get a Ship Pass</a>'
     oss = "".join(f'<tr><td><a href="https://github.com/{repo}">{name}</a></td><td><span class="st {a}">{at}</span></td><td><span class="st {g}">{gt}</span></td><td class="note">{esc(note)}</td></tr>' for name, repo, a, at, g, gt, note in OSS)
     pillar_items = "".join(f'<li><a href="/{p["slug"]}"><span class="store">{esc(STORE_NAME[p["store"]])}</span><strong>{esc(p["short"])}</strong><span class="d">{esc(p["desc"])}</span></a></li>' for p in PILLARS)
     featured = [g for g in GUIDES if g["store"] != "Setup"][:5]
@@ -64,9 +70,18 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
         ("drawer", "Review packet", "Notes, demo account checklist and a recording script for App Review."),
         ("vault", "Privacy forms", "App Privacy and Data safety drafts from the SDKs and code in your app."),
         ("query", "Rejection replies", "Paste a rejection and get the meaning, the fix and a reply to send."),
-        ("dish", "Store sync", 'Reads your listing and console settings with read-only keys. <a href="/guides/connect-app-store-connect-and-google-play">How to connect</a>'),
+        ("dish", "Store sync", 'Pro only. Reads your listing and console settings with read-only keys. <a href="/guides/connect-app-store-connect-and-google-play">How to connect</a>'),
     ]
     capsh = "".join(f'<div class="cap card">{fig(f, "")}<h3>{h}</h3><p>{p}</p></div>' for f, h, p in caps)
+    promises = [
+        ("Nothing uploaded", "PreflightPass has no server that receives your code, and no tracking in the package."),
+        ("No account, no API key", "No sign-up and no card. Install it and run your first scan."),
+        ("No AI credits for a scan", "The 37 checks are plain code. From the terminal, a scan uses no tokens."),
+        ("The same answer every time", "Scan the same code twice and you get the same findings, each with its guideline."),
+        ("It never edits your app", "A scan only reads your code. Its notes go in one folder that git ignores."),
+        ("Open source", 'MIT licensed. <a href="https://github.com/preflightpass/preflight">Read every check on GitHub</a> before you run it.'),
+    ]
+    promisesh = "".join(f'<div class="cap card"><h3>{h}</h3><p>{p}</p></div>' for h, p in promises)
     return f"""{header()}
 <main id="main">
 <section class="hero" aria-labelledby="hero-title"><div class="wrap">
@@ -78,13 +93,14 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
   <div class="hero-grid">
     <div class="hero-copy">
       <h1 id="hero-title">Find App Store and Google Play rejections in your Expo or React Native app before the reviewer does.</h1>
-      <p class="lead">PreflightPass is an MCP server. It checks your project against the store rules, your agent fixes what it finds, and the reviewer gets notes and a demo account checklist.</p>
+      <p class="lead">PreflightPass checks your project against the store rules on your own machine, <strong>even offline</strong>. Your AI agent fixes what it finds, and the reviewer gets notes and a demo account checklist.</p>
       <dl class="facts">
         <div><dt>Checks</dt><dd>37, each citing its guideline</dd></div>
         <div><dt>Stores</dt><dd>App Store and Google Play</dd></div>
         <div><dt>Agents</dt><dd>Claude Code, Cursor, Codex, Gemini CLI</dd></div>
-        <div><dt>Uploads</dt><dd>None. It runs on your machine</dd></div>
-        <div><dt>Price</dt><dd>Free. <a href="#pricing">Pro</a> adds store sync</dd></div>
+        <div><dt>Offline</dt><dd>Yes. Scans need no internet and upload nothing</dd></div>
+        <div><dt>Sign-up</dt><dd>None. No account, no API key</dd></div>
+        <div><dt>Price</dt><dd>Checks are free. <a href="#pricing">Ship Pass</a> is $29 for one app</dd></div>
       </dl>
     </div>
     <div class="session" id="install">
@@ -106,6 +122,23 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
 <span class="cy">› Fix them, then write the review notes</span></pre>
     </div>
   </div>
+</div></section>
+
+<section id="offline" aria-labelledby="offline-title"><div class="wrap">
+  <div class="split offline-top">
+    <div>
+      <h2 id="offline-title">Works offline.<br>Your code stays with you.</h2>
+      <p class="body">Every rule ships inside the package, so a scan has nothing to look up and nowhere to send your code. Install it once, turn off the Wi-Fi and run it.</p>
+    </div>
+    <div class="session">
+      <div class="session-bar"><span>~/snapfit</span><span>offline scan</span></div>
+      <div class="cmd"><pre id="off-1">npm install -g preflight-dev-mcp</pre><button class="copy" type="button" data-copy="off-1" aria-label="Copy install command">Copy</button></div>
+      <p class="install-note">Once, while you’re online.</p>
+      <div class="cmd cmd-next"><pre id="off-2">preflight-dev-mcp scan</pre><button class="copy" type="button" data-copy="off-2" aria-label="Copy scan command">Copy</button></div>
+      <p class="install-note">Any time after that, in your app’s folder. No AI agent needed.</p>
+    </div>
+  </div>
+  <div class="caps promises">{promisesh}</div>
 </div></section>
 
 <section id="loop" class="loop" data-loop aria-labelledby="loop-title">
@@ -140,7 +173,7 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
 </section>
 
 <section id="how"><div class="wrap">
-  <div class="section-head"><p class="label"><span>01</span>How it works</p><h2>From code to approved in five steps.</h2><p>Each step is a tool your agent calls. Ask for what you want and it picks the tool.</p></div>
+  <div class="section-head"><p class="label"><span>01</span>How it works</p><h2>From code to approved in five steps.</h2><p>Each step is a tool your agent calls. Ask for what you want and it picks the tool. Scanning is free; the review steps come with a <a href="#pricing">Ship Pass or Pro</a>.</p></div>
   <ol class="steps">{stepsh}</ol>
 </div></section>
 
@@ -160,7 +193,7 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
 </div></section>
 
 <section id="more"><div class="wrap">
-  <div class="section-head"><p class="label"><span>04</span>Beyond the code</p><h2>Plenty of rejections have nothing to do with code.</h2><p>The listing, the review notes and the demo account get checked too, so PreflightPass covers them as well.</p></div>
+  <div class="section-head"><p class="label"><span>04</span>Beyond the code</p><h2>Plenty of rejections have nothing to do with code.</h2><p>The listing, the review notes and the demo account get checked too, so PreflightPass covers them as well. These come with a <a href="#pricing">Ship Pass or Pro</a>.</p></div>
   <div class="caps">{capsh}</div>
 </div></section>
 
@@ -180,18 +213,22 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
 </div></section>
 
 <section id="pricing"><div class="wrap">
-  <div class="section-head"><p class="label"><span>07</span>Pricing</p><h2>Cheaper than one rejection.</h2><p>The code checks are free and stay free.</p></div>
+  <div class="section-head"><p class="label"><span>07</span>Pricing</p><h2>Checks are free. Pay when you’re ready to ship.</h2><p>The code checks stay free for every app. The paid plans prepare the review for you.</p></div>
   <div class="plans">
     <div class="plan card"><h3>Free</h3><div class="price">$0</div><p class="sub">For every app you build</p>
-      <ul><li>All 37 code checks, with file and line</li><li>Readiness report for every guideline</li><li>Mock review and review packet</li><li>Privacy form drafts and listing check</li><li>Explain a rejection</li></ul>
+      <ul><li>All 37 code checks, with file, line and fix</li><li>Offline scan from the terminal</li><li>Store listing check</li><li>What a rejection means and what to fix</li></ul>
       <a class="btn btn-ghost" href="#install">Install free</a></div>
-    <div class="plan pro card"><h3>Pro</h3><div class="price">$12 <small>a month</small></div><p class="sub">Or $99 a year. Store sync is free during launch, until 31 January.</p>
-      <ul><li>Everything in Free</li><li>Read-only App Store Connect and Google Play sync</li><li>Readiness answers filled from your real store settings</li><li>Use on up to 3 machines</li><li>Priority support</li></ul>
-      <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_AhTthLfqq1TK6mmllBHGz43rrFLKlqhFTOLIC0oF9hE">Get Pro</a></div>
-    <div class="plan card"><h3>Done for you</h3><div class="price quote">Custom quote</div><p class="sub">When you’d rather hand it over</p>
-      <ul><li>We build your iOS and Android app</li><li>Or finish the one your AI started</li><li>Fix a rejection and get it approved</li><li>Store listing, review notes and launch handled</li></ul>
-      <a class="btn btn-ghost" href="#contact" data-topic="App project">Get in touch</a></div>
+    <div class="plan pro card"><h3>Ship Pass</h3><div class="price">$29 <small>once, one app</small></div><p class="sub">Everything to prepare one app for review. No subscription.</p>
+      <ul><li>Everything in Free</li><li>Full readiness report for every guideline</li><li>Mock review with an approval estimate</li><li>Review packet and privacy form drafts</li><li>Reply drafts for every rejection round</li></ul>
+      {pass_button}</div>
+    <div class="plan card"><h3>Pro</h3><div class="price">$12 <small>a month</small></div><p class="sub">Or $99 a year, for every app you ship. Store sync is free for everyone until 31 January 2027.</p>
+      <ul><li>The Ship Pass tools for unlimited apps</li><li>Read-only App Store Connect and Google Play sync</li><li>Readiness answers filled from your real store settings</li><li>Priority support</li></ul>
+      <a class="btn btn-ghost" href="https://buy.polar.sh/polar_cl_AhTthLfqq1TK6mmllBHGz43rrFLKlqhFTOLIC0oF9hE">Get Pro</a></div>
+    <div class="plan card"><h3>Done for you</h3><div class="price"><small>From</small> $249</div><p class="sub">When you’d rather hand it over</p>
+      <ul><li><strong>Rejection fix, $249 fixed.</strong> One app, one rejection: we fix it, write the reply and help you resubmit</li><li><strong>Finish your app, custom quote.</strong> We complete what your AI started</li><li><strong>Build your app, custom quote.</strong> iOS and Android, through to launch</li></ul>
+      <a class="btn btn-ghost" href="#contact" data-topic="Rejection fix or app project">Tell us about it</a></div>
   </div>
+  <p class="table-note">Each key works on up to 3 machines. Approval is always up to Apple and Google.</p>
 </div></section>
 
 <section id="faq"><div class="wrap split faq-wrap">
@@ -209,14 +246,14 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
   <div>
     <p class="label"><span>09</span>Contact</p>
     <h2>Talk to us.</h2>
-    <p class="contact-lead">Stuck on a rejection, have a question about Pro, or need an app built? Send a message and the team replies within two working days.</p>
+    <p class="contact-lead">Stuck on a rejection, have a question about a plan, or need an app built? Send a message and the team replies within two working days.</p>
   </div>
   <form class="contact-form" id="contact-form" data-key="{FORM_KEY}" novalidate>
     <div class="row2">
       <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
       <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
     </div>
-    <label>Topic<select name="topic" id="topic"><option>Rejection help</option><option>Pro and licence keys</option><option>App project</option><option>Something else</option></select></label>
+    <label>Topic<select name="topic" id="topic"><option>Rejection fix or app project</option><option>Plans and licence keys</option><option>Something else</option></select></label>
     <label>Message<textarea name="message" rows="5" required maxlength="5000" placeholder="Paste the rejection text if you have one"></textarea></label>
     <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="form-foot"><button class="btn btn-primary" type="submit">Send message</button><p id="form-status" role="status" aria-live="polite"></p></div>

@@ -106,7 +106,7 @@ Apple has no read-only key. This one can also upload builds and covers every app
   await io.ask("\nPress Enter to open App Store Connect: ");
   const since = Date.now() - 2000;
   io.open(APPLE_PAGE);
-  io.say(`If it didn't open: ${APPLE_PAGE}`);
+  io.say(`If it didn't open: ${APPLE_PAGE}\nIf the page stays blank, reload it, or go to App Store Connect > Users and Access > Integrations.`);
   const file = await waitForKey(io, "apple", since);
   const key_id = path.basename(file).match(KEY_NAME)[1];
   const key_path = storeKey(file, `AuthKey_${key_id}.p8`);

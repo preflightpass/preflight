@@ -6,6 +6,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { CONFIG_DIR, appIds } from "./stores.js";
 import { RULES } from "./rules.js";
+import { fingerprint } from "./machine.js";
 
 export const POLAR_ORG_ID = "125851b8-801c-4288-b627-e32c1286720d";
 export const CHECKOUT_URL = "https://buy.polar.sh/polar_cl_AhTthLfqq1TK6mmllBHGz43rrFLKlqhFTOLIC0oF9hE";
@@ -93,18 +94,24 @@ export async function activate(key, fetchImpl = fetch, app = null) {
   if (POLAR_ORG_ID.startsWith("__")) throw new Error("This build has no Polar organisation set.");
   const pass = isPass(key);
   if (pass && !app?.ids?.length) throw new Error("A Ship Pass belongs to one app. Run this in your app's folder, or pass project_path, so it knows which one. Nothing was activated.");
-  // The same key again (say, after the app's ID changed) moves the pass; it doesn't use another activation.
-  const had = pass ? readPasses().find((p) => p.key === key) : null;
-  let lic = had;
-  if (!lic) {
-    const label = `install-${crypto.randomBytes(4).toString("hex")}`;
-    const a = await post(`${API}/activate`, { key, organization_id: POLAR_ORG_ID, label }, fetchImpl);
-    if (!a.ok) throw new Error(polarError(a.status, a.data));
-    lic = { key, activation_id: a.data?.id, label, activated_at: now().toISOString() };
+  const save = (v) => { if (pass) { v.app = app; savePass(v); } else writeLicense(v); return v; };
+  // The same key again on this machine (say, after the app's ID changed) reuses its activation.
+  const had = pass ? readPasses().find((p) => p.key === key) : [readLicense()].find((l) => l?.key === key);
+  if (had && !elsewhere(had)) {
+    const v = await validateRemote(stamp(had), fetchImpl);
+    if (v.status === "active") return save(v);
   }
-  const v = await validateRemote(lic, fetchImpl);
-  if (pass) { v.app = app; savePass(v); } else writeLicense(v);
-  return v;
+  const label = `install-${crypto.randomBytes(4).toString("hex")}`;
+  const a = await post(`${API}/activate`, { key, organization_id: POLAR_ORG_ID, label }, fetchImpl);
+  if (!a.ok) throw new Error(polarError(a.status, a.data));
+  return save(await validateRemote(stamp({ key, activation_id: a.data?.id, label, activated_at: now().toISOString() }), fetchImpl));
+}
+
+// A saved key belongs to the machine it was activated on. Keys saved before 0.7.1 are stamped the first time they're used.
+const stamp = (lic) => (lic.machine ? lic : { ...lic, machine: fingerprint(lic.activation_id) || undefined });
+function elsewhere(lic) {
+  const here = fingerprint(lic.activation_id);
+  return !!lic.machine && !!here && lic.machine !== here;
 }
 
 async function validateRemote(lic, fetchImpl = fetch) {
@@ -128,14 +135,19 @@ export async function deactivate(fetchImpl = fetch, app = null) {
   const lic = readLicense();
   const pass = lic ? null : findPass(app);
   if (!lic && !pass) return "No PreflightPass key is saved for this app or machine.";
+  const remove = () => { if (lic) clearLicense(); else writePasses(readPasses().filter((p) => p.key !== pass.key)); };
+  // A copied file: its activation belongs to the other machine, so leave that one working.
+  if (elsewhere(lic || pass)) { remove(); return `Removed key ${mask((lic || pass).key)} from this machine. It was activated on another machine, where it keeps working.`; }
   const problem = await release(lic || pass, fetchImpl);
   if (problem) return problem;
-  if (lic) clearLicense(); else writePasses(readPasses().filter((p) => p.key !== pass.key));
+  remove();
   return `Removed key ${mask((lic || pass).key)} from this machine and freed one of its 3 activations.`;
 }
 
 // Rechecks with Polar at most once a week; works offline for two weeks after a good check.
 async function refresh(lic, save, fetchImpl) {
+  if (lic && elsewhere(lic)) return { lic: { ...lic, status: "other-machine", error: "it was activated on another machine. Run activate_pro with the key from your purchase email to use it here" }, good: false };
+  if (lic && !lic.machine) { lic = stamp(lic); if (lic.machine) save(lic); }
   if (lic && (!lic.checked_at || days(now() - new Date(lic.checked_at)) >= RECHECK_DAYS)) {
     try { lic = await validateRemote(lic, fetchImpl); save(lic); }
     catch { /* offline: fall back to the last good check */ }

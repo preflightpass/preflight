@@ -18,6 +18,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - src/packet.js: review_packet (review notes, demo account, checklist, recording script)
 - src/license.js: licence keys through Polar (activate, weekly validate, offline grace, deactivate). Pro = every app + store sync; Ship Pass (key prefix SHIP, bound locally to one app's IDs in ~/.preflightpass/passes.json) = readiness report, mock review, review packet, privacy forms, reply drafts. Launch-free date for store sync; early users (a .preflight folder older than PLANS_FROM) keep the Ship Pass tools free because 0.6.0 said "free forever"
 - Set PLANS_FROM in src/license.js to the release day when publishing 0.7.0
+- src/machine.js: this computer's ID, turned into a one-way fingerprint saved with the key so a copied licence file doesn't work elsewhere; stays local, never sent to Polar
 - src/rejections.js: explain_rejection (guideline map, reply draft, case history in .preflight/cases.json)
 - test/run.js + test/fixtures: end-to-end test over a real MCP client (npm test)
 - test/recall.js: plants one known problem per rule in a copy of good-app and checks that rule fires (every rule needs a case); also QUIET cases, false alarms from real apps that must stay silent

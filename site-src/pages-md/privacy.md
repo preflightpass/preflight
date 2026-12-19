@@ -14,6 +14,8 @@ Store sync is optional. When you run it, PreflightPass connects from your machin
 
 Ship Pass and Pro keys are checked with Polar, which runs our checkout. Each check sends the key, a random install label and an activation ID, at most once a week. It never sends code, file names or your app's name.
 
+To stop a saved key being copied to other machines, a one-way fingerprint of your machine is stored next to the key on your own disk. It is never sent to anyone.
+
 ## Payments
 
 Polar handles checkout and payment. It shares your name, email address and order details with us so we can support your purchase. We never see your card number. See [Polar's privacy policy](https://polar.sh/legal/privacy).

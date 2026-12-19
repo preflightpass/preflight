@@ -1,4 +1,9 @@
-## 0.7.0
+## 0.7.1
+
+- A licence key now belongs to the machine it was activated on, so copying the saved file to another machine no longer works. Activate the key there instead; one key still covers 3 machines.
+- Activating the same key again on the same machine no longer uses another activation.
+
+## 0.7.0 (19 December 2026)
 
 - Scan from the terminal with `preflight-dev-mcp scan`. It needs no AI agent and works offline once installed.
 - New Ship Pass: the full readiness report, mock review, review packet, privacy form drafts and rejection replies for one app, paid once. Pro includes them for every app.

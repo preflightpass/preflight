@@ -68,4 +68,29 @@ const stat = fs.statSync; fs.statSync = (x, ...r) => (String(x).startsWith(oldAp
 assert.ok(L.isEarlyUser(oldApp)); fs.statSync = stat;
 assert.ok((await L.planStatus({ app: A }, fake)).full, "remembered for the machine");
 console.log("PLANS: Ship Pass works for one app and can move; early users keep the free tools");
+// A saved key only works on the machine it was activated on.
+const { machine } = await import("../src/machine.js");
+assert.ok(machine.id() === null || machine.id().length > 8, "reads this machine's id");
+fs.rmSync(path.join(HOME, ".preflightpass", "early-user.json"));
+const on = (id) => { machine.id = () => id; };
+const passFile = path.join(HOME, ".preflightpass", "passes.json");
+on("machine-one");
+await L.activate("PFP-GOOD-KEY-1234", fake); await L.activate("SHIP-GOOD-KEY-1234", fake, A);
+for (const x of [f, passFile]) assert.ok(!fs.readFileSync(x, "utf8").includes("machine-one"), "the machine id itself is never saved");
+calls = []; await L.activate("PFP-GOOD-KEY-1234", fake); assert.deepEqual(calls, ["validate"], "the same key again here uses no extra activation");
+on("machine-two"); calls = []; // the whole settings folder copied to another machine
+let m2 = await L.planStatus({ app: A }, fake);
+assert.ok(!m2.licensed && !m2.passOk && !m2.full, "copied files unlock nothing"); assert.equal(calls.length, 0);
+assert.match(L.needsPass(m2, "The review packet"), /activated on another machine/);
+on("machine-one"); assert.ok((await L.planStatus({ app: A }, fake)).licensed, "still works on the first machine");
+on("machine-two"); calls = []; assert.match(await L.deactivate(fake, A), /keeps working/); assert.equal(calls.length, 0, "removing a copy doesn't free the owner's activation");
+calls = []; await L.activate("SHIP-GOOD-KEY-1234", fake, A); assert.deepEqual(calls, ["activate", "validate"], "a second machine uses its own activation");
+assert.ok((await L.planStatus({ app: A }, fake)).passOk);
+on(null); assert.ok((await L.planStatus({ app: A }, fake)).passOk, "no readable machine id never locks a customer out");
+// A key saved by 0.7.0 keeps working and gets tied to the machine.
+on("machine-one"); await L.activate("PFP-GOOD-KEY-1234", fake);
+const v070 = JSON.parse(fs.readFileSync(f)); delete v070.machine; fs.writeFileSync(f, JSON.stringify(v070));
+assert.ok((await L.planStatus({}, fake)).licensed); assert.ok(L.readLicense().machine);
+on("machine-two"); assert.ok(!(await L.planStatus({}, fake)).licensed);
+console.log("LICENSE: a copied key file doesn't work on another machine");
 console.log("LICENSE: activate, weekly recheck, offline grace, revoke and deactivate all behave");

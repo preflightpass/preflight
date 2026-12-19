@@ -9,6 +9,12 @@ SITE = "https://preflightpass.dev"
 FORM_KEY = os.environ.get("WEB3FORMS_KEY", "a90f0839-3217-4622-87f5-70bf67ecfdc7")  # public Web3Forms access key; it maps to an inbox without revealing it
 GUIDES = json.load(open(os.path.join(HERE, "guides.json")))
 PILLARS = json.load(open(os.path.join(HERE, "pillars.json")))
+# Browsers keep these files for hours, so each address carries a tag of its content: a new version is fetched at once.
+import hashlib
+_read = lambda f: open(os.path.join(HERE, f), encoding="utf-8").read()
+tag = lambda t: hashlib.sha256(t.encode()).hexdigest()[:8]
+SITE_JS = _read("site.js").replace('"/loop.js"', f'"/loop.js?v={tag(_read("loop.js"))}"')
+CSS_URL, JS_URL = f'/site.css?v={tag(_read("site.css"))}', f"/site.js?v={tag(SITE_JS)}"
 PLAT = json.load(open(os.path.join(HERE, "rules.json")))  # rule id -> platform, from src/rules.js
 PKG = json.load(open(os.path.join(HERE, "..", "package.json")))
 VERSION = PKG.get("version", "0.6.0")
@@ -159,7 +165,7 @@ def head(title, desc, path, extra="", *, type="website", image=OG_IMAGE, image_a
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="{CSS_URL}">
 {extra}{ld}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -184,7 +190,7 @@ def footer():
 <div class="foot-links"><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></div>
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
-<script src="/site.js" defer></script>
+<script src="{JS_URL}" defer></script>
 </body>
 </html>
 """
@@ -459,7 +465,8 @@ open(os.path.join(OUT, "_headers"), "w").write(
     "/*.svg\n  Cache-Control: public, max-age=604800\n"
     "/favicon.ico\n  Cache-Control: public, max-age=604800\n"
     "/llms*.txt\n  Content-Type: text/plain; charset=utf-8\n")
-for f in ["site.css", "site.js", "loop.js"]: shutil.copy(os.path.join(HERE, f), OUT)
+for f in ["site.css", "loop.js"]: shutil.copy(os.path.join(HERE, f), OUT)
+with open(os.path.join(OUT, "site.js"), "w", encoding="utf-8") as fh: fh.write(SITE_JS)
 shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "fonts"))
 shutil.copytree(os.path.join(HERE, "vendor"), os.path.join(OUT, "vendor"))
 for _f in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "logo.svg", "logo-1024.png", "og-image.png"):

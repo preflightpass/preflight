@@ -54,7 +54,7 @@ const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isInters
 document.querySelectorAll(".reveal").forEach((el) => (calm ? el.classList.add("in") : seen.observe(el)));
 
 /* ---------- the review loop on the home page ---------- */
-if (document.querySelector("[data-loop]")) { const s = document.createElement("script"); s.src = "/loop.js"; document.head.appendChild(s); }
+if (document.querySelector("[data-loop]")) { const s = document.createElement("script"); s.src = "/loop.js?v=356c9f37"; document.head.appendChild(s); }
 
 /* ---------- Hairline figures (MIT, github.com/lucasmarkes/hairline), loaded only where a page has one ---------- */
 const figs = document.querySelectorAll("[data-figure]");

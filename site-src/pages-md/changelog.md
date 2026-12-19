@@ -1,4 +1,4 @@
-## 0.8.0
+## 0.8.0 (19 December 2026)
 
 - New check: code optimization (R8) that's off in Android release builds, or on with a setting that cancels part of it. Google Play measures this from 15 February 2027.
 - New check: `READ_CONTACTS`, including when `expo-contacts` adds it for you. Google Play limits it from 27 January 2027 for apps targeting Android 17.

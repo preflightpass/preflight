@@ -5,6 +5,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 ## Layout
 - src/index.js: MCP server (stdio), registers the tools
 - src/cli.js: terminal use without MCP (`npx preflight-dev-mcp scan [folder]`), same scan and report
+- src/connect.js: `npx preflight-dev-mcp connect [apple|google]`, guided store setup in the terminal (opens pages, picks the key up from Downloads, files it in ~/.preflightpass, tests it)
 - src/project.js: reads the project from disk (package.json, app.json/app.config, Info.plist, AndroidManifest, gradle, gradle.properties, ProGuard rules, sources)
 - src/appmap.js: screens, the reviewer's first minute, permission timing (tap vs screen open), paywall contents, WebView share
 - src/privacy.js: App Privacy and Data safety drafts from SDKs and code; required-reason API scan of node_modules
@@ -27,7 +28,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - GitHub: preflightpass/preflight (organisation). npm: preflight-dev-mcp. MCP Registry name: io.github.preflightpass/preflight.
 
 ## Rules for changes
-- Code never leaves the user's machine. No network calls in scans. The only network calls are sync_stores/connect_stores, run on request, going straight to Apple and Google with the user's own read-only keys, and the Pro licence check (src/license.js): activate_pro, deactivate_pro, and at most one validation a week, sending only the key, a random install label and the activation id to Polar's public licence-key API.
+- Code never leaves the user's machine. No network calls in scans. The only network calls are sync_stores/connect_stores and the connect command, run on request, going straight to Apple and Google with the user's own read-only keys, and the Pro licence check (src/license.js): activate_pro, deactivate_pro, and at most one validation a week, sending only the key, a random install label and the activation id to Polar's public licence-key API.
 - Every rule cites its guideline and carries a verified date; bump RULES_VERSION when rules change.
 - Prefer plain code checks over AI; keep results repeatable.
 - Avoid false alarms: test new rules against test/fixtures/good-app (should stay quiet) and bad-app, add a recall case, and re-run the open-source sweep before a release.

@@ -10,7 +10,7 @@ import { scan, formatReport, writeIgnore, readIgnores, addWatch } from "./scan.j
 import { mockReview } from "./review.js";
 import { checkListing, formatListing, listingFor } from "./listing.js";
 import { QUESTIONS, readAnswers, saveAnswers, formatReadiness } from "./guidelines.js";
-import { readConfig, writeConfig, appleToken, googleToken, fetchApple, fetchGoogle, appIds, readSnapshot, writeSnapshot, derivedAnswers, setupGuide, formatSync, CONFIG_DIR, explainStoreError, connectHint } from "./stores.js";
+import { readConfig, writeConfig, testApple, googleToken, fetchApple, fetchGoogle, appIds, readSnapshot, writeSnapshot, derivedAnswers, setupGuide, formatSync, CONFIG_DIR, explainStoreError, connectHint } from "./stores.js";
 import { privacyForms } from "./privacy.js";
 import { appRoot, loadProject } from "./project.js";
 import { detectProfile } from "./profile.js";
@@ -408,8 +408,7 @@ server.registerTool(
         const kp = path.resolve(apple.key_path.replace(/^~/, process.env.HOME || ""));
         if (!fs.existsSync(kp)) throw new Error(`no file at ${kp}`);
         const c = { ...apple, key_path: kp };
-        const r = await fetch("https://api.appstoreconnect.apple.com/v1/apps?limit=1", { headers: { authorization: `Bearer ${appleToken(c)}` } });
-        if (!r.ok) throw new Error(`Apple answered ${r.status}. Check the key ID${apple.issuer_id ? ", issuer ID" : ""} and that the key isn't revoked.`);
+        await testApple(c);
         cfg.apple = c; lines.push(`- App Store Connect: connected with key ${apple.key_id}.`);
         if (insideProject(kp)) lines.push("  Warning: the .p8 file is inside a project folder. Move it out (for example to ~/.preflightpass/) so it can't be committed.");
       } catch (e) { lines.push(`- App Store Connect: not connected: ${e.message}`, `  ${explainStoreError("apple", e.message)}`); }
@@ -463,7 +462,10 @@ server.registerTool(
   }
 );
 
-const cli = runCli(process.argv.slice(2), VERSION);
+const [command, ...rest] = process.argv.slice(2);
+const cli = command === "connect" && !rest.some((a) => a === "--help" || a === "-h")
+  ? { code: await (await import("./connect.js")).runConnect(rest) }
+  : runCli(process.argv.slice(2), VERSION);
 if (cli) {
   if (cli.out) console.log(cli.out);
   if (cli.err) console.error(cli.err);

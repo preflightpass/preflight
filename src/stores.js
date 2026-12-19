@@ -33,6 +33,12 @@ export function appleToken({ issuer_id, key_id, key_path }) {
   return `${body}.${b64u(sig)}`;
 }
 
+// One small read that proves Apple accepts the key.
+export async function testApple(cfg, fetchImpl = fetch) {
+  const r = await fetchImpl(`${ASC}/v1/apps?limit=1`, { headers: { authorization: `Bearer ${appleToken(cfg)}` } });
+  if (!r.ok) throw new Error(`Apple answered ${r.status}. Check the key ID${cfg.issuer_id ? ", issuer ID" : ""} and that the key isn't revoked.`);
+}
+
 // ---------- Google: service account → OAuth access token ----------
 export async function googleToken({ service_account_path }, fetchImpl = fetch) {
   const sa = JSON.parse(fs.readFileSync(service_account_path, "utf8"));
@@ -204,13 +210,14 @@ export function isConnected() { const c = readConfig(); return !!(c.apple || c.g
 
 // One short line for scans and readiness while no store is connected.
 export function connectHint() {
-  return isConnected() ? "" : `Tip: connect your stores (read-only, keys stay on your computer) so readiness can read your listing, review notes, age rating and testing tracks instead of asking. Say "connect my Google Play" or "connect App Store Connect"; how to get the keys: ${GUIDE_URL}`;
+  return isConnected() ? "" : `Tip: connect your stores (read-only, keys stay on your computer) so readiness can read your listing, review notes, age rating and testing tracks instead of asking. Say "connect my Google Play" or "connect App Store Connect"; or run npx preflight-dev-mcp connect in a terminal. Guide: ${GUIDE_URL}`;
 }
 
 export function setupGuide(which) {
   const L = [
     "# Connect PreflightPass to your stores (read-only)",
     `Keys stay on your computer: PreflightPass saves only the path to each key file (in ~/.preflightpass/stores.json) and talks straight to Apple and Google when you sync. Never paste a key's contents into a chat, and never keep key files inside an app's project folder. Full guide: ${GUIDE_URL}`,
+    "Easiest way: the developer runs `npx preflight-dev-mcp connect` (or `connect apple`, `connect google`) in their own terminal. It opens the right pages, files the key away safely and tests it. The steps below do the same by hand.",
     "You can connect just one store; the other keeps working from code and your answers.",
   ];
   if (which !== "apple") L.push("",
@@ -226,7 +233,7 @@ export function setupGuide(which) {
   if (which !== "google") L.push("",
     "## App Store Connect (about 5 minutes)",
     "1. App Store Connect > Users and Access > Integrations > App Store Connect API. The first time, the Account Holder has to click Request Access.",
-    "2. Team Keys > Generate API Key: any name, access **Developer**. (An individual key from your own user profile also works.)",
+    "2. Team Keys > Generate API Key: any name, access **Developer**. (An individual key from your own user profile also works.) Apple has no read-only key: this one can also upload builds and a team key covers every app, so keep it private. PreflightPass only reads with it.",
     "3. Download the .p8 file. Apple lets you download it only once.",
     "4. Note the **Key ID** (in the keys list) and the **Issuer ID** (above the list; individual keys don't have one).",
     "5. Move it: mkdir -p ~/.preflightpass && mv ~/Downloads/AuthKey_*.p8 ~/.preflightpass/ && chmod 600 ~/.preflightpass/AuthKey_*.p8",

@@ -858,6 +858,18 @@ PreflightPass checks your code without any accounts, so connecting your stores i
 - You never type your Apple ID or Google password into PreflightPass or a chat.
 - Give Claude the key's file path. Never paste the file's contents into a chat.
 
+## The quick way
+
+Run this in your own terminal, in your app's folder:
+
+```
+npx -y preflight-dev-mcp connect
+```
+
+It opens the right pages, picks up the key files from your Downloads folder, moves them somewhere private and tests them. For Google Play, it gives you one command to paste into Google's browser terminal, which replaces steps 1 to 4 and 6 below. For one store only, add `apple` or `google` to the end.
+
+Prefer to do it by hand, or on a computer where the command can't run? Follow the steps below.
+
 ## Google Play (about 10 minutes)
 
 Google Play uses a **service account**: a robot user that you invite to Play Console with read-only access.

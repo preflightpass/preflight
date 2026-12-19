@@ -11,6 +11,8 @@ https://preflightpass.dev
 Usage
   npx preflight-dev-mcp scan [folder]   Scan an Expo or React Native app and print the report
       --ios | --android                 Check one store only
+  npx preflight-dev-mcp connect [apple|google]
+                                        Connect App Store Connect or Google Play, step by step (optional)
   npx preflight-dev-mcp --version
   npx preflight-dev-mcp --help
 
@@ -47,7 +49,7 @@ function runScan(args) {
 // Returns { code, out, err } for a terminal command, or null when the MCP server should start.
 export function runCli(args, version) {
   const [cmd, ...rest] = args;
-  if (cmd === "--help" || cmd === "-h" || cmd === "help" || (cmd === "scan" && rest.some((a) => a === "--help" || a === "-h"))) return { code: 0, out: HELP };
+  if (cmd === "--help" || cmd === "-h" || cmd === "help" || ((cmd === "scan" || cmd === "connect") && rest.some((a) => a === "--help" || a === "-h"))) return { code: 0, out: HELP };
   if (cmd === "--version" || cmd === "-v") return { code: 0, out: version };
   if (cmd === "scan") {
     try { return runScan(rest); } catch (e) { return { code: 2, err: `Scan failed: ${e.message}` }; }

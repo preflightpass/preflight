@@ -32,7 +32,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node test/run.js && node test/recall.js && node test/license.js && node test/plans.js && node test/cli.js"
+    "test": "node test/run.js && node test/recall.js && node test/license.js && node test/plans.js && node test/cli.js && node test/connect.js"
   },
   "homepage": "https://preflightpass.dev",
   "repository": {

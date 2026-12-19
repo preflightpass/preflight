@@ -50,6 +50,11 @@
   <article class="prose"><p>PreflightPass checks your code without any accounts, so connecting your stores is optional. Once connected, the readiness report reads what's in App Store Connect and Play Console (your listing text, review notes, age rating, privacy URL, in-app purchases and testing tracks) instead of asking you about them. You can connect one store, both, or neither.</p>
 <h2 id="safe-by-design">Safe by design</h2>
 <ul><li>PreflightPass only reads. It never changes or publishes anything in your stores.</li><li>The Google Play key below is read-only, so it can't change anything even if someone else gets it.</li><li>Apple has no read-only key. The <strong>Developer</strong> key we suggest can also do things like upload builds, and a team key covers every app in your account. Keep the file private, and revoke it in App Store Connect if you stop using it.</li><li>Keys stay on your computer. PreflightPass saves only the path to each key file, in <code>~/.preflightpass/stores.json</code>. It talks straight to Apple and Google, and only when you ask it to sync.</li><li>You never type your Apple ID or Google password into PreflightPass or a chat.</li><li>Give Claude the key's file path. Never paste the file's contents into a chat.</li></ul>
+<h2 id="the-quick-way">The quick way</h2>
+<p>Run this in your own terminal, in your app's folder:</p>
+<pre><code>npx -y preflight-dev-mcp connect</code></pre>
+<p>It opens the right pages, picks up the key files from your Downloads folder, moves them somewhere private and tests them. For Google Play, it gives you one command to paste into Google's browser terminal, which replaces steps 1 to 4 and 6 below. For one store only, add <code>apple</code> or <code>google</code> to the end.</p>
+<p>Prefer to do it by hand, or on a computer where the command can't run? Follow the steps below.</p>
 <h2 id="google-play-about-10-minutes">Google Play (about 10 minutes)</h2>
 <p>Google Play uses a <strong>service account</strong>: a robot user that you invite to Play Console with read-only access.</p>
 <h3 id="1-pick-a-google-cloud-project">1. Pick a Google Cloud project</h3>

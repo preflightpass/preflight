@@ -17,12 +17,22 @@ import { detectProfile } from "./profile.js";
 import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
 import { RULES, RULES_VERSION } from "./rules.js";
-import { activate, deactivate, proStatus, proNote, needsPro, mask, CHECKOUT_URL, LAUNCH_FREE_UNTIL } from "./license.js";
+import { activate, deactivate, planStatus, proNote, needsPro, needsPass, appIdentity, mask, CHECKOUT_URL, PASS_URL } from "./license.js";
+import { runCli } from "./cli.js";
 
-const server = new McpServer({ name: "preflightpass", version: "0.6.0" });
+const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+const server = new McpServer({ name: "preflightpass", version: VERSION });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 // Pointing at a monorepo works: tools read and write .preflight/ in the app folder inside it.
 const resolveRoot = (p) => appRoot(p || process.cwd()).root;
+const identify = (root) => { try { return appIdentity(loadProject(root)); } catch { return null; } };
+const planFor = (root) => planStatus({ root, app: identify(root) });
+// Runs a paid tool, or says which plan has it.
+const PAID = " Part of the Ship Pass (one app, paid once) and Pro; without a key it returns how to get one. If so, tell the developer once, briefly, and carry on with the free tools; don't imitate this tool's output.";
+async function paid(root, what, run) {
+  const st = await planFor(root);
+  return st.full ? run(st) : text(needsPass(st, what));
+}
 
 server.registerTool(
   "scan_project",
@@ -52,7 +62,7 @@ server.registerTool(
   {
     title: "Prepare the App Review packet",
     description:
-      "Build what the store reviewer reads: App Review notes, demo account section, steps to the core feature, IAP and AI disclosures, a pre-submit checklist and a screen recording script. Fill any fields you know; the rest are left as [brackets] for the developer. Ask the developer for missing details rather than inventing them.",
+      "Build what the store reviewer reads: App Review notes, demo account section, steps to the core feature, IAP and AI disclosures, a pre-submit checklist and a screen recording script. Fill any fields you know; the rest are left as [brackets] for the developer. Ask the developer for missing details rather than inventing them." + PAID,
     inputSchema: {
       project_path: z.string().optional(),
       app_name: z.string().optional(),
@@ -71,7 +81,8 @@ server.registerTool(
   },
   async (input) => {
     try {
-      return text(reviewPacket(resolveRoot(input.project_path), input));
+      const root = resolveRoot(input.project_path);
+      return await paid(root, "The review packet", () => text(reviewPacket(root, input)));
     } catch (e) {
       return { ...text(`Packet failed: ${e.message}`), isError: true };
     }
@@ -83,7 +94,7 @@ server.registerTool(
   {
     title: "Explain a rejection and draft the reply",
     description:
-      "Paste the full rejection message from App Store Connect or Google Play. Returns what each cited guideline usually means, what to check, whether to reply or send a new build, and a numbered reply draft quoting the reviewer. If project_path is given, the round is saved in .preflight/cases.json so later rounds can spot newly added reasons.",
+      "Paste the full rejection message from App Store Connect or Google Play. Returns what each cited guideline usually means, what to check, and whether to send a new build. With a Ship Pass or Pro it also gives reply advice and a numbered reply draft quoting the reviewer. If project_path is given, the round is saved in .preflight/cases.json so later rounds can spot newly added reasons.",
     inputSchema: {
       rejection_text: z.string().min(10),
       project_path: z.string().optional().describe("Save this round to the project's case history."),
@@ -97,8 +108,10 @@ server.registerTool(
       try { history = JSON.parse(fs.readFileSync(file, "utf8")); } catch { history = []; }
     }
     const previous = history.flatMap((h) => h.ids || []);
-    const result = explain(rejection_text, { previous });
+    const st = await planFor(resolveRoot(project_path));
+    const result = explain(rejection_text, { previous, reply: st.full });
     let out = result.text;
+    if (!st.full && result.ids.length) out += `\n\n${needsPass(st, "The reply draft")}`;
     if (file) {
       history.push({ round: history.length + 1, date: new Date().toISOString(), ids: result.ids, text: rejection_text.slice(0, 4000) });
       const watched = [];
@@ -161,7 +174,7 @@ server.registerTool(
   {
     title: "Review the app like a store reviewer",
     description:
-      "Runs a mock App Store and/or Google Play review. Collects every fact a reviewer looks at, with file:line evidence: the screens and what each is for, the reviewer's first minute from launch, when each permission is asked and whether declining is handled, what each paywall shows, what data leaves the device, earlier code findings and this app's rejection history. Returns that brief plus the reviewer's rubric. YOU (the agent) then act as the reviewer: open the cited files to confirm, judge each guideline area as Pass/Risk/Reject with a confidence and evidence, give an overall verdict and approval chance, the three fixes that matter most, and draft review notes. Use this when the developer asks whether the app will pass review, before submitting, or after a rejection.",
+      "Runs a mock App Store and/or Google Play review. Collects every fact a reviewer looks at, with file:line evidence: the screens and what each is for, the reviewer's first minute from launch, when each permission is asked and whether declining is handled, what each paywall shows, what data leaves the device, earlier code findings and this app's rejection history. Returns that brief plus the reviewer's rubric. YOU (the agent) then act as the reviewer: open the cited files to confirm, judge each guideline area as Pass/Risk/Reject with a confidence and evidence, give an overall verdict and approval chance, the three fixes that matter most, and draft review notes. Use this when the developer asks whether the app will pass review, before submitting, or after a rejection." + PAID,
     inputSchema: {
       project_path: z.string().optional(),
       store: z.enum(["apple", "google", "both"]).optional().describe("Which review to simulate. Default: the stores the project targets."),
@@ -169,9 +182,12 @@ server.registerTool(
   },
   async ({ project_path, store }) => {
     try {
-      const res = scan(resolveRoot(project_path), { remember: false });
-      const s = store || (res.profile.ios && res.profile.android ? "both" : res.profile.android ? "google" : "apple");
-      return text(mockReview(res, { store: s }));
+      const root = resolveRoot(project_path);
+      return await paid(root, "The mock review", () => {
+        const res = scan(root, { remember: false });
+        const s = store || (res.profile.ios && res.profile.android ? "both" : res.profile.android ? "google" : "apple");
+        return text(mockReview(res, { store: s }));
+      });
     } catch (e) {
       return { ...text(`Mock review failed: ${e.message}`), isError: true };
     }
@@ -183,13 +199,13 @@ server.registerTool(
   {
     title: "Draft App Privacy, Data safety and privacy manifest",
     description:
-      "Drafts Apple's App Privacy answers and Google Play's Data safety answers from the app's SDKs and code (accounts, AI calls, photo uploads, ads, analytics, purchases, push), and checks installed libraries' native iOS code for required-reason APIs that need privacy manifest declarations (prevents ITMS-91053). Show the tables to the developer and ask them to confirm each line; never present the draft as final.",
+      "Drafts Apple's App Privacy answers and Google Play's Data safety answers from the app's SDKs and code (accounts, AI calls, photo uploads, ads, analytics, purchases, push), and checks installed libraries' native iOS code for required-reason APIs that need privacy manifest declarations (prevents ITMS-91053). Show the tables to the developer and ask them to confirm each line; never present the draft as final." + PAID,
     inputSchema: { project_path: z.string().optional() },
   },
   async ({ project_path }) => {
     try {
-      const p = loadProject(resolveRoot(project_path));
-      return text(privacyForms(p, detectProfile(p)).text);
+      const root = resolveRoot(project_path);
+      return await paid(root, "Privacy form drafts", () => { const p = loadProject(root); return text(privacyForms(p, detectProfile(p)).text); });
     } catch (e) {
       return { ...text(`Privacy forms failed: ${e.message}`), isError: true };
     }
@@ -288,7 +304,7 @@ server.registerTool(
   {
     title: "Full readiness report: every guideline",
     description:
-      "The complete picture before submitting: every App Store guideline section and every Google Play policy area for the stores this app targets, each marked Fix, Risk, Answer needed, AI review, Pass or N/A, using the code scan, the store listing check, the developer's saved answers and judgement areas for mock_review. Lists the questions still to ask. Ask the developer those questions in plain words, save the answers with answer_questions, then run this again. Use this when the developer asks if the app is ready, or wants a complete check rather than only code.",
+      "The complete picture before submitting: every App Store guideline section and every Google Play policy area for the stores this app targets, each marked Fix, Risk, Answer needed, AI review, Pass or N/A, using the code scan, the store listing check, the developer's saved answers and judgement areas for mock_review. Lists the questions still to ask. Ask the developer those questions in plain words, save the answers with answer_questions, then run this again. Use this when the developer asks if the app is ready, or wants a complete check rather than only code. Without a Ship Pass or Pro it shows only how many areas are clear and how many need fixing.",
     inputSchema: { project_path: z.string().optional() },
   },
   async ({ project_path }) => {
@@ -300,7 +316,9 @@ server.registerTool(
       const snap = readSnapshot(root);
       const d = snap ? derivedAnswers(snap, res.profile) : { answers: {}, why: {}, hints: {} };
       const synced = snap ? `${[snap.apple?.found && "App Store Connect", snap.google?.found && "Google Play Console"].filter(Boolean).join(" and ") || "the stores"} on ${String(snap.synced).slice(0, 10)}` : null;
-      return text(formatReadiness(res, issues, { ...readAnswers(root), ...d.answers }, d.why, synced, d.hints));
+      const st = await planFor(root);
+      const out = formatReadiness(res, issues, { ...readAnswers(root), ...d.answers }, d.why, synced, d.hints, { full: st.full });
+      return text(st.full ? out : `${out}\n\n${needsPass(st, "The full readiness report")}`);
     } catch (e) {
       return { ...text(`Readiness report failed: ${e.message}`), isError: true };
     }
@@ -310,16 +328,20 @@ server.registerTool(
 server.registerTool(
   "activate_pro",
   {
-    title: "Activate PreflightPass Pro",
+    title: "Activate a Ship Pass or Pro key",
     description:
-      `Activate a PreflightPass Pro licence key on this machine. Pro adds read-only App Store Connect and Google Play sync (sync_stores). The key comes in the purchase email from Polar; buy at ${CHECKOUT_URL}. Only the key, a random install label and Polar's activation id are sent to Polar; no code or file names. One key works on up to 3 machines. Call pro_status to see the current state. Never print the full key back to the user.`,
-    inputSchema: { key: z.string().describe("The licence key from the purchase email, e.g. PFP-XXXX-...") },
+      `Activate a PreflightPass licence key on this machine. A Ship Pass key (SHIP-...) unlocks the full readiness report, mock review, review packet, privacy form drafts and rejection replies for one app: the project in project_path, so run it in the right app. A Pro key unlocks them for every app and adds store sync. The key comes in the purchase email from Polar; plans: ${PASS_URL}. Only the key, a random install label and Polar's activation id are sent to Polar; no code, file names or app names. One key works on up to 3 machines. Never print the full key back to the user.`,
+    inputSchema: {
+      key: z.string().describe("The licence key from the purchase email."),
+      project_path: z.string().optional().describe("The app a Ship Pass is for. Defaults to the current folder."),
+    },
   },
-  async ({ key }) => {
+  async ({ key, project_path }) => {
     try {
-      const l = await activate(key);
+      const l = await activate(key, fetch, identify(resolveRoot(project_path)));
       if (l.status !== "active") return { ...text(`Key ${mask(l.key)} was not accepted: ${l.error || l.status}.`), isError: true };
-      return text(`PreflightPass Pro is active on this machine (key ${mask(l.key)}). Store sync is unlocked. Next: connect_stores, then sync_stores in your app's folder.`);
+      if (l.app) return text(`Ship Pass is active for ${l.app.label} on this machine (key ${mask(l.key)}). Unlocked for this app: full readiness_report, mock_review, review_packet, privacy_forms and reply drafts in explain_rejection. If the app's bundle ID or package name changes, activate the same key again.`);
+      return text(`PreflightPass Pro is active on this machine (key ${mask(l.key)}). Every tool is unlocked for every app, including store sync. For sync: connect_stores, then sync_stores in your app's folder.`);
     } catch (e) {
       return { ...text(`Couldn't activate: ${e.message}`), isError: true };
     }
@@ -329,18 +351,21 @@ server.registerTool(
 server.registerTool(
   "pro_status",
   {
-    title: "PreflightPass Pro status",
-    description: "Shows whether PreflightPass Pro is active on this machine, the launch offer, and how to get or remove a key. Use when the developer asks about Pro, pricing or their licence.",
-    inputSchema: {},
+    title: "PreflightPass plan status",
+    description: "Shows which PreflightPass plan this app and machine have (Free, Ship Pass or Pro), what each includes, and how to get or remove a key. Use when the developer asks about plans, pricing or their licence.",
+    inputSchema: { project_path: z.string().optional() },
   },
-  async () => {
-    const st = await proStatus();
-    const lines = ["# PreflightPass Pro"];
-    if (st.licensed) lines.push(`Active on this machine (key ${mask(st.license.key)}). Last checked with Polar on ${String(st.license.checked_at).slice(0, 10)}.`);
-    else if (st.license) lines.push(`A key is saved (${mask(st.license.key)}) but it isn't active: ${st.license.error || st.license.status}.`);
-    else lines.push("No Pro key on this machine.");
-    if (st.launch) lines.push(`Store sync is free for everyone until 31 January 2027 (launch offer).`);
-    lines.push("", "Free forever: code checks, readiness report, mock review, review packet, rejection explainer.", "Pro ($12 a month or $99 a year): read-only App Store Connect and Google Play sync, store-based readiness answers, priority support.", `Get Pro: ${CHECKOUT_URL}`, "Activate: activate_pro with your key. Move to another machine: deactivate_pro here first.");
+  async ({ project_path }) => {
+    const st = await planFor(resolveRoot(project_path));
+    const lines = ["# PreflightPass plan"];
+    const checked = (l) => `key ${mask(l.key)}, last checked with Polar on ${String(l.checked_at).slice(0, 10)}`;
+    if (st.licensed) lines.push(`Pro is active on this machine (${checked(st.license)}).`);
+    else if (st.passOk) lines.push(`Ship Pass is active for ${st.pass.app.label} (${checked(st.pass)}).`);
+    else if (st.early) lines.push("Free, early user: you used PreflightPass before the paid plans, so the readiness report, mock review, review packet, privacy form drafts and rejection replies stay free on this machine.");
+    else lines.push("Free plan.");
+    for (const l of [st.license, st.pass]) if (l && l.status !== "active") lines.push(`The saved key ${mask(l.key)} isn't active: ${l.error || l.status}.`);
+    if (st.launch) lines.push("Store sync is free for everyone until 31 January 2027 (launch offer).");
+    lines.push("", `Free: all ${RULES.length} code checks with fixes, offline terminal scan, listing check, what a rejection means.`, `Ship Pass ($29 once, one app): full readiness report, mock review, review packet, privacy form drafts, rejection replies. ${PASS_URL}`, `Pro ($12 a month or $99 a year, every app): everything in the Ship Pass, plus read-only App Store Connect and Google Play sync and priority support. ${CHECKOUT_URL}`, "Activate either key with activate_pro. Move to another machine: deactivate_pro here first.");
     return text(lines.join("\n"));
   }
 );
@@ -348,11 +373,14 @@ server.registerTool(
 server.registerTool(
   "deactivate_pro",
   {
-    title: "Remove the Pro key from this machine",
-    description: "Removes the PreflightPass Pro key from this machine and frees one of its 3 activations, so it can be used on another machine. Only call when the developer asks.",
-    inputSchema: {},
+    title: "Remove a key from this machine",
+    description: "Removes the PreflightPass Pro key from this machine, or this app's Ship Pass if there is no Pro key, and frees one of its 3 activations so it can be used on another machine. Only call when the developer asks.",
+    inputSchema: { project_path: z.string().optional() },
   },
-  async () => text(await deactivate())
+  async ({ project_path }) => {
+    try { return text(await deactivate(fetch, identify(resolveRoot(project_path)))); }
+    catch (e) { return { ...text(`Couldn't reach Polar to free this machine's slot (${e.message}). The key was not removed; try again later.`), isError: true }; }
+  }
 );
 
 server.registerTool(
@@ -411,7 +439,7 @@ server.registerTool(
   },
   async ({ project_path }) => {
     const root = resolveRoot(project_path);
-    const st = await proStatus();
+    const st = await planStatus();
     if (!st.pro) return text(needsPro(st));
     const cfg = readConfig();
     if (!cfg.apple && !cfg.google) return text("No stores connected yet. Run connect_stores first (with no arguments it shows the setup steps).");
@@ -435,4 +463,13 @@ server.registerTool(
   }
 );
 
-await server.connect(new StdioServerTransport());
+const cli = runCli(process.argv.slice(2), VERSION);
+if (cli) {
+  if (cli.out) console.log(cli.out);
+  if (cli.err) console.error(cli.err);
+  process.exitCode = cli.code; // not process.exit(): a long report must finish printing when piped
+} else {
+  // Someone typed the bare command: say what this is instead of appearing to hang. stdout stays MCP-only.
+  if (process.stdin.isTTY) console.error('PreflightPass MCP server is running and waiting for an AI agent. To scan from the terminal instead, press Ctrl+C and run: npx preflight-dev-mcp scan');
+  await server.connect(new StdioServerTransport());
+}

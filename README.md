@@ -4,7 +4,7 @@
 
 Find App Store and Google Play rejections before the reviewer does, and prepare the reviewer so they approve.
 
-PreflightPass is an MCP server. It runs on your own machine inside Claude Code, Codex or Gemini CLI. Your code is never uploaded.
+PreflightPass is an MCP server. It runs on your own machine inside Claude Code, Codex or Gemini CLI, or on its own from the terminal. Your code is never uploaded.
 
 ## Tools
 
@@ -26,7 +26,25 @@ PreflightPass is an MCP server. It runs on your own machine inside Claude Code, 
 
 ## Install
 
-Needs Node 18 or later.
+Needs Node 18 or later. `preflight-dev-mcp` is the official npm package of [PreflightPass](https://preflightpass.dev), with its source at [github.com/preflightpass/preflight](https://github.com/preflightpass/preflight).
+
+**No setup: scan from the terminal**
+
+In your app's folder:
+```bash
+npx -y preflight-dev-mcp scan
+```
+It prints the same report as `scan_project`, with nothing to configure. Add `--ios` or `--android` for one store, or a folder path. It exits with 1 when there is something to fix before you submit, so it also works in CI.
+
+**Offline**
+
+Every rule ships in the package and a scan makes no network calls. `npx` itself contacts npm when it starts, so for offline use install it once:
+```bash
+npm install -g preflight-dev-mcp
+```
+Then run `preflight-dev-mcp scan` with no internet.
+
+For the mock review, review packet and the other tools, add it to your agent:
 
 **Claude Code**
 ```bash
@@ -85,13 +103,22 @@ npm test
 
 Read-only keys for Google Play and App Store Connect, step by step: https://preflightpass.dev/guides/connect-app-store-connect-and-google-play
 
-## Free and Pro
+## Plans
 
-Everything that reads your code is free: all 37 checks, the readiness report, mock review, review packet, privacy form drafts, listing check and rejection explainer.
+Finding problems is free. Getting the review prepared for you is paid.
 
-**PreflightPass Pro** ($12 a month or $99 a year) adds read-only App Store Connect and Google Play sync, so readiness answers come from your real store settings. Store sync is free for everyone until 31 January 2027.
+| | Free | Ship Pass | Pro |
+|---|---|---|---|
+| Price | $0 | $29 once | $12 a month or $99 a year |
+| Apps | Any | One | Unlimited |
+| All 37 checks, `verify_fix`, offline terminal scan, `check_listing` | ✓ | ✓ | ✓ |
+| What a rejection means (`explain_rejection`) | ✓ | ✓ | ✓ |
+| Full `readiness_report`, `mock_review`, `review_packet`, `privacy_forms`, rejection reply drafts | – | ✓ | ✓ |
+| `sync_stores` (free for everyone until 31 January 2027) | – | – | ✓ |
 
-Get Pro at https://preflightpass.dev/#pricing, then tell your agent "Activate PreflightPass Pro with key PFP-…" (`activate_pro`). One key works on up to 3 machines; `deactivate_pro` frees a slot. The key check sends only the key, a random install label and an activation id to Polar, at most once a week. Your code is never sent.
+Used PreflightPass before version 0.7.0? The tools that were free then stay free on your machine.
+
+Get a key at https://preflightpass.dev/#pricing, then open your app's folder in your agent and say "Activate PreflightPass with key …" (`activate_pro`). A Ship Pass belongs to the app in that folder. One key works on up to 3 machines; `deactivate_pro` frees a slot. The key check sends only the key, a random install label and an activation id to Polar, at most once a week. Your code is never sent.
 
 ## License
 

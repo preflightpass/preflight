@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up PreflightPass: Claude Code, Cursor, Codex, Gemini CLI</title>
+<meta name="description" content="Install PreflightPass in Claude Code, Cursor, Codex or Gemini CLI, run it from the terminal or offline, and connect App Store Connect and Google Play.">
+<link rel="canonical" href="https://preflightpass.dev/setup">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PreflightPass">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Set up PreflightPass: Claude Code, Cursor, Codex, Gemini CLI">
+<meta property="og:description" content="Install PreflightPass in Claude Code, Cursor, Codex or Gemini CLI, run it from the terminal or offline, and connect App Store Connect and Google Play.">
+<meta property="og:url" content="https://preflightpass.dev/setup">
+<meta property="og:image" content="https://preflightpass.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Set up PreflightPass: Claude Code, Cursor, Codex, Gemini CLI">
+<meta name="twitter:description" content="Install PreflightPass in Claude Code, Cursor, Codex or Gemini CLI, run it from the terminal or offline, and connect App Store Connect and Google Play.">
+<meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
+<meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
+<link rel="stylesheet" href="/site.css?v=acc49f32">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Setup","item":"https://preflightpass.dev/setup"}]},{"@type":"WebPage","@id":"https://preflightpass.dev/setup#page","url":"https://preflightpass.dev/setup","name":"Set up PreflightPass: Claude Code, Cursor, Codex, Gemini CLI","description":"Install PreflightPass in Claude Code, Cursor, Codex or Gemini CLI, run it from the terminal or offline, and connect App Store Connect and Google Play.","inLanguage":"en","isPartOf":{"@id":"https://preflightpass.dev/#website"},"about":{"@id":"https://preflightpass.dev/#app"}},{"@type":"SoftwareApplication","@id":"https://preflightpass.dev/#app","name":"PreflightPass","alternateName":["Preflight Pass","preflight-dev-mcp"],"softwareVersion":"0.8.1","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","description":"Local MCP server and terminal scanner that checks Expo and React Native apps for App Store and Google Play rejection risks, works offline, drafts privacy forms, runs a mock review and writes the review packet.","url":"https://preflightpass.dev/","installUrl":"https://preflightpass.dev/#install","downloadUrl":"https://www.npmjs.com/package/preflight-dev-mcp","publisher":{"@id":"https://preflightpass.dev/#org"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","description":"All 39 code checks with fixes, offline terminal scan, listing check and rejection explanations."},{"@type":"Offer","name":"Ship Pass","price":"29","priceCurrency":"USD","description":"One payment for one app. Full readiness report, mock review, review packet, privacy form drafts and rejection replies."},{"@type":"Offer","name":"Pro","price":"12","priceCurrency":"USD","description":"Per month, or $99 a year. The Ship Pass tools for every app, plus read-only App Store Connect and Google Play sync. Store sync is free during launch until 31 January 2027."}]},{"@type":"Organization","@id":"https://preflightpass.dev/#org","name":"PreflightPass","alternateName":"Preflight Pass","url":"https://preflightpass.dev/","logo":{"@type":"ImageObject","url":"https://preflightpass.dev/logo-1024.png","width":1024,"height":1024},"sameAs":["https://github.com/preflightpass/preflight","https://www.npmjs.com/package/preflight-dev-mcp","https://glama.ai/mcp/servers/preflightpass/preflight"]}]}</script>
+</head>
+<body>
+<!--email_off-->
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#checks">Checks</a>
+<a href="/#tested">Tested</a>
+<a href="/setup" aria-current="page" class="keep">Setup</a>
+<a href="/guides" class="keep">Guides</a>
+<a href="/#pricing">Pricing</a>
+<a class="btn btn-primary btn-sm" href="/#install">Install <span class="wide">free</span></a>
+</nav></div></header>
+
+<main id="main"><div class="page-sky"><div class="wrap">
+<div class="page-head"><h1>Set up PreflightPass</h1><p>Pick where you want to use it. You need Node 18 or later and an Expo or React Native app. No account needed.</p></div>
+<nav class="setup-picks" aria-label="Setup guides"><div><h2>Use it in your AI agent</h2><ul><li><a href="#claude-code"><strong>Claude Code</strong><span>One command in the terminal</span></a></li><li><a href="#cursor"><strong>Cursor</strong><span>Add it to mcp.json</span></a></li><li><a href="#codex"><strong>Codex</strong><span>Add it to config.toml</span></a></li><li><a href="#gemini-cli"><strong>Gemini CLI</strong><span>Add it to settings.json</span></a></li></ul></div><div><h2>Use it without an agent</h2><ul><li><a href="#terminal-no-ai-agent"><strong>Terminal</strong><span>One command prints the report</span></a></li><li><a href="#offline"><strong>Offline</strong><span>Install once, then scan with no internet</span></a></li></ul></div><div><h2>Optional extras</h2><ul><li><a href="#app-store-connect"><strong>App Store Connect</strong><span>Read your real listing and settings</span></a></li><li><a href="#google-play"><strong>Google Play</strong><span>Read your Play listing and tracks</span></a></li><li><a href="#ship-pass-or-pro-key"><strong>Ship Pass or Pro key</strong><span>Activate the key from your email</span></a></li></ul></div></nav>
+</div></div><div class="wrap"><div class="article setup">
+<article class="prose"><h2 id="claude-code">Claude Code</h2>
+<p>Run this in your terminal:</p>
+<div class="cmd"><pre id="s-cmd-1">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="s-cmd-1" aria-label="Copy">Copy</button></div>
+<p>Open Claude Code in your app's folder and say: "Run preflight on this project."</p>
+<h2 id="cursor">Cursor</h2>
+<p>Add this to <code>.cursor/mcp.json</code> in your project:</p>
+<div class="cmd"><pre id="s-cmd-2">{
+  "mcpServers": {
+    "preflight": {
+      "command": "npx",
+      "args": ["-y", "preflight-dev-mcp"]
+    }
+  }
+}</pre><button class="copy" type="button" data-copy="s-cmd-2" aria-label="Copy">Copy</button></div>
+<p>Restart Cursor, then ask the agent: "Run preflight on this project."</p>
+<h2 id="codex">Codex</h2>
+<p>Add this to <code>~/.codex/config.toml</code>:</p>
+<div class="cmd"><pre id="s-cmd-3">[mcp_servers.preflight]
+command = "npx"
+args = ["-y", "preflight-dev-mcp"]</pre><button class="copy" type="button" data-copy="s-cmd-3" aria-label="Copy">Copy</button></div>
+<p>Restart Codex in your app's folder and say: "Run preflight on this project."</p>
+<h2 id="gemini-cli">Gemini CLI</h2>
+<p>Add this to <code>~/.gemini/settings.json</code>:</p>
+<div class="cmd"><pre id="s-cmd-4">{
+  "mcpServers": {
+    "preflight": {
+      "command": "npx",
+      "args": ["-y", "preflight-dev-mcp"]
+    }
+  }
+}</pre><button class="copy" type="button" data-copy="s-cmd-4" aria-label="Copy">Copy</button></div>
+<p>Restart Gemini CLI in your app's folder and say: "Run preflight on this project."</p>
+<p class="note">If your Cursor or Gemini file already lists other servers, add only the <code>"preflight"</code> part inside the existing <code>"mcpServers"</code>.</p>
+<h2 id="terminal-no-ai-agent">Terminal, no AI agent</h2>
+<p>In your app's folder, run:</p>
+<div class="cmd"><pre id="s-cmd-5">npx -y preflight-dev-mcp scan</pre><button class="copy" type="button" data-copy="s-cmd-5" aria-label="Copy">Copy</button></div>
+<p>It prints the full report with all 39 checks. Add <code>--ios</code> or <code>--android</code> to check one store.</p>
+<h2 id="offline">Offline</h2>
+<p>Install it once while you're online:</p>
+<div class="cmd"><pre id="s-cmd-6">npm install -g preflight-dev-mcp</pre><button class="copy" type="button" data-copy="s-cmd-6" aria-label="Copy">Copy</button></div>
+<p>After that, this works in your app's folder with no internet:</p>
+<div class="cmd"><pre id="s-cmd-7">preflight-dev-mcp scan</pre><button class="copy" type="button" data-copy="s-cmd-7" aria-label="Copy">Copy</button></div>
+<h2 id="app-store-connect">App Store Connect</h2>
+<p>Optional. Connect it and the readiness report reads your listing, review notes and age rating instead of asking you. In a terminal, run:</p>
+<div class="cmd"><pre id="s-cmd-8">npx -y preflight-dev-mcp connect apple</pre><button class="copy" type="button" data-copy="s-cmd-8" aria-label="Copy">Copy</button></div>
+<p>It opens the right page, finds the key you download and tests it. PreflightPass only reads from your account, but Apple has no read-only key, so keep that file private. <a href="/guides/connect-app-store-connect-and-google-play#app-store-connect">See every App Store Connect step</a>.</p>
+<h2 id="google-play">Google Play</h2>
+<p>Optional. This reads your Play listing, contact details and testing tracks with a read-only key. In a terminal, run:</p>
+<div class="cmd"><pre id="s-cmd-9">npx -y preflight-dev-mcp connect google</pre><button class="copy" type="button" data-copy="s-cmd-9" aria-label="Copy">Copy</button></div>
+<p><a href="/guides/connect-app-store-connect-and-google-play#google-play">See every Google Play step</a>, including how to do it by hand and what common errors mean.</p>
+<h2 id="ship-pass-or-pro-key">Ship Pass or Pro key</h2>
+<p>Your key is in the purchase email. Open your app's folder in your AI agent and say:</p>
+<div class="cmd"><pre id="s-cmd-10">Activate PreflightPass with key YOUR-KEY</pre><button class="copy" type="button" data-copy="s-cmd-10" aria-label="Copy">Copy</button></div>
+<p>A Ship Pass belongs to the app in that folder. Pro covers every app. One key works on up to 3 machines. <a href="/#pricing">Compare the plans</a>.</p>
+<h2 id="if-something-doesn-t-work">If something doesn't work</h2>
+<ul><li><strong>The agent can't see PreflightPass:</strong> restart it, and check that <code>node --version</code> prints 18 or later.</li><li><strong>No app was found:</strong> open the folder that has your app's <code>package.json</code>.</li><li><strong>Anything else:</strong> see <a href="/support">Support</a>.</li></ul></article>
+<aside class="rail"><nav class="rail-box hud" aria-label="On this page"><h2>On this page</h2><ul class="rail-list"><li><a href="#claude-code">Claude Code</a></li><li><a href="#cursor">Cursor</a></li><li><a href="#codex">Codex</a></li><li><a href="#gemini-cli">Gemini CLI</a></li><li><a href="#terminal-no-ai-agent">Terminal, no AI agent</a></li><li><a href="#offline">Offline</a></li><li><a href="#app-store-connect">App Store Connect</a></li><li><a href="#google-play">Google Play</a></li><li><a href="#ship-pass-or-pro-key">Ship Pass or Pro key</a></li><li><a href="#if-something-doesn-t-work">If something doesn&#x27;t work</a></li></ul></nav></aside>
+</div></div></main>
+<footer class="site-foot"><div class="wrap">
+<div class="foot-brand"><a class="brand" href="/"><svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>PreflightPass</a><p>Preflight checks for App Store and Google Play.</p></div>
+<div class="foot-links"><a href="/setup">Setup</a><a href="/guides">Guides</a><a href="/app-store-rejection">App Store rejection</a><a href="/google-play-rejection">Google Play rejection</a><a href="/#pricing">Pricing</a><a href="https://www.npmjs.com/package/preflight-dev-mcp">npm package</a><a href="/changelog">Changelog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></div>
+<p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+<script src="/site.js?v=80b7b7e6" defer></script>
+<!--/email_off-->
+</body>
+</html>

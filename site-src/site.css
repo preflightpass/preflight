@@ -453,3 +453,19 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
 
 /* Long code names wrap instead of widening the page on phones */
 .prose :not(pre) > code{overflow-wrap:anywhere}
+
+/* ---------- setup page ---------- */
+.setup-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding-bottom: 48px; }
+.setup-picks h2 { font: 500 13px/1.3 var(--mono); color: var(--muted); letter-spacing: .02em; margin: 0 0 14px; }
+.setup-picks ul { list-style: none; margin: 0; padding: 0; }
+.setup-picks li { border-top: 1px solid var(--line); }
+.setup-picks a { display: block; padding: 13px 0; text-decoration: none; }
+.setup-picks strong { display: block; color: var(--ink); font-size: 17px; font-weight: 500; transition: color .2s; }
+.setup-picks a:hover strong { color: var(--accent); }
+.setup-picks span { color: var(--muted); font-size: 14.5px; }
+.setup .prose .cmd { margin: 0 0 22px; padding: 14px 14px 14px 18px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--raise); }
+.setup .prose .cmd pre { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.setup .prose > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (max-width: 720px) { .setup-picks { grid-template-columns: minmax(0, 1fr); gap: 28px; } .setup .rail { display: none; } }
+@media (max-width: 480px) { .site-nav .wide { display: none; } .site-nav { gap: 0; } }
+@media (max-width: 350px) { .site-head .brand svg { display: none; } }

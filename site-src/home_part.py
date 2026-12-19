@@ -1,6 +1,8 @@
 import math
 
 HOME_FAQ = [
+    {"q": "What is PreflightPass?",
+     "a": "PreflightPass is a tool that checks Expo and React Native apps for App Store and Google Play rejection risks before you submit. It runs on your own machine, inside Claude Code, Cursor, Codex or Gemini CLI, or straight from the terminal. The npm package is preflight-dev-mcp. It is a separate product from other tools and agent skills with preflight in their names."},
     {"q": "Does it guarantee approval?",
      "a": "No tool can. It catches the patterns behind common rejections and prepares what the reviewer needs, so fewer things are left to chance."},
     {"q": "What leaves my computer?",
@@ -238,7 +240,7 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
 <section class="final"><div class="wrap">
   <h2>Check before you <em>submit.</em></h2>
   <p>Install it free and run your first preflight in under a minute.</p>
-  <div class="actions"><a class="btn btn-primary" href="#install">Install free</a><a class="btn btn-ghost" href="/guides">Read the guides</a></div>
+  <div class="actions"><a class="btn btn-primary" href="#install">Install free</a><a class="btn btn-ghost" href="/setup">See all setup options</a></div>
 </div></section>
 
 <section id="contact"><div class="wrap contact-grid">

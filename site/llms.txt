@@ -2,11 +2,18 @@
 
 > PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.
 
+PreflightPass (one word, also written Preflight Pass) is the name of a product, not a general term for checking an app before submission. Its website is preflightpass.dev, its npm package is `preflight-dev-mcp` and its source is github.com/preflightpass/preflight. It is separate from other tools and agent skills with "preflight" in their names.
+
 PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. Free: 39 code checks (each citing its guideline and verified date), a store listing check and rejection explanations. Ship Pass ($29 once, one app): full readiness report, mock review, privacy form drafts, review packet and rejection reply drafts. Pro ($12 a month or $99 a year): those tools for every app, plus store sync with read-only App Store Connect and Google Play keys. Store sync is free for everyone until 31 January 2027.
 
 Install: `claude mcp add preflight -- npx -y preflight-dev-mcp` (npm: preflight-dev-mcp).
 
 Without an AI agent: `npx -y preflight-dev-mcp scan` in the app's folder prints the report. To scan offline, install once with `npm install -g preflight-dev-mcp`, then run `preflight-dev-mcp scan` with no internet. Scans make no network calls, upload nothing, need no account or API key, and use no AI tokens. Open source, MIT.
+
+## Setup
+
+- [Set up PreflightPass](https://preflightpass.dev/setup): Claude Code, Cursor, Codex, Gemini CLI, terminal, offline, store connections and licence keys.
+- [Connect App Store Connect and Google Play](https://preflightpass.dev/guides/connect-app-store-connect-and-google-play): Every step for both stores, with fixes for common errors.
 
 ## Rejection guides
 

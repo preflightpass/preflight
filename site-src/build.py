@@ -168,6 +168,7 @@ def head(title, desc, path, extra="", *, type="website", image=OG_IMAGE, image_a
 <link rel="stylesheet" href="{CSS_URL}">
 {extra}{ld}</head>
 <body>
+<!--email_off-->
 <a class="skip" href="#main">Skip to content</a>
 """
 
@@ -191,6 +192,7 @@ def footer():
 <p class="legal">PreflightPass is not affiliated with Apple or Google. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 <script src="{JS_URL}" defer></script>
+<!--/email_off-->
 </body>
 </html>
 """
@@ -300,7 +302,10 @@ def guide_page(g):
     pillar = STORE_PILLAR.get(g["store"])
     store_html = f'<a href="{pillar}">{esc(g["store"])}</a>' if pillar else esc(g["store"])
     store_label = STORE_NAME[g["store"]]
-    others = [o for o in GUIDES if o["slug"] != g["slug"] and o["store"] == g["store"]][:5] or [o for o in GUIDES if o["slug"] != g["slug"]][:5]
+    # The next five guides for the same store, going round the list, so every guide gets linked from others.
+    same = [o for o in GUIDES if o["store"] == g["store"]]
+    at = same.index(g)
+    others = (same[at + 1:] + same[:at])[:5] or [o for o in GUIDES if o["slug"] != g["slug"]][:5]
     more = ""
     if pillar:
         p = next(x for x in PILLARS if "/" + x["slug"] == pillar)

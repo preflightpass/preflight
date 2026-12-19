@@ -430,3 +430,6 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
   .motion .loop .loop-steps { height: 112px; }
   .motion .loop .loop-steps li { font-size: 15.5px; }
 }
+
+/* phones: wrap the install command instead of cutting it off */
+@media (max-width: 560px) { .session .cmd pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; } }

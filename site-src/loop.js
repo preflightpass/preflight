@@ -119,8 +119,8 @@
   ];
   const stamps = [
     stamp("REJECTED", "Guideline 3.1.2(c) · App Store", "bad", -7, 0, 0),
-    stamp("REJECTED", "Account deletion · Google Play", "bad", 5, 18, -14),
-    stamp("REJECTED", "Guideline 2.1 · App Store", "bad", -3, -12, 14),
+    stamp("REJECTED", "Account deletion · Google Play", "bad", 5, 26, -34),
+    stamp("REJECTED", "Guideline 2.1 · App Store", "bad", -3, -20, 30),
   ];
   const ok = stamp("APPROVED", "App Store · Google Play", "good", -4, 0, 0);
   const CHIPS = [["3.1.2(c)", "Terms of Use link on the paywall", "app/paywall.tsx"], ["Play", "Account deletion inside the app", "app/settings.tsx"], ["2.1", "Demo account in the review notes", "review_packet"]];
@@ -168,12 +168,12 @@
       if (t >= 0.6 && t < 0.78) { beamC = "red"; beamO = 0.22 * (1 - span(t, 0.6, 0.78)); }
       bad = t >= 0.62 && t < 0.88;
       cls(gTray, "hot", t >= 0.62 && t < 0.86);
-      stamps.forEach((s, k) => { const a = k < li ? 1 : k === li ? span(t, 0.62, 0.7) : 0; placeStamp(s, ease(a), (k < li ? 0.28 : a) * fade); });
+      stamps.forEach((s, k) => { const a = k < li ? 1 : k === li ? span(t, 0.62, 0.7) : 0; placeStamp(s, ease(a), (k < li ? 0.08 : a) * fade); });
       chips.forEach((c) => c.setAttribute("opacity", 0)); rings.forEach((r) => r.setAttribute("opacity", 0));
       cls(gLap, "scanning", 0); cls(gPad, "lit", 0); placeStamp(ok, 0, 0);
       bursts.forEach((b) => b.setAttribute("stroke-dashoffset", 1)); padGlow.setAttribute("opacity", 0);
     } else {
-      stamps.forEach((s, k) => placeStamp(s, 1, (k < 2 ? 0.28 : 1) * fade));
+      stamps.forEach((s, k) => placeStamp(s, 1, (k < 2 ? 0.08 : 1) * fade));
       cls(gTray, "hot", 0);
       water.textContent = "Both stores"; gateLbl.textContent = "STORE REVIEW"; crateLbl.textContent = "UPLOAD  app.ipa · app.aab";
       set("store", "Both stores"); set("rej", "0"); set("day", p >= 0.94 ? "Day 2" : "Day 1");

@@ -1,3 +1,8 @@
+## 0.8.1 (20 December 2026)
+
+- New terminal command, `preflight-dev-mcp connect`, sets up App Store Connect or Google Play step by step. It opens the right pages, finds the key you download, stores it privately on your computer and tests it.
+- The setup steps now say that Apple has no read-only key, so you know to keep that file private. PreflightPass only reads with it.
+
 ## 0.8.0 (19 December 2026)
 
 - New check: code optimization (R8) that's off in Android release builds, or on with a setting that cancels part of it. Google Play measures this from 15 February 2027.

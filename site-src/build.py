@@ -45,10 +45,10 @@ PASS_CHECKOUT = os.environ.get("PASS_CHECKOUT", "https://buy.polar.sh/polar_cl_C
 
 # Policy and support pages: slug, title, description, date checked
 PAGES = [
-    ("privacy", "Privacy policy", "What PreflightPass reads, what it sends and what it never sends.", "19 December 2026"),
+    ("privacy", "Privacy policy", "What PreflightPass reads, what it sends and what it never sends.", "20 December 2026"),
     ("terms", "Terms", "Terms for the PreflightPass package, the Ship Pass, Pro and Done for you.", "19 December 2026"),
-    ("support", "Support", "Fixes for common PreflightPass problems, licence keys and how to reach support.", "19 December 2026"),
-    ("changelog", "Changelog", "What changed in each version of PreflightPass.", "19 December 2026"),
+    ("support", "Support", "Fixes for common PreflightPass problems, licence keys and how to reach support.", "20 December 2026"),
+    ("changelog", "Changelog", "What changed in each version of PreflightPass.", "20 December 2026"),
 ]
 
 LOGO = '<svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>'

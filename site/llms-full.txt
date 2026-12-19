@@ -829,7 +829,7 @@ Most apps stay well under these limits. The ones at risk keep many full-size ima
 
 ## What happens if you miss it
 
-Google says that going over the memory limits or missing the code requirement may affect your app's visibility and publishing capabilities on Google Play. It announced the requirements on December 9, 2026, so there's little time. Turn on R8 first: it's the bigger job to test.
+Google says that going over the memory limits or missing the code requirement may affect your app's visibility and publishing capabilities on Google Play. It [first announced them on August 26, 2026](https://android-developers.googleblog.com/2026/08/app-quality-memory-optimization-secure-onboarding.html), and Play Console's deadline list added the DEX details on December 9. Turn on R8 first: it's the bigger job to test.
 
 ## How PreflightPass helps
 

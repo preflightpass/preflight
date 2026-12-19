@@ -130,7 +130,7 @@ By January 12, 2027, every app also needs answers to two [new age rating questio
 
 For the rejection reasons themselves, see [React Native App Store rejections](/react-native-app-store-rejection). For timing, read [App Store and Google Play review times](/guides/app-review-time), and if a rejection comes back anyway, [how to reply to App Review](/guides/reply-to-app-review).
 
-PreflightPass is an MCP server that runs locally next to your Expo project. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs 37 rule checks against your config and code, `privacy_forms` drafts App Privacy and Data safety answers from your SDKs, `check_listing` reviews your store listing, and `mock_review` rehearses the reviewer's first minute in your app. The scan is free; `privacy_forms` and `mock_review` come with a [Ship Pass or Pro](/#pricing).
+PreflightPass is an MCP server that runs locally next to your Expo project. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs 39 rule checks against your config and code, `privacy_forms` drafts App Privacy and Data safety answers from your SDKs, `check_listing` reviews your store listing, and `mock_review` rehearses the reviewer's first minute in your app. The scan is free; `privacy_forms` and `mock_review` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

@@ -195,7 +195,7 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
 .table-box tr:last-child td { border-bottom: 0; }
 .table-box td:first-child a { color: var(--ink); text-decoration: none; }
 .table-box td:first-child a:hover { color: var(--accent); }
-.table-box td.note { color: var(--muted); }
+.table-box td.note { color: var(--muted); min-width: 260px; }
 .st { display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px/1 var(--mono); white-space: nowrap; }
 .st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }
 .st.ok { color: var(--ok); } .st.ok::before { background: var(--ok); }

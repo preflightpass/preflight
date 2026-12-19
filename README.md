@@ -71,14 +71,14 @@ In your agent, inside an app project:
 - "Make the review packet. Demo account is review@myapp.com / Test1234"
 - "Apple rejected us, here's the message: ..."
 
-## What it checks (37 rules, dated 2026-12-15)
+## What it checks (39 rules, dated 2026-12-19)
 
-- **Build and upload:** iOS 26 SDK requirement (Expo SDK 54+), Google Play 16 KB page sizes, target API 36, privacy manifest, export compliance setting
+- **Build and upload:** iOS 26 SDK requirement (Expo SDK 54+), Google Play 16 KB page sizes, target API 36, R8 code optimization, privacy manifest, export compliance setting
 - **Completeness:** local or tunnel URLs in release code, premium unlocked in code, placeholder content, placeholder app name, website wrappers
 - **Privacy:** permission purpose strings, background location, health data, account deletion, privacy policy link, AI data consent, App Tracking Transparency, advertising ID, Data safety SDKs, shipped secret keys, ATS and cleartext traffic
 - **Sign-in:** Sign in with Apple (4.8), demo account readiness
 - **Payments:** subscription disclosures, Restore Purchases, outside payment links
-- **Safety:** user-generated content moderation (1.2), crypto rules, sensitive Android permissions, iPad testing
+- **Safety:** user-generated content moderation (1.2), crypto rules, sensitive Android permissions, contacts access on Android 17, iPad testing
 
 Works on monorepos too: point it at the repo and it finds the app (apps/mobile, packages/app-mobile…) and also reads the workspace packages the app imports.
 
@@ -111,7 +111,7 @@ Finding problems is free. Getting the review prepared for you is paid.
 |---|---|---|---|
 | Price | $0 | $29 once | $12 a month or $99 a year |
 | Apps | Any | One | Unlimited |
-| All 37 checks, `verify_fix`, offline terminal scan, `check_listing` | ✓ | ✓ | ✓ |
+| All 39 checks, `verify_fix`, offline terminal scan, `check_listing` | ✓ | ✓ | ✓ |
 | What a rejection means (`explain_rejection`) | ✓ | ✓ | ✓ |
 | Full `readiness_report`, `mock_review`, `review_packet`, `privacy_forms`, rejection reply drafts | – | ✓ | ✓ |
 | `sync_stores` (free for everyone until 31 January 2027) | – | – | ✓ |

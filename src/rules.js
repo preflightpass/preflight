@@ -13,7 +13,7 @@ import { manifestCheck } from "./privacy.js";
 export const appMap = (p) => (p._appmap ||= buildAppMap(p));
 
 const DEMO_FILES = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
-export const RULES_VERSION = "2026-12-19.1";
+export const RULES_VERSION = "2026-12-19.2";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
@@ -94,6 +94,60 @@ function targetSdk(p) {
   const m = p.appConfigText.match(/targetSdkVersion["']?\s*:\s*(\d{2})/);
   return m ? { value: +m[1], file: p.appConfigFile } : null;
 }
+
+// ---------- R8 (code shrinking) in Android release builds ----------
+// Globs such as "assets/*" aren't comments, so a block comment must follow a space or start the text.
+const noComments = (t) => t.replace(/(^|\s)\/\*[\s\S]*?\*\//g, "$1").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
+const lineWith = (text, re) => { const i = text.split("\n").findIndex((l) => re.test(l)); return i < 0 ? {} : { line: i + 1, text: text.split("\n")[i].trim().slice(0, 160) }; };
+// The text inside name { ... }, matched to its closing brace.
+function gradleBlock(text, name) {
+  const m = new RegExp(`(?:^|[\\s("'])${name}["')]*\\s*\\{`).exec(text); if (!m) return null;
+  let depth = 1, i = m.index + m[0].length; const from = i;
+  for (; i < text.length && depth; i++) { if (text[i] === "{") depth++; else if (text[i] === "}") depth--; }
+  return text.slice(from, i - 1);
+}
+const gradleProp = (p, key) => { const m = (p.gradleProps?.text || "").match(new RegExp(`^\\s*${key.replace(/\./g, "\\.")}\\s*[=:]\\s*(true|false)\\s*$`, "m")); return m ? m[1] === "true" : null; };
+// true, false, or null when the value can't be worked out from the files.
+function gradleBool(p, text, expr, depth = 0) {
+  expr = expr.trim();
+  if (/^\(?\s*(true|false)\s*\)?$/.test(expr)) return /true/.test(expr);
+  const prop = expr.match(/(?:findProperty|property|hasProperty|gradleProperty)\(\s*["']([\w.]+)["']\s*\)/)?.[1];
+  if (prop) {
+    const set = gradleProp(p, prop); if (set != null) return set;
+    const fallback = expr.match(/\?:\s*["']?(true|false)/)?.[1];
+    return fallback ? fallback === "true" : null;
+  }
+  const name = expr.match(/^(?:project\.)?(?:ext\.)?([A-Za-z_]\w*)$/)?.[1];
+  if (!name || depth > 2) return null;
+  const def = text.match(new RegExp(`(?:def|val|var|ext\\.|boolean|Boolean)\\s*${name}\\s*(?::\\s*Boolean\\s*)?=\\s*(.+)`))?.[1];
+  return def ? gradleBool(p, text, def, depth + 1) : null;
+}
+// { on: true | false | null, ev } where ev is the line that decides it.
+function r8State(p) {
+  const g = p.gradle.find((x) => /android\/app\/build\.gradle/.test(x.file));
+  const cfg = noComments(p.appConfigText || "");
+  const opt = cfg.match(/["']?enable(?:Minify|Proguard)InReleaseBuilds["']?\s*:\s*([^,}\n]+)/);
+  if (opt && !/^false\b/.test(opt[1].trim())) return { on: /^true\b/.test(opt[1].trim()) ? true : null };
+  // The app's own config plugins can switch it on too.
+  if (p.sources.some((s) => !s.pkg && !/^(ios|android)\//.test(s.file) && /enable(Minify|Proguard)InReleaseBuilds|minifyEnabled/.test(s.text) && s.file !== p.appConfigFile)) return { on: null };
+  if (!g) {
+    if (p.framework !== "expo") return { on: null };
+    return { on: false, ev: opt ? { file: p.appConfigFile, ...lineWith(p.appConfigText, /enable(Minify|Proguard)InReleaseBuilds/) } : { file: p.appConfigFile || "package.json", text: "enableMinifyInReleaseBuilds isn't set" } };
+  }
+  const text = noComments(g.text);
+  const types = gradleBlock(text, "buildTypes");
+  const rel = types && gradleBlock(types, "release");
+  const at = { file: g.file, ...lineWith(g.text, /^\s*(minifyEnabled|isMinifyEnabled)\b/) };
+  if (rel == null) return { on: null };
+  const set = rel.match(/(?:\bminifyEnabled|\bisMinifyEnabled)\s*=?\s*(.+)/)?.[1];
+  if (set == null) {
+    // Not set: Android's default is off, unless another Gradle file of the app's own could set it.
+    const own = [...text.matchAll(/apply\s*\(?\s*from\s*[:=]\s*(.+)/g)].some((m) => !/node_modules|\.\.\/\.\.\/node|react|sentry|codepush|fonts\.gradle/i.test(m[1]));
+    return own || /minifyEnabled|isMinifyEnabled/.test(text) ? { on: null } : { on: false, ev: { file: g.file, ...lineWith(g.text, /^\s*buildTypes\b/), text: "no minifyEnabled in the release build type" } };
+  }
+  return { on: gradleBool(p, text, set), ev: at, release: rel };
+}
+
 const infoText = (p) => (p.appConfigText || "") + "\n" + (p.infoPlist?.text || "");
 const pkgEv = (list) => [{ file: "package.json", text: list.join(", ") }];
 
@@ -134,6 +188,36 @@ export const RULES = [
     run(p) {
       const t = targetSdk(p); if (!t || t.value >= 36) return [];
       return [{ message: `targetSdk is ${t.value}; Google Play requires 36 or higher.`, evidence: [{ file: t.file, text: `targetSdk ${t.value}` }], fix: "Raise targetSdk to 36 (Expo: a current SDK or expo-build-properties android.targetSdkVersion) and test edge-to-edge and permission changes." }];
+    },
+  },
+  {
+    id: "android-r8-off", platform: "android", guideline: "Google Play memory and DEX code optimization (15 February 2027)",
+    title: "Release code isn't fully shrunk and optimized (R8)", severity: "warning", confidence: "low", verified: "2026-12-19",
+    why: "From 15 February 2027, apps with more than 10 MB of DEX code (games: 50 MB) need at least 25% shrinking, optimization and obfuscation. Google says missing it may affect visibility and publishing on Google Play. The Expo and React Native templates leave R8 off.",
+    ignoreIf: "Play Console's App bundle explorer shows your DEX code is under 10 MB (50 MB for games), or each percentage is already 25% or more.",
+    run(p, pr) {
+      if (p.framework !== "expo" && p.framework !== "react-native") return [];
+      const r8 = r8State(p);
+      const guide = "Test a release build on a real device before shipping: R8 can remove code that's only reached by reflection.";
+      if (r8.on === false) {
+        const expoFix = "Add expo-build-properties with android.enableMinifyInReleaseBuilds: true.";
+        const gradleFix = "Set minifyEnabled (or the flag it reads, such as enableProguardInReleaseBuilds or android.enableMinifyInReleaseBuilds) to true for release, with getDefaultProguardFile(\"proguard-android-optimize.txt\").";
+        return [{ message: "R8 is off in release builds, so your Java and Kotlin code ships without shrinking, optimization or obfuscation. The scan can't see your DEX size, so check that in Play Console first.", evidence: [r8.ev], fix: `${p.framework !== "expo" ? gradleFix : p.gradle.length ? `If Expo generates your android folder: ${expoFix} If you maintain it yourself: ${gradleFix}` : expoFix} ${guide}` }];
+      }
+      if (r8.on !== true) return [];
+      // R8 is on, but a setting can still turn one of the three measures off.
+      const out = [];
+      const off = (what, evidence, fix) => out.push({ message: `R8 is on, but ${what}, so that percentage in Play Console will be at or near 0.`, evidence: [evidence], fix: `${fix} ${guide}`, confidence: "medium" });
+      const g = p.gradle.find((x) => /android\/app\/build\.gradle/.test(x.file));
+      if (g && /getDefaultProguardFile\(\s*["']proguard-android\.txt["']/.test(r8.release || "")) off("the release build uses proguard-android.txt, which turns optimization off", { file: g.file, ...lineWith(g.text, /proguard-android\.txt/) }, "Use getDefaultProguardFile(\"proguard-android-optimize.txt\").");
+      const rules = (p.proguard?.text || "");
+      for (const [flag, what] of [["-dontoptimize", "-dontoptimize turns optimization off"], ["-dontobfuscate", "-dontobfuscate turns obfuscation off"], ["-dontshrink", "-dontshrink turns shrinking off"]]) {
+        const re = new RegExp(`^\\s*${flag}\\b`);
+        const hit = lineWith(rules, re);
+        if (hit.line) off(what, { file: p.proguard.file, ...hit }, `Remove ${flag} from your ProGuard rules.`);
+        else if (/extraProguardRules/.test(p.appConfigText) && new RegExp(`${flag}\\b`).test(p.appConfigText)) off(what, { file: p.appConfigFile, ...lineWith(p.appConfigText, new RegExp(flag)) }, `Remove ${flag} from extraProguardRules.`);
+      }
+      return out;
     },
   },
   {
@@ -547,6 +631,36 @@ export const RULES = [
         if (SENSITIVE_ANDROID[perm]) out.push({ message: `${perm.replace("android.permission.", "")}: ${SENSITIVE_ANDROID[perm]}.`, evidence: [{ file, text: perm }], fix: "Remove it if the core feature doesn't need it (a library may have added it; use blockedPermissions in app.json), or prepare the declaration." });
       }
       return out;
+    },
+  },
+  {
+    id: "android-contacts", platform: "android", guideline: "Google Play contacts permissions policy (27 January 2027)",
+    title: "READ_CONTACTS may need a declaration", severity: "info", confidence: "high", verified: "2026-12-19",
+    why: "From 27 January 2027, apps targeting Android 17 (API 37) or higher may only use READ_CONTACTS when the Android Contact Picker isn't enough for a core feature, and have to say why in a Play Console declaration. Picking a contact to invite, share with or pay doesn't qualify.",
+    ignoreIf: "reading the whole address book is core to the app (a contact manager, dialer, backup, or finding which contacts already use it) and you've prepared the declaration.",
+    run(p) {
+      const perm = "android.permission.READ_CONTACTS";
+      const file = androidPermissions(p).get(perm);
+      // expo-contacts adds the permission when Expo generates the Android project, unless it's blocked.
+      const cfg = noComments(p.appConfigText || "");
+      const blocked = new RegExp(`blockedPermissions["']?\\s*:\\s*\\[[^\\]]*READ_CONTACTS`).test(cfg) || /readContactsAndroid["']?\s*:\s*false/.test(cfg);
+      const byExpo = !file && !blocked && !p.manifest && p.framework === "expo" && hasDep(p, "expo-contacts").length > 0;
+      if (!file && !byExpo) return [];
+      const t = targetSdk(p);
+      const now = t && t.value >= 37;
+      const uses = (re) => grep(p, re, { limit: 3, code: true });
+      const reads = uses(/\bgetContactsAsync\b|\bgetContactByIdAsync\b|\bgetPagedContactsAsync\b|Contacts?\.(getAll\w*|getContacts\w*|getContactsMatching\w*|getCount|getAllDetails)\b/);
+      const picks = uses(/\bpresentContactPickerAsync\b|\bpresentPicker\b|Contact\.pickDetails\b/);
+      const source = file ? { file, text: perm } : { file: "package.json", text: "expo-contacts adds READ_CONTACTS when Expo builds the Android project" };
+      const when = now ? `You target API ${t.value}, so this applies from 27 January 2027.` : `It applies once you target API 37${t ? ` (you target ${t.value} now)` : ""}, so plan it before you raise your target.`;
+      const remove = p.manifest && p.framework !== "expo" ? "remove READ_CONTACTS from the manifest (tools:node=\"remove\" if a library adds it)" : p.manifest ? "block READ_CONTACTS (android.blockedPermissions in your app config, or tools:node=\"remove\" in the manifest if you maintain the android folder yourself)" : "add android.permission.READ_CONTACTS to android.blockedPermissions in your app config";
+      const onlyPicks = picks.length && !reads.length;
+      return [{
+        message: `${onlyPicks ? "The app declares READ_CONTACTS, but the code only seems to open a contact picker." : reads.length ? "The app declares READ_CONTACTS and reads the address book." : "The app declares READ_CONTACTS, but no code that reads contacts was found."} ${when}`,
+        evidence: [source, ...(reads.length ? reads : picks)],
+        fix: reads.length ? `If people only choose someone to invite, share with or pay, use a contact picker and ${remove}. If you need the whole list, prepare the Play Console declaration: name the feature, and say why the picker isn't enough.` : `Test the contacts feature without the permission, then ${remove}.`,
+        ...(now ? { severity: "warning" } : {}),
+      }];
     },
   },
 

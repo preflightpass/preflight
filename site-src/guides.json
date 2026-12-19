@@ -8,7 +8,7 @@
   "short": "2027 deadlines",
   "desc": "Every App Store and Google Play deadline announced for 2027, who it affects, and what to do before January 12, January 27, February 1 and February 15.",
   "meta": "Last verified 19 December 2026 \u00b7 App Store and Google Play",
-  "cta": "The free scan checks your SDK level, target API level, 16 KB support and restricted permissions.",
+  "cta": "The free scan checks your SDK level, target API level, 16 KB support, code optimization and contacts access.",
   "seoTitle": "App Store and Google Play Deadlines 2027: All Dates"
  },
  {
@@ -32,7 +32,7 @@
   "short": "Contacts and location rules (January 2027)",
   "desc": "Google Play limits READ_CONTACTS and precise location from January 27, 2027. Who is affected, the Expo settings to change, and how to write the declaration.",
   "meta": "Last verified 19 December 2026 \u00b7 Expo and React Native apps on Google Play",
-  "cta": "The free scan lists the restricted permissions you declare and checks your target API level.",
+  "cta": "The free scan tells you if your app declares READ_CONTACTS, and whether your code reads contacts or only picks one.",
   "seoTitle": "Google Play READ_CONTACTS and Location Rules (2027)"
  },
  {
@@ -44,7 +44,7 @@
   "short": "Memory and DEX limits (February 2027)",
   "desc": "Google Play sets memory limits and a 25% code optimization minimum from February 15, 2027. How to turn on R8 in Expo and React Native and test it safely.",
   "meta": "Last verified 19 December 2026 \u00b7 Expo and React Native apps on Google Play",
-  "cta": "The free scan checks the other Google Play build rules: target API level and 16 KB pages.",
+  "cta": "The free scan tells you if R8 is off in release builds, or if a setting cancels part of it.",
   "seoTitle": "Google Play DEX and Memory Limits: Expo, React Native"
  },
  {
@@ -345,6 +345,6 @@
   "short": "Expo checklist",
   "desc": "Step-by-step Expo submission checklist: app.json keys, eas.json production profile, EAS env vars, eas build and eas submit, App Store Connect and Play Console.",
   "meta": "Last verified 18 December 2026 \u00b7 Expo and React Native apps built with EAS",
-  "cta": "PreflightPass runs 37 rule checks on your Expo config and code with scan_project and drafts App Privacy and Data safety answers with privacy_forms (Ship Pass or Pro) before you submit."
+  "cta": "PreflightPass runs 39 rule checks on your Expo config and code with scan_project and drafts App Privacy and Data safety answers with privacy_forms (Ship Pass or Pro) before you submit."
  }
 ]

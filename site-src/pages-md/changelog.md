@@ -1,4 +1,9 @@
-## 0.7.1
+## 0.8.0
+
+- New check: code optimization (R8) that's off in Android release builds, or on with a setting that cancels part of it. Google Play measures this from 15 February 2027.
+- New check: `READ_CONTACTS`, including when `expo-contacts` adds it for you. Google Play limits it from 27 January 2027 for apps targeting Android 17.
+
+## 0.7.1 (19 December 2026)
 
 - A licence key now belongs to the machine it was activated on, so copying the saved file to another machine no longer works. Activate the key there instead; one key still covers 3 machines.
 - Activating the same key again on the same machine no longer uses another activation.

@@ -18,6 +18,8 @@ const CASES = {
   "ios-sdk-26": (d) => json(d, "package.json", (j) => { j.dependencies.expo = "~50.0.0"; }),
   "android-16kb": (d) => json(d, "package.json", (j) => { j.dependencies.expo = "~50.0.0"; }),
   "android-target-sdk": (d) => expo(d, (e) => { e.plugins = [["expo-build-properties", { android: { targetSdkVersion: 34 } }]]; }),
+  "android-r8-off": (d) => expo(d, (e) => { delete e.plugins[0][1].android.enableMinifyInReleaseBuilds; }),
+  "android-contacts": (d) => { dep(d, "expo-contacts"); write(d, "src/invite.ts", `import * as Contacts from "expo-contacts";\nexport const pick = () => Contacts.presentContactPickerAsync();`); },
   "privacy-manifest": (d) => expo(d, (e) => { delete e.ios.privacyManifests; }),
   "export-compliance": (d) => expo(d, (e) => { delete e.ios.config; }),
   "dev-urls": (d) => write(d, "src/api.ts", `export const API = "http://192.168.1.20:3000/api";`),
@@ -73,7 +75,23 @@ for (const [id, mutate] of Object.entries(CASES)) {
 }
 // False alarms found on real apps: these must stay quiet.
 const faceId = (d, text) => { dep(d, "expo-local-authentication"); expo(d, (e) => { (e.ios.infoPlist ||= {}).NSFaceIDUsageDescription = text; }); };
+// A bare Android project: the release build type and gradle.properties decide whether R8 is on.
+const gradle = (d, release, { top = "", props = "" } = {}) => {
+  expo(d, (e) => { delete e.plugins; });
+  write(d, "android/app/build.gradle", `${top}\nandroid {\n  signingConfigs { release { storeFile file("x") } }\n  buildTypes {\n    debug { minifyEnabled false }\n    release {\n      ${release}\n    }\n  }\n}\n`);
+  write(d, "android/gradle.properties", props);
+};
+const TEMPLATE = `def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBuilds') ?: false).toBoolean()`;
+const OPT = `proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"`;
 const QUIET = {
+  "R8 on through the template's property": ["android-r8-off", (d) => gradle(d, `minifyEnabled enableMinifyInReleaseBuilds\n      ${OPT}`, { top: TEMPLATE, props: "android.enableMinifyInReleaseBuilds=true\n" })],
+  "R8 on through a variable": ["android-r8-off", (d) => gradle(d, `minifyEnabled enableProguardInReleaseBuilds\n      ${OPT}`, { top: "def enableProguardInReleaseBuilds = true" })],
+  "R8 decided by something the scan can't read": ["android-r8-off", (d) => gradle(d, `minifyEnabled isProductionBuild()`)],
+  "R8 set from an environment variable in app.config": ["android-r8-off", (d) => { const e = JSON.parse(fs.readFileSync(path.join(d, "app.json"), "utf8")).expo; fs.rmSync(path.join(d, "app.json")); write(d, "app.config.js", `export default { expo: ${JSON.stringify(e).replace('"enableMinifyInReleaseBuilds":true', '"enableMinifyInReleaseBuilds":process.env.PROD === "1"')} };`); }],
+  "R8 set next to file patterns that look like comments": ["android-r8-off", (d) => expo(d, (e) => { e.assetBundlePatterns = ["**/*"]; e.plugins.push(["x", { files: ["**/*"] }]); })],
+  "commented-out -dontobfuscate": ["android-r8-off", (d) => { gradle(d, `minifyEnabled true\n      ${OPT}`); write(d, "android/app/proguard-rules.pro", "# -dontobfuscate\n"); }],
+  "expo-contacts with READ_CONTACTS blocked": ["android-contacts", (d) => { dep(d, "expo-contacts"); expo(d, (e) => { e.android = { blockedPermissions: ["android.permission.READ_CONTACTS"] }; }); }],
+  "expo-contacts with readContactsAndroid off": ["android-contacts", (d) => { dep(d, "expo-contacts"); expo(d, (e) => { e.plugins.push(["expo-contacts", { readContactsAndroid: false }]); }); }],
   "apostrophe in a purpose string": ["ios-purpose-strings", (d) => faceId(d, "You'll use Face ID to unlock your saved outfits without typing a password.")],
   "escaped apostrophe in app.config": ["ios-purpose-strings", (d) => { dep(d, "expo-local-authentication"); const e = JSON.parse(fs.readFileSync(path.join(d, "app.json"), "utf8")).expo; const s = JSON.stringify(e).replace(/}$/, ""); fs.rmSync(path.join(d, "app.json")); write(d, "app.config.js", `export default { expo: ${s}, extra: { infoPlist: { NSFaceIDUsageDescription: 'You\\'ll use Face ID to unlock your saved outfits without typing a password.' } } } };`); }],
   "isSubscribed as a listener flag": ["hardcoded-unlock", (d) => write(d, "src/listen.ts", `// purchase events\nexport function listen(bus) {\n  let isSubscribed = true;\n  return () => { isSubscribed = false; bus.unsubscribe(); };\n}`)],
@@ -90,6 +108,20 @@ for (const [name, [id, mutate]] of Object.entries(QUIET)) {
 { const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-vague-")); fs.cpSync(GOOD, d, { recursive: true }); faceId(d, "You'll need it.");
   if (!scan(d, { remember: false }).findings.some((f) => f.rule === "ios-purpose-strings" && /You'll need it/.test(f.message))) fails.push("vague purpose string with an apostrophe was missed");
   fs.rmSync(d, { recursive: true, force: true }); }
+// What the Android checks should say, not only that they speak.
+const says = (name, id, mutate, want) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-says-")); fs.cpSync(GOOD, d, { recursive: true }); mutate(d);
+  const got = scan(d, { remember: false }).findings.filter((f) => f.rule === id); fs.rmSync(d, { recursive: true, force: true });
+  if (!want(got)) fails.push(`${name}: got ${JSON.stringify(got.map((f) => [f.severity, f.message, f.evidence]))}`);
+};
+says("R8 off in the bare template", "android-r8-off", (d) => gradle(d, `minifyEnabled enableProguardInReleaseBuilds`, { top: "def enableProguardInReleaseBuilds = false" }), (f) => f.length === 1 && /R8 is off/.test(f[0].message) && f[0].evidence[0].line > 0);
+says("R8 off when the Expo property isn't set", "android-r8-off", (d) => gradle(d, `minifyEnabled enableMinifyInReleaseBuilds`, { top: TEMPLATE }), (f) => /R8 is off/.test(f[0]?.message));
+says("R8 off in a Kotlin Gradle file", "android-r8-off", (d) => { gradle(d, ""); fs.rmSync(path.join(d, "android/app/build.gradle")); write(d, "android/app/build.gradle.kts", `android {\n  buildTypes {\n    getByName("release") {\n      isMinifyEnabled = false\n    }\n  }\n}`); }, (f) => /R8 is off/.test(f[0]?.message));
+says("R8 off when the option is only a comment", "android-r8-off", (d) => { const e = JSON.parse(fs.readFileSync(path.join(d, "app.json"), "utf8")).expo; delete e.plugins; fs.rmSync(path.join(d, "app.json")); write(d, "app.config.js", `// enableMinifyInReleaseBuilds: true\nexport default { expo: ${JSON.stringify(e)} };`); }, (f) => /R8 is off/.test(f[0]?.message));
+says("R8 on without the optimization step", "android-r8-off", (d) => gradle(d, `minifyEnabled true\n      proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"`), (f) => f.length === 1 && /proguard-android\.txt/.test(f[0].message));
+says("R8 on with -dontobfuscate", "android-r8-off", (d) => { gradle(d, `minifyEnabled true\n      ${OPT}`); write(d, "android/app/proguard-rules.pro", "# keep\n-dontobfuscate\n"); }, (f) => f.length === 1 && f[0].evidence[0].line === 2);
+says("contacts on API 36 is a note", "android-contacts", (d) => dep(d, "expo-contacts"), (f) => f[0]?.severity === "info" && /36 now/.test(f[0].message));
+says("contacts on API 37 is a warning", "android-contacts", (d) => { dep(d, "expo-contacts"); expo(d, (e) => { e.plugins[0][1].android.targetSdkVersion = 37; }); write(d, "src/c.ts", `import * as Contacts from "expo-contacts";\nexport const all = () => Contacts.getContactsAsync();`); }, (f) => f[0]?.severity === "warning" && /reads the address book/.test(f[0].message));
 console.log(`FALSE ALARMS: ${Object.keys(QUIET).length} known cases checked`);
 console.log(`RECALL: ${pass}/${Object.keys(CASES).length} rules caught their planted problem`);
 if (missingCases.length) console.log("No recall case for:", missingCases.join(", "));

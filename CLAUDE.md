@@ -5,7 +5,7 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 ## Layout
 - src/index.js: MCP server (stdio), registers the tools
 - src/cli.js: terminal use without MCP (`npx preflight-dev-mcp scan [folder]`), same scan and report
-- src/project.js: reads the project from disk (package.json, app.json/app.config, Info.plist, AndroidManifest, gradle, sources)
+- src/project.js: reads the project from disk (package.json, app.json/app.config, Info.plist, AndroidManifest, gradle, gradle.properties, ProGuard rules, sources)
 - src/appmap.js: screens, the reviewer's first minute, permission timing (tap vs screen open), paywall contents, WebView share
 - src/privacy.js: App Privacy and Data safety drafts from SDKs and code; required-reason API scan of node_modules
 - src/guidelines.js: every Apple guideline section and Google Play policy area, how each is covered (code, listing, question, AI review), questions and answers, readiness report
@@ -35,9 +35,10 @@ Local MCP server that finds App Store and Google Play rejection risks in Expo / 
 - Never ask for App Store Connect or Play Console passwords. Future console checks use the user's own read-only API keys, stored locally.
 
 ## Next
-1. Keep testing on real apps (Draip, critter-city-taxi done for 0.3.0; Bluesky, Expensify, Mattermost, Artsy eigen, Rainbow swept for 0.5.1; plus Rocket.Chat, BlueWallet, MetaMask, Zulip, IO, Uniswap, Showtime, Obytes, Joplin, Standard Notes for 0.5.2; Draip re-run for 0.5.3; all 15 re-run for 0.7.0) and fix false positives/negatives.
+1. Keep testing on real apps (Draip, critter-city-taxi done for 0.3.0; Bluesky, Expensify, Mattermost, Artsy eigen, Rainbow swept for 0.5.1; plus Rocket.Chat, BlueWallet, MetaMask, Zulip, IO, Uniswap, Showtime, Obytes, Joplin, Standard Notes for 0.5.2; Draip re-run for 0.5.3; all 15 re-run for 0.7.0 and 0.8.0) and fix false positives/negatives.
 2. Add rules from real rejection histories (the team's own first).
 3. Publish to npm as preflight-dev-mcp, then install with `npx -y preflight-dev-mcp`.
 4. Done in 0.6.0: Pro licence keys via Polar (src/license.js). Store sync free for everyone until 2027-02-01 (LAUNCH_FREE_UNTIL), then Pro only.
 5. Done in 0.5.0: store sync. Google Play sync confirmed working on Draip with a read-only service account (0.5.5). Next: test against a real App Store Connect account; read build encryption and attached IAPs per version.
-6. Flutter and native rules.
+6. Check fine location against the Android 17 location button rule (the android-contacts rule covers contacts only).
+7. Flutter and native rules.

@@ -535,7 +535,7 @@ These aren't new in 2027, but they block more submissions than anything above:
 
 ## How PreflightPass helps
 
-PreflightPass scans an Expo or React Native project on your own machine. It checks your iOS SDK level, target API level and 16 KB support, and lists the restricted Android permissions you declare. It doesn't read your age rating answers for the two new questions, and it can't measure memory or DEX size, because those come from App Store Connect and Play Console. The scan is free: run `npx preflight-dev-mcp scan` in your app's folder.
+PreflightPass scans an Expo or React Native project on your own machine. It checks your iOS SDK level, target API level and 16 KB support, whether release code is optimized, and which restricted Android permissions you declare, contacts included. It doesn't read your age rating answers for the two new questions, and it can't measure memory or DEX size, because those come from App Store Connect and Play Console. The scan is free: run `npx preflight-dev-mcp scan` in your app's folder.
 
 ## Official sources
 
@@ -720,7 +720,7 @@ Replace the details with your own. If you use location in the background, you al
 
 ## How PreflightPass helps
 
-The free PreflightPass scan lists restricted Android permissions in your `app.json` and `AndroidManifest.xml`, such as call log and background location, and checks your target API level. It doesn't yet flag `READ_CONTACTS` or fine location against the new Android 17 rules, so use the steps above for those. Run it with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+The free PreflightPass scan lists restricted Android permissions in your `app.json` and `AndroidManifest.xml`, such as call log and background location, and checks your target API level. It also tells you if your app declares `READ_CONTACTS`, including when `expo-contacts` adds it for you, and whether your code reads the address book or only opens a picker. It doesn't yet check fine location against the new Android 17 rules, so use the steps above for that. Run it with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
 
 ## Official sources
 
@@ -833,7 +833,7 @@ Google says that going over the memory limits or missing the code requirement ma
 
 ## How PreflightPass helps
 
-PreflightPass doesn't check this rule yet: DEX percentages and memory come from Play Console. It covers the other Google Play build requirements, including [target API level](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size), which are due around the same time. Run the free scan with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+The free PreflightPass scan tells you if R8 is off in your release builds, in Expo config or Gradle. When R8 is on, it looks for settings that cancel part of it: the older `proguard-android.txt` file, `-dontoptimize`, `-dontobfuscate` and `-dontshrink`. It can't measure your DEX size, percentages or memory, which come from Play Console, and it doesn't know which ProGuard file your Expo SDK's template uses. It also covers [target API level](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size), which are due around the same time. Run it with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
 
 ## Official sources
 
@@ -2623,7 +2623,7 @@ The old bundle still counts. Google reviews bundles on every active track, so ro
 
 ## How PreflightPass helps
 
-PreflightPass is a local MCP server for Expo and React Native apps. Its `android-sensitive-permissions` rule lists the restricted permissions declared in your `app.json` and `AndroidManifest.xml`, skips ones you've removed with `blockedPermissions` or `tools:node="remove"`, and says what each one needs. `location-always` flags background location setup and `android-target-sdk` checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. The scan is free.
+PreflightPass is a local MCP server for Expo and React Native apps. Its `android-sensitive-permissions` rule lists the restricted permissions declared in your `app.json` and `AndroidManifest.xml`, skips ones you've removed with `blockedPermissions` or `tools:node="remove"`, and says what each one needs. `android-contacts` covers `READ_CONTACTS`, `location-always` flags background location setup and `android-target-sdk` checks your target API level. Permissions added only by a library manifest still need the merged manifest check above. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp` and run `scan_project`. The scan is free.
 
 ## Official sources
 
@@ -3389,7 +3389,7 @@ By January 12, 2027, every app also needs answers to two [new age rating questio
 
 For the rejection reasons themselves, see [React Native App Store rejections](/react-native-app-store-rejection). For timing, read [App Store and Google Play review times](/guides/app-review-time), and if a rejection comes back anyway, [how to reply to App Review](/guides/reply-to-app-review).
 
-PreflightPass is an MCP server that runs locally next to your Expo project. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs 37 rule checks against your config and code, `privacy_forms` drafts App Privacy and Data safety answers from your SDKs, `check_listing` reviews your store listing, and `mock_review` rehearses the reviewer's first minute in your app. The scan is free; `privacy_forms` and `mock_review` come with a [Ship Pass or Pro](/#pricing).
+PreflightPass is an MCP server that runs locally next to your Expo project. Install it with `claude mcp add preflight -- npx -y preflight-dev-mcp`. `scan_project` runs 39 rule checks against your config and code, `privacy_forms` drafts App Privacy and Data safety answers from your SDKs, `check_listing` reviews your store listing, and `mock_review` rehearses the reviewer's first minute in your app. The scan is free; `privacy_forms` and `mock_review` come with a [Ship Pass or Pro](/#pricing).
 
 ## Official sources
 

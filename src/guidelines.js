@@ -98,7 +98,7 @@ export const CATALOG = [
   A("5.6", "Developer code of conduct (reviews, identity, discovery fraud)", [ask("ratings"), judge("No fake reviews, chart manipulation or misleading developer details.")]),
 
   // ===== Google Play =====
-  G("Technical", "Target API level and 16 KB page size", [code("android-target-sdk", "android-16kb")]),
+  G("Technical", "Target API level, 16 KB page size and code optimization", [code("android-target-sdk", "android-16kb", "android-r8-off")]),
   G("Testing", "Closed testing before production (new personal accounts)", [ask("playTesting")]),
   G("Restricted content", "Inappropriate content, dangerous products, illegal activities", [ask("mature"), judge("No sexual content, hate, violence or dangerous products beyond the content rating.")]),
   G("Child safety", "Child endangerment and Families", [askIf("kids", ["yes"]), { type: "kidsAds" }], { applies: (pr, p, a) => a.kids !== "no" }),
@@ -107,7 +107,7 @@ export const CATALOG = [
   G("UGC & AI content", "User-generated and AI-generated content", [code("ugc-moderation"), ask("aiContent")], { applies: (pr) => pr.ugc.likely || pr.ai }),
   G("Impersonation & IP", "Impersonation and intellectual property", [ask("copycat"), ask("ip"), listing(/Impersonation/)]),
   G("User Data", "Privacy policy, Data safety, account deletion", [code("privacy-policy-link", "account-deletion", "data-safety-sdks", "ai-data-consent"), ask("privacyUrl"), ask("playConsole")]),
-  G("Permissions", "Sensitive permissions and APIs", [code("android-sensitive-permissions", "location-always", "permission-timing", "permission-denied-path")]),
+  G("Permissions", "Sensitive permissions and APIs", [code("android-sensitive-permissions", "android-contacts", "location-always", "permission-timing", "permission-denied-path")]),
   G("Device & network abuse", "Code downloads, interference with other apps", [ask("remoteCode")]),
   G("Deceptive behavior", "Misrepresentation and hidden features", [listing(/Misrepresentation/), judge("The app does what the listing says; no hidden features.")]),
   G("Payments", "Google Play Billing for digital goods", [code("external-payments", "hardcoded-unlock")], { applies: (pr) => pr.iap || true }),

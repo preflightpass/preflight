@@ -160,6 +160,8 @@ export function loadProject(root) {
   const manifestRel = findFirst(files, (f) => /android\/app\/src\/main\/AndroidManifest\.xml$/.test(f));
   const gradleRel = findFirst(files, (f) => /android\/app\/build\.gradle(\.kts)?$/.test(f));
   const rootGradleRel = findFirst(files, (f) => /^android\/build\.gradle(\.kts)?$/.test(f));
+  const propsText = readIf(path.join(root, "android", "gradle.properties"));
+  const proguardText = readIf(path.join(root, "android", "app", "proguard-rules.pro"));
   const privacyManifestRel = findFirst(files, (f) => /PrivacyInfo\.xcprivacy$/.test(f) && f.startsWith("ios/"));
   const pubspecRaw = readIf(path.join(root, "pubspec.yaml"));
 
@@ -219,6 +221,8 @@ export function loadProject(root) {
     infoPlist: infoPlistRel ? { file: infoPlistRel, text: readIf(path.join(root, infoPlistRel)) } : null,
     manifest: manifestRel ? { file: manifestRel, text: readIf(path.join(root, manifestRel)) } : null,
     gradle: [gradleRel, rootGradleRel].filter(Boolean).map((f) => ({ file: f, text: readIf(path.join(root, f)) || "" })),
+    gradleProps: propsText != null ? { file: "android/gradle.properties", text: propsText } : null,
+    proguard: proguardText != null ? { file: "android/app/proguard-rules.pro", text: proguardText } : null,
     privacyManifest: privacyManifestRel ? { file: privacyManifestRel } : null,
     pubspec: pubspecRaw,
     sources,

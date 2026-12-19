@@ -72,7 +72,7 @@ def ld_software():
         "downloadUrl": "https://www.npmjs.com/package/preflight-dev-mcp",
         "publisher": {"@id": SITE + "/#org"},
         "offers": [
-            {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "All 37 code checks with fixes, offline terminal scan, listing check and rejection explanations."},
+            {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "All 39 code checks with fixes, offline terminal scan, listing check and rejection explanations."},
             {"@type": "Offer", "name": "Ship Pass", "price": "29", "priceCurrency": "USD", "description": "One payment for one app. Full readiness report, mock review, review packet, privacy form drafts and rejection replies."},
             {"@type": "Offer", "name": "Pro", "price": "12", "priceCurrency": "USD", "description": "Per month, or $99 a year. The Ship Pass tools for every app, plus read-only App Store Connect and Google Play sync. Store sync is free during launch until 31 January 2027."},
         ],
@@ -196,16 +196,16 @@ def install_box(prefix="i"):
 
 # ---------------------------------------------------------------- home
 GROUPS = [
-    ("Builds and uploads", ["ios-sdk-26", "android-target-sdk", "android-16kb", "privacy-manifest", "export-compliance", "ipad-review"]),
+    ("Builds and uploads", ["ios-sdk-26", "android-target-sdk", "android-16kb", "android-r8-off", "privacy-manifest", "export-compliance", "ipad-review"]),
     ("Privacy and data", ["ios-purpose-strings", "privacy-policy-link", "ai-data-consent", "tracking-att", "android-ad-id", "data-safety-sdks", "location-always", "health-data"]),
     ("Purchases and paywalls", ["subscription-disclosures", "paywall-price", "paywall-no-exit", "restore-purchases", "external-payments", "hardcoded-unlock", "revenuecat-keys", "crypto-regulated"]),
     ("Accounts and reviewer access", ["account-deletion", "sign-in-with-apple", "review-demo-account", "login-first"]),
-    ("Permissions", ["permission-timing", "permission-denied-path", "android-sensitive-permissions"]),
+    ("Permissions", ["permission-timing", "permission-denied-path", "android-sensitive-permissions", "android-contacts"]),
     ("Completeness and content", ["placeholder-content", "app-name", "dev-urls", "web-wrapper", "ugc-moderation"]),
     ("Security", ["exposed-secrets", "ios-ats", "android-cleartext"]),
 ]
 SHORT = {  # plain names for the checks list
-    "ios-sdk-26": "iOS 26 SDK requirement", "android-target-sdk": "Target API level 36", "android-16kb": "16 KB memory pages",
+    "ios-sdk-26": "iOS 26 SDK requirement", "android-target-sdk": "Target API level 36", "android-16kb": "16 KB memory pages", "android-r8-off": "Code optimization (R8)",
     "privacy-manifest": "Privacy manifests (ITMS-91053)", "export-compliance": "Encryption declaration", "ipad-review": "iPad review",
     "ios-purpose-strings": "Permission purpose strings", "privacy-policy-link": "Privacy policy link", "ai-data-consent": "Consent before sending data to AI",
     "tracking-att": "App Tracking Transparency", "android-ad-id": "Advertising ID declaration", "data-safety-sdks": "SDKs for the Data safety form",
@@ -214,27 +214,27 @@ SHORT = {  # plain names for the checks list
     "restore-purchases": "Restore Purchases", "external-payments": "Links to pay outside the store", "hardcoded-unlock": "Premium unlocked in code",
     "revenuecat-keys": "RevenueCat key per store", "crypto-regulated": "Crypto rules",
     "account-deletion": "In-app account deletion", "sign-in-with-apple": "Sign in with Apple", "review-demo-account": "Demo account for reviewers", "login-first": "Sign-in before any content",
-    "permission-timing": "Asking at the right moment", "permission-denied-path": "What happens after “Don’t Allow”", "android-sensitive-permissions": "Sensitive Android permissions",
+    "permission-timing": "Asking at the right moment", "permission-denied-path": "What happens after “Don’t Allow”", "android-sensitive-permissions": "Sensitive Android permissions", "android-contacts": "Contacts access on Android 17",
     "placeholder-content": "Placeholder text", "app-name": "Placeholder app name", "dev-urls": "Dev server addresses", "web-wrapper": "Website wrappers", "ugc-moderation": "Reporting and blocking for user content",
     "exposed-secrets": "Secret keys in the app", "ios-ats": "App Transport Security", "android-cleartext": "Plain HTTP traffic",
 }
 PLAT_LABEL = {"ios": "iOS", "android": "Android", "both": "Both"}
-assert sum(len(x[1]) for x in GROUPS) == len(PLAT) == 37 and set(SHORT) == set(PLAT)
+assert sum(len(x[1]) for x in GROUPS) == len(PLAT) == 39 and set(SHORT) == set(PLAT)
 
-OSS = [  # scan of 19 December 2026, rules 2026-12-19.1
+OSS = [  # scan of 19 December 2026, rules 2026-12-19.2
     ("Bluesky", "bluesky-social/social-app", "rv", "Review 1", "rv", "Review 1", "Placeholder text in one screen"),
     ("Expensify", "Expensify/App", "rv", "Review 2", "rv", "Review 4", "Sensitive Android permissions, background location, a permission with no “denied” path"),
-    ("Mattermost", "mattermost/mattermost-mobile", "rv", "Review 1", "rv", "Review 2", "Plain HTTP allowed on both platforms, a sensitive permission"),
+    ("Mattermost", "mattermost/mattermost-mobile", "rv", "Review 1", "rv", "Review 3", "Plain HTTP allowed on both platforms, a sensitive permission, release code not optimized"),
     ("Artsy", "artsy/eigen", "rv", "Review 3", "rv", "Review 2", "Placeholder text, a tracking SDK with no ATT prompt in code"),
-    ("Rainbow", "rainbow-me/rainbow", "rv", "Review 1", "rv", "Review 1", "A sensitive permission, a tracking SDK with no ATT prompt in code"),
+    ("Rainbow", "rainbow-me/rainbow", "rv", "Review 1", "rv", "Review 2", "A sensitive permission, release code not optimized, a tracking SDK with no ATT prompt in code"),
     ("Rocket.Chat", "RocketChat/Rocket.Chat.ReactNative", "rv", "Review 1", "rv", "Review 1", "A permission with no “denied” path"),
-    ("BlueWallet", "BlueWallet/BlueWallet", "ok", "Ready", "rv", "Review 2", "Plain HTTP allowed, a sensitive permission"),
-    ("MetaMask", "MetaMask/metamask-mobile", "rv", "Review 2", "rv", "Review 2", "A sensitive permission, placeholder text, a tracking SDK with no ATT prompt in code"),
+    ("BlueWallet", "BlueWallet/BlueWallet", "ok", "Ready", "rv", "Review 3", "Plain HTTP allowed, a sensitive permission, release code not optimized"),
+    ("MetaMask", "MetaMask/metamask-mobile", "rv", "Review 2", "rv", "Review 3", "A sensitive permission, placeholder text, code optimization step skipped, a tracking SDK with no ATT prompt in code"),
     ("Uniswap", "Uniswap/interface", "rv", "Review 1", "ok", "Ready", "A tracking SDK with no ATT prompt in code"),
-    ("IO", "pagopa/io-app", "rv", "Review 1", "rv", "Review 2", "A sensitive permission, sign-in before any content"),
-    ("Joplin", "laurent22/joplin", "rv", "Review 1", "rv", "Review 1", "A permission with no “denied” path"),
-    ("Obytes template", "obytes/react-native-template-obytes", "ok", "Ready", "ok", "Ready", "Nothing flagged"),
-    ("Standard Notes", "standardnotes/app", "fx", "Fix 1", "rv", "Review 1", "No Restore Purchases found in the mobile code"),
+    ("IO", "pagopa/io-app", "rv", "Review 1", "rv", "Review 3", "A sensitive permission, sign-in before any content, release code not optimized"),
+    ("Joplin", "laurent22/joplin", "rv", "Review 1", "rv", "Review 2", "A permission with no “denied” path, release code not optimized"),
+    ("Obytes template", "obytes/react-native-template-obytes", "ok", "Ready", "rv", "Review 1", "Release code not optimized (the Expo default)"),
+    ("Standard Notes", "standardnotes/app", "fx", "Fix 1", "rv", "Review 2", "No Restore Purchases found in the mobile code, release code not optimized"),
     ("Zulip (legacy app)", "zulip/zulip-mobile", "fx", "Fix 1", "fx", "Fix 2", "Older SDKs: iOS 26 SDK, target API 36, 16 KB pages"),
     ("Showtime", "showtime-xyz/showtime-frontend", "fx", "Fix 2", "fx", "Fix 2", "Older SDKs, a missing purpose string, placeholder text"),
 ]
@@ -242,7 +242,7 @@ OSS = [  # scan of 19 December 2026, rules 2026-12-19.1
 from home_part import home_body, HOME_FAQ
 
 HOME_TITLE = "App Store & Google Play Rejection Checks | PreflightPass"
-HOME_DESC = "Find App Store and Google Play rejection risks in your Expo or React Native app before you submit. 37 free checks that work offline, with nothing uploaded."
+HOME_DESC = "Find App Store and Google Play rejection risks in your Expo or React Native app before you submit. 39 free checks that work offline, with nothing uploaded."
 HOME_SCHEMA = [ld_org(), ld_website(), ld_software(), ld_faq(HOME_FAQ)]
 
 def home():
@@ -348,7 +348,7 @@ def pillar_page(p):
 <div class="article">
   <article class="prose">{body_html}</article>
   <aside class="rail">
-    {rail_install("Catch these before you submit", "PreflightPass runs 37 checks on your Expo or React Native project locally, free. A Ship Pass adds the review notes your reviewer needs.")}
+    {rail_install("Catch these before you submit", "PreflightPass runs 39 checks on your Expo or React Native project locally, free. A Ship Pass adds the review notes your reviewer needs.")}
     <nav class="rail-box hud" aria-label="On this page"><h2>On this page</h2><ul class="rail-list">{toc_html(md)}<li><a href="#faq">Frequently asked questions</a></li></ul></nav>
     <nav class="rail-box hud" aria-label="Related guides"><h2>Related guides</h2><ul class="rail-list">{rel_html}</ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
     <nav class="rail-box hud" aria-label="More rejections"><h2>More rejection guides</h2><ul class="rail-list">{other_pillars(p["slug"])}</ul></nav>
@@ -398,7 +398,7 @@ def llms_txt():
         "",
         "> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.",
         "",
-        "PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. Free: 37 code checks (each citing its guideline and verified date), a store listing check and rejection explanations. Ship Pass ($29 once, one app): full readiness report, mock review, privacy form drafts, review packet and rejection reply drafts. Pro ($12 a month or $99 a year): those tools for every app, plus store sync with read-only App Store Connect and Google Play keys. Store sync is free for everyone until 31 January 2027.",
+        "PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. Free: 39 code checks (each citing its guideline and verified date), a store listing check and rejection explanations. Ship Pass ($29 once, one app): full readiness report, mock review, privacy form drafts, review packet and rejection reply drafts. Pro ($12 a month or $99 a year): those tools for every app, plus store sync with read-only App Store Connect and Google Play keys. Store sync is free for everyone until 31 January 2027.",
         "",
         "Install: `claude mcp add preflight -- npx -y preflight-dev-mcp` (npm: preflight-dev-mcp).",
         "",

@@ -85,7 +85,7 @@ Replace the details with your own. If you use location in the background, you al
 
 ## How PreflightPass helps
 
-The free PreflightPass scan lists restricted Android permissions in your `app.json` and `AndroidManifest.xml`, such as call log and background location, and checks your target API level. It doesn't yet flag `READ_CONTACTS` or fine location against the new Android 17 rules, so use the steps above for those. Run it with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+The free PreflightPass scan lists restricted Android permissions in your `app.json` and `AndroidManifest.xml`, such as call log and background location, and checks your target API level. It also tells you if your app declares `READ_CONTACTS`, including when `expo-contacts` adds it for you, and whether your code reads the address book or only opens a picker. It doesn't yet check fine location against the new Android 17 rules, so use the steps above for that. Run it with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
 
 ## Official sources
 

@@ -2,7 +2,7 @@
 
 > PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.
 
-PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. Free: 37 code checks (each citing its guideline and verified date), a store listing check and rejection explanations. Ship Pass ($29 once, one app): full readiness report, mock review, privacy form drafts, review packet and rejection reply drafts. Pro ($12 a month or $99 a year): those tools for every app, plus store sync with read-only App Store Connect and Google Play keys. Store sync is free for everyone until 31 January 2027.
+PreflightPass runs on the developer's machine in Claude Code, Cursor, Codex or Gemini CLI. Free: 39 code checks (each citing its guideline and verified date), a store listing check and rejection explanations. Ship Pass ($29 once, one app): full readiness report, mock review, privacy form drafts, review packet and rejection reply drafts. Pro ($12 a month or $99 a year): those tools for every app, plus store sync with read-only App Store Connect and Google Play keys. Store sync is free for everyone until 31 January 2027.
 
 Install: `claude mcp add preflight -- npx -y preflight-dev-mcp` (npm: preflight-dev-mcp).
 

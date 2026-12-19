@@ -96,7 +96,7 @@ Google says that going over the memory limits or missing the code requirement ma
 
 ## How PreflightPass helps
 
-PreflightPass doesn't check this rule yet: DEX percentages and memory come from Play Console. It covers the other Google Play build requirements, including [target API level](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size), which are due around the same time. Run the free scan with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
+The free PreflightPass scan tells you if R8 is off in your release builds, in Expo config or Gradle. When R8 is on, it looks for settings that cancel part of it: the older `proguard-android.txt` file, `-dontoptimize`, `-dontobfuscate` and `-dontshrink`. It can't measure your DEX size, percentages or memory, which come from Play Console, and it doesn't know which ProGuard file your Expo SDK's template uses. It also covers [target API level](/guides/google-play-target-api-level) and [16 KB page size](/guides/google-play-16-kb-page-size), which are due around the same time. Run it with `npx preflight-dev-mcp scan`. For the other dates, see [every 2027 deadline](/guides/app-store-google-play-2027-deadlines).
 
 ## Official sources
 

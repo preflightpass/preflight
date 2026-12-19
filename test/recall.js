@@ -71,6 +71,26 @@ for (const [id, mutate] of Object.entries(CASES)) {
   const ok = got.has(id) && (!base.has(id) || JSON.stringify(gotF.filter((f) => f.rule === id)) !== JSON.stringify(baseF.filter((f) => f.rule === id)));
   if (ok) pass++; else fails.push(`${id}: ${base.has(id) ? "fires on the clean app" : "did not fire"}`);
 }
+// False alarms found on real apps: these must stay quiet.
+const faceId = (d, text) => { dep(d, "expo-local-authentication"); expo(d, (e) => { (e.ios.infoPlist ||= {}).NSFaceIDUsageDescription = text; }); };
+const QUIET = {
+  "apostrophe in a purpose string": ["ios-purpose-strings", (d) => faceId(d, "You'll use Face ID to unlock your saved outfits without typing a password.")],
+  "escaped apostrophe in app.config": ["ios-purpose-strings", (d) => { dep(d, "expo-local-authentication"); const e = JSON.parse(fs.readFileSync(path.join(d, "app.json"), "utf8")).expo; const s = JSON.stringify(e).replace(/}$/, ""); fs.rmSync(path.join(d, "app.json")); write(d, "app.config.js", `export default { expo: ${s}, extra: { infoPlist: { NSFaceIDUsageDescription: 'You\\'ll use Face ID to unlock your saved outfits without typing a password.' } } } };`); }],
+  "isSubscribed as a listener flag": ["hardcoded-unlock", (d) => write(d, "src/listen.ts", `// purchase events\nexport function listen(bus) {\n  let isSubscribed = true;\n  return () => { isSubscribed = false; bus.unsubscribe(); };\n}`)],
+};
+for (const [name, [id, mutate]] of Object.entries(QUIET)) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-quiet-"));
+  fs.cpSync(GOOD, d, { recursive: true }); fs.rmSync(path.join(d, ".preflight"), { recursive: true, force: true });
+  mutate(d);
+  const hit = scan(d, { remember: false }).findings.find((f) => f.rule === id);
+  fs.rmSync(d, { recursive: true, force: true });
+  if (hit) fails.push(`${name}: false alarm (${hit.message})`);
+}
+// A short text must still be caught.
+{ const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-vague-")); fs.cpSync(GOOD, d, { recursive: true }); faceId(d, "You'll need it.");
+  if (!scan(d, { remember: false }).findings.some((f) => f.rule === "ios-purpose-strings" && /You'll need it/.test(f.message))) fails.push("vague purpose string with an apostrophe was missed");
+  fs.rmSync(d, { recursive: true, force: true }); }
+console.log(`FALSE ALARMS: ${Object.keys(QUIET).length} known cases checked`);
 console.log(`RECALL: ${pass}/${Object.keys(CASES).length} rules caught their planted problem`);
 if (missingCases.length) console.log("No recall case for:", missingCases.join(", "));
 if (fails.length) { console.log("FAILED:\n- " + fails.join("\n- ")); process.exitCode = 1; }

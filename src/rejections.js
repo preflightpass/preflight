@@ -149,7 +149,8 @@ export const GUIDELINES = [
   },
 ];
 
-export function explain(text, { previous = [] } = {}) {
+// reply: false leaves out the reply advice and draft (Ship Pass and Pro).
+export function explain(text, { previous = [], reply = true } = {}) {
   const hits = GUIDELINES.filter((g) => g.match.test(text));
   // More specific entries win over generic ones.
   let matched = hits;
@@ -167,7 +168,7 @@ export function explain(text, { previous = [] } = {}) {
     lines.push(`What it usually means: ${g.means}`);
     lines.push("Check:");
     g.check.forEach((c) => lines.push(`- ${c}`));
-    lines.push(`How to reply: ${g.reply}`);
+    if (reply) lines.push(`How to reply: ${g.reply}`);
     lines.push(`Resubmit: ${g.resubmit}`);
     lines.push("");
   });
@@ -179,6 +180,8 @@ export function explain(text, { previous = [] } = {}) {
     lines.push(`Note: ${newOnes.map((g) => g.id).join(", ")} wasn't cited in earlier rounds. Point that out politely in your reply and ask which change triggered it.`);
     lines.push("");
   }
+
+  if (!reply) return { text: lines.join("\n").trimEnd(), ids: matched.map((g) => g.id) };
 
   // Reply skeleton: quote each reviewer sentence, then what changed.
   const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 30 && !/^(dear|hello|hi|best regards|thank you|guideline\s+\d)/i.test(s)).slice(0, 6);

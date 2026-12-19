@@ -2,6 +2,14 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+// These tests use every tool, so run as a Pro user in a throwaway home folder.
+process.env.HOME = fs.mkdtempSync(path.join(os.tmpdir(), "pfp-run-"));
+fs.mkdirSync(path.join(process.env.HOME, ".preflightpass"));
+const today = new Date().toISOString();
+fs.writeFileSync(path.join(process.env.HOME, ".preflightpass", "license.json"), JSON.stringify({ key: "PFP-TEST", status: "active", checked_at: today, last_ok: today }));
 
 const app = process.argv[2] || new URL("./fixtures/bad-app", import.meta.url).pathname;
 fs.rmSync(`${app}/.preflight`, { recursive: true, force: true });

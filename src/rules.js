@@ -13,7 +13,7 @@ import { manifestCheck } from "./privacy.js";
 export const appMap = (p) => (p._appmap ||= buildAppMap(p));
 
 const DEMO_FILES = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
-export const RULES_VERSION = "2026-12-15.8";
+export const RULES_VERSION = "2026-12-19.1";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
@@ -39,10 +39,12 @@ function permissionTexts(p) {
     let m; while ((m = re.exec(p.infoPlist.text))) add(m[1], m[2].trim(), p.infoPlist.file);
   }
   const cfg = p.appConfigText || ""; let m;
-  const re1 = /["']?(NS\w+UsageDescription)["']?\s*:\s*["'`]([^"'`]*)["'`]/g;
-  while ((m = re1.exec(cfg))) add(m[1], m[2].trim(), p.appConfigFile);
-  const re2 = /["']?(\w+Permission)["']?\s*:\s*["'`]([^"'`]*)["'`]/g;
-  while ((m = re2.exec(cfg))) add(`plugin:${m[1]}`, m[2].trim(), p.appConfigFile);
+  // Read to the matching quote, so an apostrophe ("You'll use...") doesn't cut the text short.
+  const clean = (t) => t.replace(/\\n/g, " ").replace(/\\(.)/g, "$1").trim();
+  const re1 = /["']?(NS\w+UsageDescription)["']?\s*:\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2/g;
+  while ((m = re1.exec(cfg))) add(m[1], clean(m[3]), p.appConfigFile);
+  const re2 = /["']?(\w+Permission)["']?\s*:\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2/g;
+  while ((m = re2.exec(cfg))) add(`plugin:${m[1]}`, clean(m[3]), p.appConfigFile);
   return found;
 }
 
@@ -202,6 +204,8 @@ export const RULES = [
         // "isSubscribed" also means a socket or event subscription: only count it in purchase code.
         const text = lines.join("\n");
         if (/isSubscribed/i.test(h.text) && !/purchase|entitlement|revenuecat|paywall|premium|in-?app|storekit|billing/i.test(text)) return false;
+        // A local flag that a listener or effect cleanup sets back to false is not an unlock.
+        if (/\blet\s+isSubscribed/.test(h.text) && /\bisSubscribed\s*=\s*false\b/.test(text)) return false;
         return true;
       });
       const todos = grep(p, /TODO.*(storekit|revenuecat|purchase|paywall|iap)/i, { limit: 3 });

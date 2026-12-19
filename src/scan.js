@@ -54,10 +54,10 @@ export function scan(root, { platform = "auto", only = null, remember = true } =
   const skipped = [];
 
   const watch = readWatch(project.root);
+  const wantIos = platform === "ios" || platform === "both" || (platform === "auto" && profile.ios);
+  const wantAndroid = platform === "android" || platform === "both" || (platform === "auto" && profile.android);
   for (const rule of RULES) {
     if (only && !only.includes(rule.id)) continue;
-    const wantIos = platform === "ios" || platform === "both" || (platform === "auto" && profile.ios);
-    const wantAndroid = platform === "android" || platform === "both" || (platform === "auto" && profile.android);
     if ((rule.platform === "ios" && !wantIos) || (rule.platform === "android" && !wantAndroid)) { skipped.push(rule.id); continue; }
     let results = [];
     try { results = rule.run(project, profile) || []; } catch (e) {
@@ -88,7 +88,7 @@ export function scan(root, { platform = "auto", only = null, remember = true } =
     }
     if (remember) writeMem(project.root, "last-scan.json", { date: new Date().toISOString(), rulesVersion: RULES_VERSION, keys: now });
   }
-  return { project, profile, findings, ignored, skipped, changes, verdict: verdict(profile, findings) };
+  return { project, profile, findings, ignored, skipped, changes, verdict: verdict({ ios: wantIos, android: wantAndroid }, findings) };
 }
 
 // A blocker the code proves (high/medium confidence) must be fixed. A low-confidence blocker
@@ -100,9 +100,10 @@ function bucket(f) {
   return "check";
 }
 
-function verdict(profile, findings) {
+// Only the stores that were checked get a verdict.
+function verdict(checked, findings) {
   const per = {};
-  for (const [store, on, plat] of [["App Store", profile.ios, "ios"], ["Google Play", profile.android, "android"]]) {
+  for (const [store, on, plat] of [["App Store", checked.ios, "ios"], ["Google Play", checked.android, "android"]]) {
     if (!on) continue;
     const mine = findings.filter((f) => f.platform === "both" || f.platform === plat);
     const fix = mine.filter((f) => bucket(f) === "fix").length;
@@ -114,7 +115,7 @@ function verdict(profile, findings) {
 
 const CONF = { high: "sure", medium: "likely", low: "possible" };
 
-export function formatReport(res) {
+export function formatReport(res, { next = null } = {}) {
   const { project, profile, findings, ignored, verdict: v } = res;
   const L = [];
   L.push("# PreflightPass report");
@@ -156,14 +157,15 @@ export function formatReport(res) {
       L.push("");
     }
   }
-  if (!findings.length) L.push("No issues found by the code checks. Run review_packet next: the reviewer's first minute and your store settings still matter.", "");
+  if (!findings.length) L.push("No issues found by the code checks. Run mock_review or review_packet next (Ship Pass or Pro): the reviewer's first minute and your store settings still matter.", "");
   if (ignored.length) {
     L.push(`## Ignored by you (${ignored.length})`);
     ignored.forEach((f) => L.push(`- ${f.title} (${f.rule}): ${f.ignoredBecause}`));
     L.push("");
   }
   L.push("---");
-  L.push("Next: run mock_review for a full reviewer-style judgement, privacy_forms for App Privacy and Data safety drafts, and verify_fix after each fix.");
+  if (next) { L.push(next); return L.join("\n"); }
+  L.push("Next: run verify_fix after each fix and check_listing for the store text (both free). With a Ship Pass or Pro: mock_review for a full reviewer-style judgement, privacy_forms for App Privacy and Data safety drafts, review_packet for the reviewer's notes.");
   L.push("To mark a finding as fine for this app, use ignore_finding with the rule id and your reason, or add a comment `preflight-ignore: <rule-id>` in the code. PreflightPass can't see App Store Connect or Play Console settings; review_packet lists those checks.");
   return L.join("\n");
 }

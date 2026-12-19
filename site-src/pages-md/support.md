@@ -26,4 +26,4 @@ Each finding says when it's safe to ignore. If that applies to your app, tell yo
 
 ## Connect your stores
 
-Follow the [step-by-step guide](/guides/connect-app-store-connect-and-google-play) to create the keys.
+Run `npx -y preflight-dev-mcp connect` in a terminal and follow the steps. The [setup guide](/guides/connect-app-store-connect-and-google-play) explains each one, with fixes for common errors.

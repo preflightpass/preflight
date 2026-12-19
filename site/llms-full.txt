@@ -858,19 +858,33 @@ PreflightPass checks your code without any accounts, so connecting your stores i
 - You never type your Apple ID or Google password into PreflightPass or a chat.
 - Give Claude the key's file path. Never paste the file's contents into a chat.
 
-## The quick way
+## Quick setup (recommended)
 
-Run this in your own terminal, in your app's folder:
+Open a terminal in your app's folder and run:
 
 ```
 npx -y preflight-dev-mcp connect
 ```
 
-It opens the right pages, picks up the key files from your Downloads folder, moves them somewhere private and tests them. For Google Play, it gives you one command to paste into Google's browser terminal, which replaces steps 1 to 4 and 6 below. For one store only, add `apple` or `google` to the end.
+It asks which store you want to connect and takes you through it. To go straight to one store, add `apple` or `google` to the end.
 
-Prefer to do it by hand, or on a computer where the command can't run? Follow the steps below.
+### Google Play
 
-## Google Play (about 10 minutes)
+1. The command opens Google's browser terminal and shows you one line to paste there. Paste it, press Enter and choose a project.
+2. Click **Download** when Google offers the key file. PreflightPass finds it in your Downloads folder, moves it to `~/.preflightpass` and tests it.
+3. In Play Console, go to **Users and permissions → Invite new users** and paste the email the command shows you. Add your app with **View app information (read-only)** only, then send the invite.
+
+The line you paste turns on the Google Play Android Developer API and makes a separate account called `preflightpass-readonly`. It gives that account no access to your Google Cloud project.
+
+### App Store Connect
+
+1. The command opens the API keys page. Click **Generate API Key**, give it any name and choose **Developer** access.
+2. Click **Download**. PreflightPass finds the file, moves it to `~/.preflightpass` and reads the Key ID from its name.
+3. Copy the **Issuer ID** from above the list of keys and paste it into the terminal.
+
+When it says you're connected, tell your AI agent "Sync my stores" in your app's folder. If you'd rather do each step yourself, use the manual steps below.
+
+## Google Play by hand (about 10 minutes)
 
 Google Play uses a **service account**: a robot user that you invite to Play Console with read-only access.
 
@@ -921,7 +935,7 @@ Sync my stores
 Is my app ready for Google Play?
 ```
 
-## App Store Connect (about 5 minutes)
+## App Store Connect by hand (about 5 minutes)
 
 Apple uses an **API key**: a `.p8` file with a Key ID.
 
@@ -959,10 +973,11 @@ The listing is checked against the store rules and against your code, and readin
 | --- | --- |
 | Google: "The caller does not have permission" | Check the service account was invited with access to this app. New service accounts can take up to 24 hours to start working. If it still fails after a day, also tick **View app information and download bulk reports (read-only)** under Account permissions. |
 | Google: "Google Cloud Project already in use by another Developer account" | That project is used by a different Play developer account. Create the service account in a project only this Play account uses. |
-| Google: "API has not been used in project" | Enable the Google Play Android Developer API (step 2) and wait a few minutes. |
-| Google: key creation is disabled | See the note under step 4. |
+| Google: "API has not been used in project" | Enable the Google Play Android Developer API (step 2 of the manual steps) and wait a few minutes. |
+| Google: key creation is disabled | See the note under step 4 of the manual steps. |
 | Apple: 401 | Check the Key ID and Issuer ID. Leave the Issuer ID out only for an individual key. Revoked keys also fail. |
 | Apple: 403 | The key's role can't read this. Use Developer or higher. |
+| The command keeps waiting after the download | If your Mac asks whether the terminal can use your Downloads folder, click Allow. If the file was saved somewhere else, type its path and press Enter. |
 | "No file at …" | The path is wrong. Check it with `ls ~/.preflightpass`. |
 
 To disconnect, delete `~/.preflightpass/stores.json`, then revoke the key in App Store Connect or remove the service account in Play Console. Nothing in your stores changes either way.

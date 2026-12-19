@@ -70,7 +70,7 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
         ("drawer", "Review packet", "Notes, demo account checklist and a recording script for App Review."),
         ("vault", "Privacy forms", "App Privacy and Data safety drafts from the SDKs and code in your app."),
         ("query", "Rejection replies", "Paste a rejection and get the meaning, the fix and a reply to send."),
-        ("dish", "Store sync", 'Pro only. Reads your listing and console settings with your own keys, and never changes them. <a href="/guides/connect-app-store-connect-and-google-play">How to connect</a>'),
+        ("dish", "Store sync", 'Pro only. Reads your listing and console settings with your own keys, and never changes them. One command sets it up. <a href="/guides/connect-app-store-connect-and-google-play">How to connect</a>'),
     ]
     capsh = "".join(f'<div class="cap card">{fig(f, "")}<h3>{h}</h3><p>{p}</p></div>' for f, h, p in caps)
     promises = [

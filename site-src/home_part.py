@@ -155,19 +155,18 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
     <div class="loop-stage"></div>
     <div class="wrap loop-foot">
       <ol class="loop-steps">
-        <li data-at="0" class="on"><b>Day 1.</b> The build is done. You submit it to the App Store.</li>
-        <li data-at="0.06"><b>In Review.</b> A reviewer opens the app and goes looking for problems.</li>
-        <li data-at="0.124"><b>Rejected.</b> Guideline 3.1.2(c): the paywall has no link to the Terms of Use.</li>
-        <li data-at="0.17"><b>Fix it, resubmit, wait.</b> Then it’s Google Play’s turn.</li>
-        <li data-at="0.324"><b>Rejected again.</b> Google Play wants a way to delete the account from inside the app.</li>
-        <li data-at="0.37"><b>Back to the App Store.</b> Another build, another wait.</li>
-        <li data-at="0.524"><b>And again.</b> Guideline 2.1: App Review couldn’t sign in without a demo account.</li>
-        <li data-at="0.6"><b>Rewind.</b> Same app. This time PreflightPass checks it on your machine first.</li>
-        <li data-at="0.66"><b>Three findings, fixed before upload.</b> The Terms link, account deletion, and review notes with a demo account.</li>
-        <li data-at="0.78"><b>Submitted to both stores.</b> The reviewer gets the notes and the demo account up front.</li>
-        <li data-at="0.94"><b>Approved.</b> Out of the loop. <span class="loop-fine">An example timeline, not a promise: review is still up to Apple and Google.</span></li>
+        <li class="on"><b>Day 1.</b> The build is done. You submit it to the App Store.</li>
+        <li><b>In Review.</b> A reviewer opens the app and goes looking for problems.</li>
+        <li><b>Rejected.</b> Guideline 3.1.2(c): the paywall has no link to the Terms of Use.</li>
+        <li><b>Rejected again.</b> You fix it and try Google Play, which wants a way to delete the account inside the app.</li>
+        <li><b>And again.</b> Back to the App Store. Guideline 2.1: App Review couldn’t sign in without a demo account.</li>
+        <li><b>Rewind.</b> Same app. This time PreflightPass scans it on your machine first and finds all three.</li>
+        <li><b>Fixed before upload.</b> The Terms link, account deletion, and review notes with a demo account.</li>
+        <li><b>Submitted to both stores.</b> The reviewer gets the notes and the demo account up front.</li>
+        <li><b>Approved.</b> Out of the loop. <span class="loop-fine">An example timeline, not a promise: review is still up to Apple and Google.</span></li>
       </ol>
       <div class="loop-bar" aria-hidden="true"><i></i></div>
+      <button class="loop-next" type="button"><span>Scroll to continue</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
 </section>

@@ -1,4 +1,5 @@
-// The review loop: a scroll-driven story on the home page, drawn as isometric hairlines in SVG.
+// The review loop: a story in nine steps on the home page, drawn as isometric hairlines in SVG.
+// Scrolling picks the step; the step then plays by itself and waits there for the next scroll.
 // An app goes round build, submit, review, rejected, fix, three times across both stores.
 // Then the same app is checked on the developer's machine first and leaves the loop approved.
 // Without JS the steps are a plain list; with reduced motion the final frame is shown, not animated.
@@ -142,7 +143,9 @@
 
   // ---------- HUD ----------
   const M = {}; root.querySelectorAll("[data-m]").forEach((n) => (M[n.dataset.m] = n));
-  const steps = [...root.querySelectorAll(".loop-steps li")].map((li) => [parseFloat(li.dataset.at), li]);
+  const steps = [...root.querySelectorAll(".loop-steps li")];
+  // Where each step ends on the story's timeline (0 to 1) and how long it takes to play, in ms.
+  const PLAY = [[0.055, 900], [0.118, 1000], [0.155, 700], [0.355, 2100], [0.555, 1900], [0.712, 1900], [0.765, 900], [0.872, 1400], [1, 1500]];
   const bar = root.querySelector(".loop-bar i");
   const shown = {};
   const set = (k, v) => { if (M[k] && shown[k] !== v) { shown[k] = v; M[k].textContent = v; } };
@@ -153,7 +156,7 @@
   const pw = (k, t) => { for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const [a, fa] = k[i - 1], [b, fb] = k[i]; return fa + (fb - fa) * ease((t - a) / (b - a)); } return k[k.length - 1][1]; };
   const placeStamp = (s, a, o) => { s.g.setAttribute("opacity", o.toFixed(3)); s.g.setAttribute("transform", `translate(${CX + s.dx} ${CY + s.dy}) rotate(${s.rot}) scale(${(1.45 - 0.45 * a).toFixed(3)})`); };
 
-  function render(p) {
+  function render(p, ms = 0) {
     let pos, bad = 0, good = 0, beamC = "", beamO = 0, scanZ = 0.5;
     const fade = p < 0.6 ? 1 : 1 - span(p, 0.6, 0.64);
     gTrails.setAttribute("opacity", fade.toFixed(3));
@@ -164,7 +167,7 @@
       const ph = t < 0.2 ? 0 : t < 0.3 ? 1 : t < 0.6 ? 2 : t < 0.85 ? 3 : 4;
       set("status", L.st[ph]); set("store", L.store); set("day", "Day " + Math.round(L.days[0] + (L.days[1] - L.days[0]) * t)); set("rej", String(li + (t >= 0.62 ? 1 : 0)));
       water.textContent = L.store; gateLbl.textContent = L.gate; crateLbl.textContent = "UPLOAD  " + L.file;
-      if (ph === 2) { beamC = "amber"; beamO = 0.16; scanZ = 0.5 + 0.45 * Math.sin(((t - 0.3) / 0.3) * Math.PI * 4); }
+      if (ph === 2) { beamC = "amber"; beamO = 0.16; scanZ = 0.5 + 0.45 * Math.sin(ms / 260); }
       if (t >= 0.6 && t < 0.78) { beamC = "red"; beamO = 0.22 * (1 - span(t, 0.6, 0.78)); }
       bad = t >= 0.62 && t < 0.88;
       cls(gTray, "hot", t >= 0.62 && t < 0.86);
@@ -178,24 +181,23 @@
       water.textContent = "Both stores"; gateLbl.textContent = "STORE REVIEW"; crateLbl.textContent = "UPLOAD  app.ipa · app.aab";
       set("store", "Both stores"); set("rej", "0"); set("day", p >= 0.94 ? "Day 2" : "Day 1");
       // scan on your machine
-      const s = span(p, 0.64, 0.77);
-      cls(gLap, "scanning", p > 0.64 && p < 0.79);
-      rings.forEach((r, i) => { const fr = (s * 3 + i / 3) % 1, R = 40 + fr * 110, on = p > 0.64 && p < 0.78;
+      cls(gLap, "scanning", p > 0.64 && p < 0.75);
+      rings.forEach((r, i) => { const fr = (ms / 1500 + i / 3) % 1, R = 40 + fr * 110, on = p > 0.64 && p < 0.75;
         r.setAttribute("rx", (R * C * Math.SQRT2).toFixed(1)); r.setAttribute("ry", (R * Math.SQRT1_2).toFixed(1)); r.setAttribute("opacity", on ? ((1 - fr) * 0.8).toFixed(3) : 0); });
       const out = 1 - span(p, 0.775, 0.8);
       chips.forEach((c, i) => {
-        const a = ease(span(p, 0.65 + i * 0.022, 0.68 + i * 0.022));
+        const a = ease(span(p, 0.65 + i * 0.014, 0.68 + i * 0.014));
         const x = 98 + (CX - 98) * a, y = 440 + (CY - 62 + i * 66 - 440) * a;
         c.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.6 + 0.4 * a).toFixed(3)})`);
         c.setAttribute("opacity", (a * out).toFixed(3));
         cls(c, "fixed", p > 0.715 + i * 0.016);
       });
       // submit and review, then out of the loop
-      if (p < 0.78) { pos = ell(0); set("status", p < 0.64 ? "Rewinding" : "Scanning locally"); }
+      if (p < 0.78) { pos = ell(0); set("status", p < 0.64 ? "Rewinding" : p < 0.75 ? "Scanning locally" : "Ready to submit"); }
       else if (p < 0.88) {
         const f = pw([[0.78, 0], [0.815, 0.25], [0.835, 0.25], [0.88, 0.5]], p); pos = ell(f);
         set("status", f < 0.24 ? "Uploading" : f < 0.26 ? "Waiting for Review" : "In Review");
-        if (f > 0.4) { beamC = "green"; beamO = 0.2; scanZ = 0.5 + 0.45 * Math.sin(span(p, 0.84, 0.88) * Math.PI * 2); }
+        if (f > 0.4) { beamC = "green"; beamO = 0.2; scanZ = 0.5 + 0.45 * Math.sin(ms / 260); }
       } else {
         const u = ease(span(p, 0.88, 0.94)); pos = bez(u);
         beamC = "green"; beamO = 0.2 * (1 - u);
@@ -216,19 +218,53 @@
     // on portrait screens a narrower camera follows the app round the loop
     if (narrow) { const vx = Math.max(0, Math.min(W - VW, pos[0] - VW / 2)); svg.setAttribute("viewBox", `${vx.toFixed(1)} 0 ${VW} ${H}`); }
     tok.setAttribute("class", "tok" + (bad ? " bad" : good ? " good" : ""));
-    let on = null; steps.forEach(([at, li]) => { if (p >= at - 1e-6) on = li; });
-    steps.forEach(([, li]) => cls(li, "on", li === on));
-    if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
   }
 
   if (calm) { root.classList.add("calm"); render(1); return; }
   root.classList.add("live");
-  let target = 0, cur = -1, raf = 0;
-  const tick = () => { raf = 0; cur = cur < 0 ? target : cur + (target - cur) * 0.16; if (Math.abs(target - cur) < 0.0004) cur = target; render(cur); if (cur !== target) raf = requestAnimationFrame(tick); };
-  const stage = root.querySelector(".loop-stage");
+  const N = PLAY.length, next = root.querySelector(".loop-next"), stage = root.querySelector(".loop-stage");
+  root.style.setProperty("--steps", N);
+  let step = -1, cur = 0, from = 0, t0 = 0, dur = 1, playing = false, raf = 0, seen = false;
+  const end = (i) => (i < 0 ? 0 : PLAY[i][0]);
+  // Steps that keep moving while they wait: the two reviews and the local scan.
+  const loops = (i) => i === 1 || i === 5 || i === 7;
+
+  function frame(now) {
+    raf = 0;
+    if (playing) {
+      const u = clamp((now - t0) / dur);
+      cur = from + (end(step) - from) * ease(u);
+      if (u >= 1) { playing = false; cur = end(step); }
+    }
+    render(cur, now);
+    const a = end(step - 1), into = step < 0 ? 0 : clamp((cur - a) / (end(step) - a));
+    bar.style.clipPath = `inset(0 ${(100 - ((Math.max(step, 0) + into) / N) * 100).toFixed(2)}% 0 0)`;
+    cls(next, "ready", step >= 0 && !playing && step < N - 1);
+    if (seen && (playing || loops(step))) raf = requestAnimationFrame(frame);
+  }
+  const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  function go(i) {
+    if (i === step) return;
+    const back = i < step;
+    step = i; from = cur; t0 = performance.now(); playing = true;
+    dur = back ? 450 : PLAY[i][1];
+    steps.forEach((li, k) => cls(li, "on", k === Math.max(i, 0)));
+    run();
+  }
   const fit = () => { narrow = stage.clientWidth < stage.clientHeight * 1.25; if (!narrow) svg.setAttribute("viewBox", `0 0 ${W} ${H}`); };
-  const read = () => { const r = root.getBoundingClientRect(), total = root.offsetHeight - innerHeight; target = total > 0 ? clamp(-r.top / total) : 0; if (!raf) raf = requestAnimationFrame(tick); };
+  const room = () => root.offsetHeight - innerHeight;
+  const read = () => {
+    const top = root.getBoundingClientRect().top;
+    // The first step starts once the section fills most of the screen.
+    if (top > innerHeight * 0.35) { if (top > innerHeight && step !== -1) { step = -1; cur = 0; playing = false; steps.forEach((li, k) => cls(li, "on", k === 0)); run(); } return; }
+    go(Math.max(0, Math.min(N - 1, Math.floor((-top / room()) * N))));
+  };
+  next.addEventListener("click", () => {
+    const i = Math.min(N - 1, Math.max(step, 0) + 1);
+    scrollTo({ top: scrollY + root.getBoundingClientRect().top + (room() * (i + 0.3)) / N, behavior: "smooth" });
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) run(); }).observe(root);
   addEventListener("scroll", read, { passive: true });
-  addEventListener("resize", () => { fit(); cur = -1; read(); });
-  fit(); read();
+  addEventListener("resize", () => { fit(); read(); run(); });
+  fit(); render(0); read();
 })();

@@ -351,35 +351,40 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
 /* ---------- the review loop (loop.js) ---------- */
 .loop { padding: 0; position: relative; background: radial-gradient(ellipse 60% 50% at 50% 55%, rgba(255,178,74,.05), transparent 70%); }
 .loop-pin { padding: 88px 0 72px; }
-.loop-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+.loop-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .loop-top h2 { font-size: clamp(28px, 3.2vw, 38px); }
-.loop-meters dd[data-m="status"] { min-width: 172px; }
+.loop-meters dd[data-m="status"] { min-width: 174px; }
+.loop-meters dd[data-m="store"] { min-width: 87px; }
 .loop-top .label { margin-bottom: 14px; }
 .loop-meters { display: none; margin: 0; grid-template-columns: repeat(4, auto); border: 1px solid var(--line); border-radius: 10px; background: rgba(13,14,16,.7); }
-.loop-meters div { padding: 10px 16px; border-left: 1px solid var(--line); min-width: 92px; }
+.loop-meters div { padding: 10px 13px; border-left: 1px solid var(--line); min-width: 74px; }
 .loop-meters div:first-child { border-left: 0; }
 .loop-meters dt { font: 500 10.5px/1 var(--mono); color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
-.loop-meters dd { margin: 7px 0 0; font: 500 14px/1.1 var(--mono); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.loop-meters dd { margin: 7px 0 0; font: 500 13px/1.1 var(--mono); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .loop-stage { display: none; position: relative; min-height: 0; }
 .loop-steps { margin: 28px 0 0; padding-left: 22px; max-width: 720px; }
 .loop-steps li { margin: 8px 0; color: var(--muted); }
 .loop-steps b { color: var(--ink); font-weight: 500; }
 .loop-fine { display: block; margin-top: 6px; font-size: 13px; color: var(--faint); }
-.loop-bar { display: none; }
+.loop-bar, .loop-next { display: none; }
+.motion .loop .loop-next { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 2px auto 0; padding: 0 18px; background: none; border: 0; font: 500 13px/1 var(--mono); color: var(--accent); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+.motion .loop .loop-next.ready { opacity: 1; visibility: visible; }
+.loop-next.ready svg { animation: loop-nudge 1.3s ease-in-out infinite; }
+@keyframes loop-nudge { 50% { transform: translateY(4px); } }
 
 .js .loop-meters { display: grid; }
 .js .loop-stage { display: block; }
 .js:not(.motion) .loop-stage { aspect-ratio: 1200 / 780; max-width: 1000px; margin: 24px auto 0; }
-.motion .loop { height: 720vh; }
-.motion .loop .loop-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 84px 0 22px; overflow: hidden; }
+.motion .loop { height: 550vh; } /* nine steps, half a screen of scroll each */
+.motion .loop .loop-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 84px 0 10px; overflow: hidden; }
 .motion .loop .loop-pin > .wrap { width: 100%; }
 .motion .loop .loop-stage { margin: 8px 0; }
 .motion .loop .loop-foot { position: relative; }
 .motion .loop .loop-steps { list-style: none; padding: 0; margin: 0 auto; max-width: 760px; height: 86px; position: relative; text-align: center; }
 .motion .loop .loop-steps li { position: absolute; inset: 0 0 auto; margin: 0; font-size: 18px; line-height: 1.5; color: var(--body); opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; }
 .motion .loop .loop-steps li.on { opacity: 1; transform: none; }
-.motion .loop .loop-bar { display: block; height: 1px; background: var(--line); margin-top: 10px; }
-.motion .loop .loop-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--bad), var(--accent) 70%, var(--ok)); transform-origin: 0 50%; transform: scaleX(0); }
+.motion .loop .loop-bar { --w: calc(100% / var(--steps, 9)); display: block; height: 3px; background: var(--line); margin-top: 10px; -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--w) - 5px), transparent calc(var(--w) - 5px) var(--w)); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--w) - 5px), transparent calc(var(--w) - 5px) var(--w)); }
+.motion .loop .loop-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--bad), var(--accent) 70%, var(--ok)); clip-path: inset(0 100% 0 0); }
 
 .loop-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .js:not(.motion) .loop-svg { position: static; }
@@ -428,7 +433,7 @@ section { padding: clamp(72px, 11vw, 120px) 0; border-top: 1px solid var(--line)
 .tok.bad polygon { stroke: var(--bad); } .tok.bad .tok-glow { fill: var(--bad); opacity: .3; }
 .tok.good polygon { stroke: var(--ok); } .tok.good .tok-glow { fill: var(--ok); opacity: .3; }
 @media (max-width: 720px) {
-  .motion .loop { height: 560vh; }
+  .motion .loop { height: 500vh; }
   .loop-top { gap: 14px; }
   .loop-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .loop-meters div { min-width: 0; padding: 8px 12px; }

@@ -8,7 +8,7 @@ If you run PreflightPass inside an AI agent such as Claude Code, Cursor, Codex o
 
 ## Store sync
 
-Store sync is optional. When you run it, PreflightPass connects from your machine straight to Apple and Google with your own read-only keys. The key files stay where you put them; only their paths are saved, in `~/.preflightpass`. The listing and settings it reads are saved in your project's `.preflight` folder. None of it comes to us.
+Store sync is optional. When you run it, PreflightPass connects from your machine straight to Apple and Google with your own keys, and only reads. The key files stay where you put them; only their paths are saved, in `~/.preflightpass`. The listing and settings it reads are saved in your project's `.preflight` folder. None of it comes to us.
 
 ## Licence keys
 

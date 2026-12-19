@@ -4,7 +4,7 @@ HOME_FAQ = [
     {"q": "Does it guarantee approval?",
      "a": "No tool can. It catches the patterns behind common rejections and prepares what the reviewer needs, so fewer things are left to chance."},
     {"q": "What leaves my computer?",
-     "a": "PreflightPass uploads nothing during a scan: it reads your project files locally and makes no network calls. If you run it inside an AI agent, the agent reads the report like any other file it works on, under its own privacy terms. Run the scan from your terminal and nothing leaves at all. Store sync, if you turn it on, talks straight to Apple and Google with read-only keys stored on your machine."},
+     "a": "PreflightPass uploads nothing during a scan: it reads your project files locally and makes no network calls. If you run it inside an AI agent, the agent reads the report like any other file it works on, under its own privacy terms. Run the scan from your terminal and nothing leaves at all. Store sync, if you turn it on, talks straight to Apple and Google with your own keys stored on your machine."},
     {"q": "Does it work offline?",
      "a": "Yes. Install it once with npm install -g preflight-dev-mcp, then run preflight-dev-mcp scan in your app's folder with no internet. The npx command needs a connection when it starts, because npm looks the package up. Your AI agent may need internet, and store sync always does."},
     {"q": "My app was built with AI. Does that matter?",
@@ -70,7 +70,7 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
         ("drawer", "Review packet", "Notes, demo account checklist and a recording script for App Review."),
         ("vault", "Privacy forms", "App Privacy and Data safety drafts from the SDKs and code in your app."),
         ("query", "Rejection replies", "Paste a rejection and get the meaning, the fix and a reply to send."),
-        ("dish", "Store sync", 'Pro only. Reads your listing and console settings with read-only keys. <a href="/guides/connect-app-store-connect-and-google-play">How to connect</a>'),
+        ("dish", "Store sync", 'Pro only. Reads your listing and console settings with your own keys, and never changes them. <a href="/guides/connect-app-store-connect-and-google-play">How to connect</a>'),
     ]
     capsh = "".join(f'<div class="cap card">{fig(f, "")}<h3>{h}</h3><p>{p}</p></div>' for f, h, p in caps)
     promises = [

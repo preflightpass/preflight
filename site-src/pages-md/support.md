@@ -26,4 +26,4 @@ Each finding says when it's safe to ignore. If that applies to your app, tell yo
 
 ## Connect your stores
 
-Follow the [step-by-step guide](/guides/connect-app-store-connect-and-google-play) to create read-only keys.
+Follow the [step-by-step guide](/guides/connect-app-store-connect-and-google-play) to create the keys.

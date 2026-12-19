@@ -54,7 +54,7 @@
   "tag": "SETUP \u00b7 STORES",
   "title": "Connect App Store Connect and Google Play to PreflightPass (read-only)",
   "short": "Connect your stores",
-  "desc": "Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.",
+  "desc": "Create the keys PreflightPass uses to read Google Play and App Store Connect, step by step in about 15 minutes, with fixes for common errors.",
   "meta": "Last verified 16 December 2026 \u00b7 Optional: PreflightPass works without it",
   "cta": "Once connected, the readiness report reads your listing and console settings instead of asking.",
   "seoTitle": "Connect App Store Connect and Google Play (Read-Only)"

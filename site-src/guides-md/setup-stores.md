@@ -2,7 +2,9 @@ PreflightPass checks your code without any accounts, so connecting your stores i
 
 ## Safe by design
 
-- The keys you create below are read-only. They can read your app's details but can't change or publish anything.
+- PreflightPass only reads. It never changes or publishes anything in your stores.
+- The Google Play key below is read-only, so it can't change anything even if someone else gets it.
+- Apple has no read-only key. The **Developer** key we suggest can also do things like upload builds, and a team key covers every app in your account. Keep the file private, and revoke it in App Store Connect if you stop using it.
 - Keys stay on your computer. PreflightPass saves only the path to each key file, in `~/.preflightpass/stores.json`. It talks straight to Apple and Google, and only when you ask it to sync.
 - You never type your Apple ID or Google password into PreflightPass or a chat.
 - Give Claude the key's file path. Never paste the file's contents into a chat.

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connect App Store Connect and Google Play (Read-Only)</title>
-<meta name="description" content="Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.">
+<meta name="description" content="Create the keys PreflightPass uses to read Google Play and App Store Connect, step by step in about 15 minutes, with fixes for common errors.">
 <link rel="canonical" href="https://preflightpass.dev/guides/connect-app-store-connect-and-google-play">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PreflightPass">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Connect App Store Connect and Google Play (Read-Only)">
-<meta property="og:description" content="Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.">
+<meta property="og:description" content="Create the keys PreflightPass uses to read Google Play and App Store Connect, step by step in about 15 minutes, with fixes for common errors.">
 <meta property="og:url" content="https://preflightpass.dev/guides/connect-app-store-connect-and-google-play">
 <meta property="og:image" content="https://preflightpass.dev/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Connect App Store Connect and Google Play (Read-Only)">
-<meta name="twitter:description" content="Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.">
+<meta name="twitter:description" content="Create the keys PreflightPass uses to read Google Play and App Store Connect, step by step in about 15 minutes, with fixes for common errors.">
 <meta name="twitter:image" content="https://preflightpass.dev/og-image.png">
 <meta name="twitter:image:alt" content="PreflightPass: App Store and Google Play rejection checks for Expo and React Native">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 <link rel="stylesheet" href="/site.css?v=02932eac">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"Connect your stores","item":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play#article","headline":"Connect App Store Connect and Google Play to PreflightPass (read-only)","description":"Create read-only keys for Google Play and App Store Connect in about 15 minutes, step by step, with fixes for common errors.","url":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play"},"datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Setup"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://preflightpass.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://preflightpass.dev/guides"},{"@type":"ListItem","position":3,"name":"Connect your stores","item":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play"}]},{"@type":"BlogPosting","@id":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play#article","headline":"Connect App Store Connect and Google Play to PreflightPass (read-only)","description":"Create the keys PreflightPass uses to read Google Play and App Store Connect, step by step in about 15 minutes, with fixes for common errors.","url":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play","mainEntityOfPage":{"@type":"WebPage","@id":"https://preflightpass.dev/guides/connect-app-store-connect-and-google-play"},"datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":{"@type":"ImageObject","url":"https://preflightpass.dev/og-image.png","width":1200,"height":630},"author":{"@id":"https://preflightpass.dev/#org"},"publisher":{"@id":"https://preflightpass.dev/#org"},"articleSection":"Setup"}]}</script>
 </head>
 <body>
 <!--email_off-->
@@ -49,7 +49,7 @@
 <div class="article">
   <article class="prose"><p>PreflightPass checks your code without any accounts, so connecting your stores is optional. Once connected, the readiness report reads what's in App Store Connect and Play Console (your listing text, review notes, age rating, privacy URL, in-app purchases and testing tracks) instead of asking you about them. You can connect one store, both, or neither.</p>
 <h2 id="safe-by-design">Safe by design</h2>
-<ul><li>The keys you create below are read-only. They can read your app's details but can't change or publish anything.</li><li>Keys stay on your computer. PreflightPass saves only the path to each key file, in <code>~/.preflightpass/stores.json</code>. It talks straight to Apple and Google, and only when you ask it to sync.</li><li>You never type your Apple ID or Google password into PreflightPass or a chat.</li><li>Give Claude the key's file path. Never paste the file's contents into a chat.</li></ul>
+<ul><li>PreflightPass only reads. It never changes or publishes anything in your stores.</li><li>The Google Play key below is read-only, so it can't change anything even if someone else gets it.</li><li>Apple has no read-only key. The <strong>Developer</strong> key we suggest can also do things like upload builds, and a team key covers every app in your account. Keep the file private, and revoke it in App Store Connect if you stop using it.</li><li>Keys stay on your computer. PreflightPass saves only the path to each key file, in <code>~/.preflightpass/stores.json</code>. It talks straight to Apple and Google, and only when you ask it to sync.</li><li>You never type your Apple ID or Google password into PreflightPass or a chat.</li><li>Give Claude the key's file path. Never paste the file's contents into a chat.</li></ul>
 <h2 id="google-play-about-10-minutes">Google Play (about 10 minutes)</h2>
 <p>Google Play uses a <strong>service account</strong>: a robot user that you invite to Play Console with read-only access.</p>
 <h3 id="1-pick-a-google-cloud-project">1. Pick a Google Cloud project</h3>

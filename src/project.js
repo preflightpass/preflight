@@ -15,6 +15,13 @@ const SERVER_PATH = /^(supabase|server|backend|functions|convex|api|cloud-functi
 // Tests, mocks, stories, debug tools and scripts aren't part of what reviewers run.
 const MOCK_PATH = /(^|\/)(__mocks__|mocks?|fixtures|stories|storybook|e2e|__e2e__|detox|maestro|scripts|tests?|__tests__|specs?|debug|dev-?tools?|web|desktop|electron|[A-Za-z]*Tests|[A-Za-z]*UITests)\/|(^|\/)[A-Z]\w*(Test|Playground|Sandbox|Storybook)\w*(\/|\.(t|j)sx?$)|(^|\/)(jest|babel|metro|webpack|vite|vitest|eslint|detox|playwright)\.(config|setup)\.[cm]?[jt]s$|(^|\/)setupTests\.[jt]sx?$|(^|\/)test\.[jt]sx?$|\.(mock|stories|fixture|test|spec|e2e|testIds?)\.(t|j)sx?$|[a-z](Tests?|Spec)\.(t|j)sx?$|(^|\/)[^/]*(test-?utils?|test-?helpers?|TestUtils?|TestHelpers?|testData|test-?data|fakes?)[^/]*\.(t|j)sx?$|(Spec|Tests?)\.(swift|m|kt|java)$/;
 const MAX_FILE_BYTES = 400_000;
+// A root api/ folder is often the app's own API client (api/client.ts). Count it as server code only when it handles requests.
+const HANDLER = /\b(VercelRequest|NextApiRequest|NextRequest)\b|from\s+["'](express|fastify|hono|next\/server|@vercel\/node)["']|require\(["'](express|fastify)["']\)|export\s+(async\s+)?(function|const)\s+(GET|POST|PUT|PATCH|DELETE)\b|\(\s*req(uest)?\b[^)]*,\s*res(ponse)?\b/;
+const isServer = (file, text) => SERVER_PATH.test(file) && (!/^api\//.test(file) || /\+api\.(t|j)sx?$/.test(file) || HANDLER.test(text));
+
+// Reports are read by AI agents and pasted into chats, so a key found in the code is never shown in full.
+const SECRET = /\b(sk-ant-|sk-or-|sk-proj-|sk-|sk_live_|AIza|AKIA)[A-Za-z0-9_-]{12,}/g;
+export const redact = (t) => t.replace(SECRET, (_, prefix) => `${prefix}…(hidden)`);
 
 function readIf(p) {
   try { return fs.readFileSync(p, "utf8"); } catch { return null; }
@@ -184,7 +191,7 @@ export function loadProject(root) {
     if (text == null) continue;
     // Server code (edge functions, backends) and mocks aren't shipped in the app: keep them apart
     // so rules about the app binary don't flag them, while profile detection can still see them.
-    if (SERVER_PATH.test(norm)) serverSources.push({ file: norm, text });
+    if (isServer(norm, text)) serverSources.push({ file: norm, text });
     else if (MOCK_PATH.test(norm)) continue;
     else sources.push({ file: norm, text });
   }
@@ -194,11 +201,11 @@ export function loadProject(root) {
     for (const rel of list) {
       const ext = path.extname(rel); if (!SOURCE_EXT.has(ext) || [".swift", ".kt", ".java", ".dart"].includes(ext)) continue;
       const inPkg = rel.split(path.sep).join("/");
-      if (MOCK_PATH.test(inPkg) || SERVER_PATH.test(inPkg) || /(^|\/)(ios|android)\//.test(inPkg)) continue;
+      if (MOCK_PATH.test(inPkg) || (SERVER_PATH.test(inPkg) && !/^api\//.test(inPkg)) || /(^|\/)(ios|android)\//.test(inPkg)) continue;
       const full = path.join(w.dir, rel);
       let size = 0; try { size = fs.statSync(full).size; } catch { continue; }
       if (size > MAX_FILE_BYTES) continue;
-      const text = readIf(full); if (text == null) continue;
+      const text = readIf(full); if (text == null || isServer(inPkg, text)) continue;
       sources.push({ file: path.relative(root, full).split(path.sep).join("/"), text, pkg: w.name });
       fileCountExtra++;
     }
@@ -244,7 +251,7 @@ export function grep(project, regex, { limit = 5, files, code = false, server = 
       if (code && /^\s*(\/\/|\*|\/\*)/.test(lines[i])) continue;
       const subject = code ? lines[i].replace(/\s\/\/\s.*$/, "") : lines[i];
       if (regex.test(subject)) {
-        hits.push({ file: s.file, line: i + 1, text: lines[i].trim().slice(0, 160) });
+        hits.push({ file: s.file, line: i + 1, text: redact(lines[i].trim()).slice(0, 160) });
         if (hits.length >= limit) return hits;
       }
     }

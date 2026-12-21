@@ -13,7 +13,7 @@ import { manifestCheck } from "./privacy.js";
 export const appMap = (p) => (p._appmap ||= buildAppMap(p));
 
 const DEMO_FILES = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
-export const RULES_VERSION = "2026-12-19.2";
+export const RULES_VERSION = "2026-12-22";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
@@ -148,6 +148,9 @@ function r8State(p) {
   return { on: gradleBool(p, text, set), ev: at, release: rel };
 }
 
+// Consent for cookies, ads or tracking isn't consent to send data to an AI provider.
+const OTHER_CONSENT = /cookie|gdpr|AdsConsent|\bUMP\b|(ads?|analytics|tracking|marketing)[-_ ]?consent|consent[-_ ]?(for )?(ads?|analytics|tracking|marketing)/i;
+
 const infoText = (p) => (p.appConfigText || "") + "\n" + (p.infoPlist?.text || "");
 const pkgEv = (list) => [{ file: "package.json", text: list.join(", ") }];
 
@@ -185,8 +188,13 @@ export const RULES = [
     title: "Target SDK below what Google Play requires", severity: "blocker", confidence: "high", verified: V,
     why: "Since 31 August 2026, new apps and updates must target Android 16 (API 36) or Play won't accept them.",
     ignoreIf: "you were granted an extension in Play Console and it hasn't expired.",
-    run(p) {
-      const t = targetSdk(p); if (!t || t.value >= 36) return [];
+    run(p, pr) {
+      const t = targetSdk(p);
+      // Nothing set and no android folder: Expo's own default applies, and before SDK 54 that is below API 36.
+      if (!t && p.framework === "expo" && !p.gradle.length && pr.expoSdk && pr.expoSdk.major < 54 && !/targetSdkVersion/.test(noComments(p.appConfigText || ""))) {
+        return [{ message: `Expo SDK ${pr.expoSdk.major} targets an API level below 36 by default, and this project doesn't set its own.`, evidence: [{ file: "package.json", text: `expo ${pr.expoSdk.raw}` }], fix: "Upgrade to Expo SDK 54 or later, which targets API 36, then run npx expo install --fix and test edge-to-edge and permission changes." }];
+      }
+      if (!t || t.value >= 36) return [];
       return [{ message: `targetSdk is ${t.value}; Google Play requires 36 or higher.`, evidence: [{ file: t.file, text: `targetSdk ${t.value}` }], fix: "Raise targetSdk to 36 (Expo: a current SDK or expo-build-properties android.targetSdkVersion) and test edge-to-edge and permission changes." }];
     },
   },
@@ -260,15 +268,29 @@ export const RULES = [
     run(p) {
       const DEMO_PATH = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
       // Lines that name themselves as dev, debug, local or test setup, or sit next to a __DEV__ check, are skipped.
-      const hits = grep(p, /https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|[a-z0-9-]+\.ngrok(-free)?\.(io|app)|[a-z0-9-]+\.loca\.lt)/i, { limit: 30, code: true }).filter((h) => {
-        if (/\b\w*(dev|debug|local|test|anvil|emulator|mock|e2e|sandbox|staging)\w*\s*[:=(]|defaultLaunchURL|\.(log|warn|info|debug)\(|baseUrl|window\.location/i.test(h.text)) return false;
+      const hits = grep(p, /https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+|[a-z0-9-]+\.ngrok(-free)?\.(io|app)|[a-z0-9-]+\.loca\.lt)/i, { limit: 30, code: true }).filter((h) => {
+        // Look at the names around the address, not the address: "localhost:3000" isn't a dev setting called "localhost".
+        const names = h.text.replace(/https?:\/\/[^\s'"`]+/g, "");
+        if (/\b\w*(dev|debug|local|test|anvil|emulator|mock|e2e|sandbox|staging)\w*\s*[:=(]|defaultLaunchURL|\.(log|warn|info|debug)\(|window\.location/i.test(names)) return false;
+        // Example text in an input, or a fallback for a setting that names itself as dev (EXPO_PUBLIC_DEV_API || "http://localhost").
+        if (/placeholder|example\s*:/i.test(names) || /(^|[^A-Za-z])DEV_|_DEV(_|\b)/.test(names)) return false;
+        // A folder with its own package.json that the app doesn't use is another project, such as a server or local test setup.
+        const top = h.file.split("/")[0];
+        if (!h.file.startsWith("..") && h.file.includes("/") && fs.existsSync(path.join(p.root, top, "package.json"))) return false;
+        if (/(^|\/)(dev-?env|testing|mocha|web|desktop)\/|dev-?mode\.[jt]sx?$/i.test(h.file)) return false;
+        // Shared workspace packages also hold developer tools, and local servers the code starts itself (localhost:${port}).
+        if (h.file.startsWith("..") && (/(^|\/)(tools|scripts)\//.test(h.file) || /localhost:\$\{/.test(h.text))) return false;
+        // Sign-in flows use a localhost redirect on purpose, and help text can show one as an example.
+        if (/redirect_?ur[il]|authCodeUrl|TokenRequest/i.test(names) || /for example|e\.g\./i.test(h.text)) return false;
+        // baseUrl next to a WebView is the page's origin, not a server the app calls.
+        if (/baseUrl/.test(names) && /WebView/.test(p.sources.find((s) => s.file === h.file)?.text || "")) return false;
         if (DEMO_PATH.test(h.file)) return false;
         // https://localhost with no port is a common WebView origin, not a server address.
-        if (!/http:\/\/|:\d{2,5}|\$\{/.test(h.text.match(/https?:\/\/[^\s'"`]+/)?.[0] || "")) return false;
+        if (/https:\/\/localhost/i.test(h.text) && !/http:\/\/|:\d{2,5}|\$\{/.test(h.text.match(/https?:\/\/[^\s'"`]+/)?.[0] || "")) return false;
         if (/\.(startsWith|includes|endsWith|match|test)\(\s*['"`]https?:\/\/(localhost|127)|[!=]==?\s*['"`]https?:\/\/(localhost|127)/i.test(h.text)) return false;
         const src = p.sources.find((s) => s.file === h.file); if (!src) return true;
         const near = src.text.split("\n").slice(Math.max(0, h.line - 6), h.line).join("\n");
-        return !/__DEV__|isDev\b|IS_DEV|NODE_ENV\s*[!=]==?\s*['"](development|production)|isDebug|\.debug\b/.test(near);
+        return !/__DEV__|isDev\b|IS_DEV|IS_WEB\b|Platform\.OS\s*===\s*['"]web|window\.location|NODE_ENV\s*[!=]==?\s*['"](development|production)|isDebug|\.debug\b/.test(near);
       }).slice(0, 5);
       if (!hits.length) return [];
       return [{ message: "The code contains local, LAN or tunnel URLs. Reviewers can't reach these.", evidence: hits, fix: "Point release builds at your production API (use an env variable per EAS profile) and keep local URLs behind __DEV__." }];
@@ -395,7 +417,7 @@ export const RULES = [
     run(p, pr) {
       if (!pr.auth) return [];
       const signup = grep(p, /(createUser\w*\(|signUp\(|sign_up|createUserWithEmailAndPassword|auth\.signUp|createAccount\()/i, { limit: 2, code: true });
-      const del = grep(p, /(delete\s*(my\s*|your\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|removeAccount|closeAccount|close\s*(my\s*|your\s*)?account|accountDeletion|requestAccountDeletion)/i, { limit: 1, server: true });
+      const del = grep(p, /(delete\s*(my\s*|your\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|removeAccount|closeAccount|close\s*(my\s*|your\s*)?account|accountDeletion|requestAccountDeletion)/i, { limit: 1, server: true, code: true });
       if (del.length) return [];
       const sdks = hasDep(p, ...DEPS.auth);
       // Sign-in to an account made elsewhere (no auth SDK, no sign-up) doesn't need in-app deletion.
@@ -410,7 +432,7 @@ export const RULES = [
     ignoreIf: "the link is inside a web page or settings screen this scan can't read, or loaded from your server.",
     run(p, pr) {
       if (!(pr.auth || pr.tracking.length || pr.ads || pr.ai || pr.iap)) return [];
-      if (grep(p, /privacy/i, { limit: 1 }).length) return [];
+      if (grep(p, /privacy/i, { limit: 1, code: true }).length) return [];
       return [{ message: "The app collects or processes user data, but no \"privacy\" text or link was found in the code.", evidence: [], fix: "Add a Privacy Policy link in settings (and on sign-up and the paywall)." }];
     },
   },
@@ -421,7 +443,7 @@ export const RULES = [
     ignoreIf: "the AI runs fully on the device, or only your own model processes the data with no third party.",
     run(p, pr) {
       if (!pr.ai) return [];
-      if (grep(p, /(consent|i agree|data (will be )?(sent|shared)|third[- ]party ai|processed by (openai|anthropic|google))/i, { limit: 1 }).length) return [];
+      if (grep(p, /(consent|i agree|data (will be )?(sent|shared)|third[- ]party ai|processed by (openai|anthropic|google))/i, { limit: 200, code: true }).some((h) => !OTHER_CONSENT.test(h.text))) return [];
       const ev = grep(p, /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai/, { limit: 3, server: true });
       return [{ message: pr.aiOnServer && ev.length ? "Your backend sends data to a third-party AI, but the app has no screen that names the provider and asks for consent. Calling it from your server doesn't change Apple's rule: the person's data still reaches that provider." : "AI features found, but no screen that names the AI provider and asks for consent.", evidence: ev.length ? ev : pkgEv(hasDep(p, ...DEPS.ai)), fix: "Before the first AI request, show who the provider is, what is sent, and an Agree button; store the answer; describe it in the privacy policy and tell the reviewer where to find it." }];
     },
@@ -467,7 +489,10 @@ export const RULES = [
     why: "Anyone can extract EXPO_PUBLIC_* values and hardcoded keys from the build and run up your AI or payment bills.",
     ignoreIf: "the key is publishable by design, such as a Supabase anon key, a RevenueCat public key or Firebase config.",
     run(p) {
-      const hits = grep(p, /EXPO_PUBLIC_[A-Z_]*(OPENAI|ANTHROPIC|GEMINI|GROQ|SECRET|PRIVATE|SERVICE_ROLE|STRIPE_SECRET)[A-Z_]*|\bsk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|\bsk_live_[A-Za-z0-9]{20,}|\bAKIA[0-9A-Z]{16}\b|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|service_role/, { limit: 5, code: true });
+      const hits = grep(p, /EXPO_PUBLIC_[A-Z_]*(OPENAI|ANTHROPIC|GEMINI|GROQ|OPENROUTER|DEEPSEEK|MISTRAL|SECRET|PRIVATE|SERVICE_ROLE|STRIPE_SECRET)[A-Z_]*|\bsk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|\bsk_live_[A-Za-z0-9]{20,}|\bAKIA[0-9A-Z]{16}\b|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|service_role/, { limit: 5, code: true });
+      // Google uses the same AIza format for Firebase config, which is public by design. Only Gemini use makes it a secret.
+      const gemini = p.sources.filter((s) => /generativelanguage\.googleapis|GoogleGenerativeAI|GoogleGenAI|@google\/(genai|generative-ai)/.test(s.text));
+      hits.push(...grep(p, /\bAIza[A-Za-z0-9_-]{30,}/, { files: gemini, limit: 3, code: true }));
       if (!hits.length) return [];
       return [{ message: "Secret keys appear to be bundled into the app.", evidence: hits, fix: "Move AI and payment calls behind your server or an edge function, keep the key there, and rotate any key that has shipped." }];
     },
@@ -576,7 +601,7 @@ export const RULES = [
     ignoreIf: "you only sell consumables (like coins) that can't be restored.",
     run(p, pr) {
       if (!pr.iap || pr.hostedPaywall) return [];
-      if (grep(p, /restorePurchases|restoreTransactions|restore purchases|getAvailablePurchases/i, { limit: 1 }).length) return [];
+      if (grep(p, /restorePurchases|restoreTransactions|restore purchases|getAvailablePurchases/i, { limit: 1, code: true }).length) return [];
       return [{ message: "In-app purchases found but no restore option.", evidence: pkgEv(hasDep(p, ...DEPS.iap)), fix: "Add a Restore Purchases button on the paywall and in settings (RevenueCat: Purchases.restorePurchases())." }];
     },
   },

@@ -48,7 +48,7 @@ PAGES = [
     ("privacy", "Privacy policy", "What PreflightPass reads, what it sends and what it never sends.", "20 December 2026"),
     ("terms", "Terms", "Terms for the PreflightPass package, the Ship Pass, Pro and Done for you.", "19 December 2026"),
     ("support", "Support", "Fixes for common PreflightPass problems, licence keys and how to reach support.", "20 December 2026"),
-    ("changelog", "Changelog", "What changed in each version of PreflightPass.", "20 December 2026"),
+    ("changelog", "Changelog", "What changed in each version of PreflightPass.", "22 December 2026"),
 ]
 
 LOGO = '<svg width="30" height="30" viewBox="14 14 72 72" aria-hidden="true"><g fill="none"><path d="M32 33V24a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v19M68 57v19a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5v-9" stroke="#E6E9F5" stroke-width="6.5"/><path d="M40 38H24.5v24H40" stroke="#5FE0E6" stroke-width="7"/><path d="M45 36.5 56 50 45 63.5M54 50h29M74 40.5 83.5 50 74 59.5" stroke="#FFB24A" stroke-width="7"/></g></svg>'
@@ -230,7 +230,7 @@ SHORT = {  # plain names for the checks list
 PLAT_LABEL = {"ios": "iOS", "android": "Android", "both": "Both"}
 assert sum(len(x[1]) for x in GROUPS) == len(PLAT) == 39 and set(SHORT) == set(PLAT)
 
-OSS = [  # scan of 19 December 2026, rules 2026-12-19.2
+OSS = [  # scan of 22 December 2026, rules 2026-12-22
     ("Bluesky", "bluesky-social/social-app", "rv", "Review 1", "rv", "Review 1", "Placeholder text in one screen"),
     ("Expensify", "Expensify/App", "rv", "Review 2", "rv", "Review 4", "Sensitive Android permissions, background location, a permission with no “denied” path"),
     ("Mattermost", "mattermost/mattermost-mobile", "rv", "Review 1", "rv", "Review 3", "Plain HTTP allowed on both platforms, a sensitive permission, release code not optimized"),

@@ -1,3 +1,12 @@
+## 0.8.2 (22 December 2026)
+
+- Local addresses such as `http://localhost:3000`, other private network addresses and ngrok links are now caught. Some were missed before.
+- A comment such as `// TODO: delete account` no longer hides a missing feature, and cookie or ad consent no longer counts as AI consent.
+- Secret keys are hidden in reports, so an AI agent reading one doesn't see them. Gemini keys in app code are now found.
+- Expo projects before SDK 54 are flagged when they rely on the default Android target, which is below API 36.
+- A root `api/` folder is read as app code unless it handles server requests.
+- Flutter and native projects no longer get a "Ready" verdict. They aren't supported yet, and the report says so.
+
 ## 0.8.1 (20 December 2026)
 
 - New terminal command, `preflight-dev-mcp connect`, sets up App Store Connect or Google Play step by step. It opens the right pages, finds the key you download, stores it privately on your computer and tests it.

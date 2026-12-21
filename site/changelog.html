@@ -44,8 +44,10 @@
 </nav></div></header>
 
 <main id="main"><div class="page-sky"><div class="wrap">
-<div class="article-head"><h1>Changelog</h1><p class="article-meta">Last updated 20 December 2026.</p></div>
-</div></div><div class="wrap"><div class="article"><article class="prose"><h2 id="0-8-1-20-december-2026">0.8.1 (20 December 2026)</h2>
+<div class="article-head"><h1>Changelog</h1><p class="article-meta">Last updated 22 December 2026.</p></div>
+</div></div><div class="wrap"><div class="article"><article class="prose"><h2 id="0-8-2-22-december-2026">0.8.2 (22 December 2026)</h2>
+<ul><li>Local addresses such as <code>http://localhost:3000</code>, other private network addresses and ngrok links are now caught. Some were missed before.</li><li>A comment such as <code>// TODO: delete account</code> no longer hides a missing feature, and cookie or ad consent no longer counts as AI consent.</li><li>Secret keys are hidden in reports, so an AI agent reading one doesn't see them. Gemini keys in app code are now found.</li><li>Expo projects before SDK 54 are flagged when they rely on the default Android target, which is below API 36.</li><li>A root <code>api/</code> folder is read as app code unless it handles server requests.</li><li>Flutter and native projects no longer get a "Ready" verdict. They aren't supported yet, and the report says so.</li></ul>
+<h2 id="0-8-1-20-december-2026">0.8.1 (20 December 2026)</h2>
 <ul><li>New terminal command, <code>preflight-dev-mcp connect</code>, sets up App Store Connect or Google Play step by step. It opens the right pages, finds the key you download, stores it privately on your computer and tests it.</li><li>The setup steps now say that Apple has no read-only key, so you know to keep that file private. PreflightPass only reads with it.</li></ul>
 <h2 id="0-8-0-19-december-2026">0.8.0 (19 December 2026)</h2>
 <ul><li>New check: code optimization (R8) that's off in Android release builds, or on with a setting that cancels part of it. Google Play measures this from 15 February 2027.</li><li>New check: <code>READ_CONTACTS</code>, including when <code>expo-contacts</code> adds it for you. Google Play limits it from 27 January 2027 for apps targeting Android 17.</li></ul>

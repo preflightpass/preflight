@@ -25,7 +25,7 @@ for (const t of ["mock_review", "review_packet", "privacy_forms"]) { const out =
 let out = await call("readiness_report");
 assert.match(out, /App Store: \d+ of \d+ areas clear/); assert.match(out, GATE); assert.doesNotMatch(out, /\| Guideline \|/);
 out = await call("explain_rejection", { rejection_text: rejection });
-assert.match(out, /What it usually means/); assert.match(out, GATE); assert.doesNotMatch(out, /## Reply draft|How to reply/);
+assert.match(out, /What it usually means/); assert.match(out, /\$249/); assert.match(out, GATE); assert.doesNotMatch(out, /## Reply draft|How to reply/);
 assert.match(await call("pro_status"), /Free plan\./);
 
 // Ship Pass for this app only

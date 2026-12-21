@@ -88,7 +88,7 @@ export function scan(root, { platform = "auto", only = null, remember = true } =
     }
     if (remember) writeMem(project.root, "last-scan.json", { date: new Date().toISOString(), rulesVersion: RULES_VERSION, keys: now });
   }
-  return { project, profile, findings, ignored, skipped, changes, verdict: verdict({ ios: wantIos, android: wantAndroid }, findings) };
+  return { project, profile, findings, ignored, skipped, changes, verdict: verdict({ ios: wantIos, android: wantAndroid }, findings, project.framework) };
 }
 
 // A blocker the code proves (high/medium confidence) must be fixed. A low-confidence blocker
@@ -100,15 +100,20 @@ function bucket(f) {
   return "check";
 }
 
+// Most checks read Expo and React Native code, so silence on any other project isn't a pass.
+const NAMES = { flutter: "Flutter", native: "Native iOS and Android" };
+export const unsupported = (framework) => (["expo", "react-native"].includes(framework) ? null : `${NAMES[framework] ? `${NAMES[framework]} projects aren't` : "This kind of project isn't"} supported yet, so most checks couldn't run`);
+
 // Only the stores that were checked get a verdict.
-function verdict(checked, findings) {
+function verdict(checked, findings, framework) {
+  const no = unsupported(framework);
   const per = {};
   for (const [store, on, plat] of [["App Store", checked.ios, "ios"], ["Google Play", checked.android, "android"]]) {
     if (!on) continue;
     const mine = findings.filter((f) => f.platform === "both" || f.platform === plat);
     const fix = mine.filter((f) => bucket(f) === "fix").length;
     const check = mine.filter((f) => bucket(f) === "check").length;
-    per[store] = fix ? `Not ready: fix ${fix} issue${fix > 1 ? "s" : ""} first` : check ? `Likely ready: review ${check} item${check > 1 ? "s" : ""}` : "Ready as far as code checks can tell";
+    per[store] = fix ? `Not ready: fix ${fix} issue${fix > 1 ? "s" : ""} first` : no ? `Can't say: ${no}` : check ? `Likely ready: review ${check} item${check > 1 ? "s" : ""}` : "Ready as far as code checks can tell";
   }
   return per;
 }
@@ -157,7 +162,7 @@ export function formatReport(res, { next = null } = {}) {
       L.push("");
     }
   }
-  if (!findings.length) L.push("No issues found by the code checks. Run mock_review or review_packet next (Ship Pass or Pro): the reviewer's first minute and your store settings still matter.", "");
+  if (!findings.length && !unsupported(project.framework)) L.push("No issues found by the code checks. Run mock_review or review_packet next (Ship Pass or Pro): the reviewer's first minute and your store settings still matter.", "");
   if (ignored.length) {
     L.push(`## Ignored by you (${ignored.length})`);
     ignored.forEach((f) => L.push(`- ${f.title} (${f.rule}): ${f.ignoredBecause}`));

@@ -6,7 +6,7 @@ import { ensurePreflightDir } from "./util.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { scan, formatReport, writeIgnore, readIgnores, addWatch } from "./scan.js";
+import { scan, unsupported, formatReport, writeIgnore, readIgnores, addWatch } from "./scan.js";
 import { mockReview } from "./review.js";
 import { checkListing, formatListing, listingFor } from "./listing.js";
 import { QUESTIONS, readAnswers, saveAnswers, formatReadiness } from "./guidelines.js";
@@ -29,6 +29,8 @@ const identify = (root) => { try { return appIdentity(loadProject(root)); } catc
 const planFor = (root) => planStatus({ root, app: identify(root) });
 // Runs a paid tool, or says which plan has it.
 const PAID = " Part of the Ship Pass (one app, paid once) and Pro; without a key it returns how to get one. If so, tell the developer once, briefly, and carry on with the free tools; don't imitate this tool's output.";
+// Shown once under a rejection breakdown: the person reading it has just been rejected.
+const FIX_OFFER = "Rather hand it over? PreflightPass fixes one rejection on an Expo or React Native app for $249, and looks at it first, free: https://preflightpass.dev/#contact";
 async function paid(root, what, run) {
   const st = await planFor(root);
   return st.full ? run(st) : text(needsPass(st, what));
@@ -111,6 +113,7 @@ server.registerTool(
     const st = await planFor(resolveRoot(project_path));
     const result = explain(rejection_text, { previous, reply: st.full });
     let out = result.text;
+    if (result.ids.length) out += `\n\n${FIX_OFFER}`;
     if (!st.full && result.ids.length) out += `\n\n${needsPass(st, "The reply draft")}`;
     if (file) {
       history.push({ round: history.length + 1, date: new Date().toISOString(), ids: result.ids, text: rejection_text.slice(0, 4000) });
@@ -311,6 +314,8 @@ server.registerTool(
     try {
       const root = resolveRoot(project_path);
       const res = scan(root, { remember: false });
+      const no = unsupported(res.project.framework);
+      if (no) return text(`No readiness report: ${no}. PreflightPass works with Expo and React Native apps.`);
       const listing = listingFor(res.project.root);
       const issues = listing ? checkListing(listing, res.project, res.profile) : null;
       const snap = readSnapshot(root);

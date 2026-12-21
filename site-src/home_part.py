@@ -96,6 +96,7 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
     <div class="hero-copy">
       <h1 id="hero-title">Find App Store and Google Play rejections in your Expo or React Native app before the reviewer does.</h1>
       <p class="lead">PreflightPass checks your project against the store rules on your own machine, <strong>even offline</strong>. Your AI agent fixes what it finds, and the reviewer gets notes and a demo account checklist.</p>
+      <p class="lead"><strong>Already rejected?</strong> Send us the message and we’ll tell you the likely cause, free. If you want it fixed, it’s $249 for one rejection. <a href="#contact" data-topic="Rejection fix or app project">Send your rejection</a></p>
       <dl class="facts">
         <div><dt>Checks</dt><dd>39, each citing its guideline</dd></div>
         <div><dt>Stores</dt><dd>App Store and Google Play</dd></div>
@@ -199,7 +200,7 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
 </div></section>
 
 <section id="tested"><div class="wrap">
-  <div class="section-head"><p class="label"><span>05</span>Tested</p><h2>Run on 15 open-source apps.</h2><p>Every release is run on these public codebases to catch false alarms before you see them. Results from 19 December 2026.</p></div>
+  <div class="section-head"><p class="label"><span>05</span>Tested</p><h2>Run on 15 open-source apps.</h2><p>Every release is run on these public codebases to catch false alarms before you see them. Results from 22 December 2026.</p></div>
   <div class="table-box"><table>
     <thead><tr><th>App</th><th>App Store</th><th>Google Play</th><th>Worth a look</th></tr></thead>
     <tbody>{oss}</tbody>

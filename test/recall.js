@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { scan } from "../src/scan.js";
+import { scan, formatReport } from "../src/scan.js";
 import { RULES } from "../src/rules.js";
 
 const GOOD = new URL("./fixtures/good-app", import.meta.url).pathname;
@@ -89,6 +89,15 @@ const QUIET = {
   "R8 decided by something the scan can't read": ["android-r8-off", (d) => gradle(d, `minifyEnabled isProductionBuild()`)],
   "R8 set from an environment variable in app.config": ["android-r8-off", (d) => { const e = JSON.parse(fs.readFileSync(path.join(d, "app.json"), "utf8")).expo; fs.rmSync(path.join(d, "app.json")); write(d, "app.config.js", `export default { expo: ${JSON.stringify(e).replace('"enableMinifyInReleaseBuilds":true', '"enableMinifyInReleaseBuilds":process.env.PROD === "1"')} };`); }],
   "R8 set next to file patterns that look like comments": ["android-r8-off", (d) => expo(d, (e) => { e.assetBundlePatterns = ["**/*"]; e.plugins.push(["x", { files: ["**/*"] }]); })],
+  "a named AI consent screen": ["ai-data-consent", (d) => { CASES["ai-data-consent"](d); write(d, "src/AIConsent.tsx", `export const aiConsent = true;`); }],
+  "https://localhost as a WebView origin": ["dev-urls", (d) => write(d, "src/w.tsx", `export const o = "https://localhost";`)],
+  "a private address as example text": ["dev-urls", (d) => write(d, "src/w.tsx", `export default () => <TextInput placeholder={t("uri", { example: "https://10.20.30.40:3000" })} />;`)],
+  "a fallback for a dev setting": ["dev-urls", (d) => write(d, "src/w.ts", `export const A = process.env.EXPO_PUBLIC_DEV_ENV_URL || "http://localhost:2584";`)],
+  "a server project next to the app": ["dev-urls", (d) => { write(d, "links/package.json", `{"name":"links"}`); write(d, "links/src/a.ts", `export const U = "http://localhost:4000/x";`); }],
+  "a localhost sign-in redirect": ["dev-urls", (d) => write(d, "src/w.ts", `body["redirect_uri"] = "http://localhost:1917";`)],
+  "a local address in help text": ["dev-urls", (d) => write(d, "src/w.ts", `export const help = "The endpoint. For example, http://localhost:11434/v1 for Ollama.";`)],
+  "a local address named as dev": ["dev-urls", (d) => write(d, "src/w.ts", `export const DEV_API = "http://localhost:3000";`)],
+  "a Firebase config key": ["exposed-secrets", (d) => write(d, "src/fb.ts", `export const firebaseConfig = { apiKey: "AIzaSyA1234567890abcdefghijklmnopqrstuvw" };`)],
   "commented-out -dontobfuscate": ["android-r8-off", (d) => { gradle(d, `minifyEnabled true\n      ${OPT}`); write(d, "android/app/proguard-rules.pro", "# -dontobfuscate\n"); }],
   "expo-contacts with READ_CONTACTS blocked": ["android-contacts", (d) => { dep(d, "expo-contacts"); expo(d, (e) => { e.android = { blockedPermissions: ["android.permission.READ_CONTACTS"] }; }); }],
   "expo-contacts with readContactsAndroid off": ["android-contacts", (d) => { dep(d, "expo-contacts"); expo(d, (e) => { e.plugins.push(["expo-contacts", { readContactsAndroid: false }]); }); }],
@@ -122,6 +131,23 @@ says("R8 on without the optimization step", "android-r8-off", (d) => gradle(d, `
 says("R8 on with -dontobfuscate", "android-r8-off", (d) => { gradle(d, `minifyEnabled true\n      ${OPT}`); write(d, "android/app/proguard-rules.pro", "# keep\n-dontobfuscate\n"); }, (f) => f.length === 1 && f[0].evidence[0].line === 2);
 says("contacts on API 36 is a note", "android-contacts", (d) => dep(d, "expo-contacts"), (f) => f[0]?.severity === "info" && /36 now/.test(f[0].message));
 says("contacts on API 37 is a warning", "android-contacts", (d) => { dep(d, "expo-contacts"); expo(d, (e) => { e.plugins[0][1].android.targetSdkVersion = 37; }); write(d, "src/c.ts", `import * as Contacts from "expo-contacts";\nexport const all = () => Contacts.getContactsAsync();`); }, (f) => f[0]?.severity === "warning" && /reads the address book/.test(f[0].message));
+// Problems that used to be missed.
+const fires = (name, id, mutate) => says(name, id, mutate, (f) => f.length > 0);
+for (const url of ["http://localhost:3000/users", "http://127.0.0.1:3000", "http://10.0.0.5:3000", "https://abc.ngrok.io/x"]) fires(`dev address ${url}`, "dev-urls", (d) => write(d, "src/api.ts", `export const API_URL = "${url}";`));
+fires("axios baseURL on localhost", "dev-urls", (d) => write(d, "src/api.ts", `export default axios.create({ baseURL: "http://localhost:3000" });`));
+fires("account deletion only in a TODO", "account-deletion", (d) => { CASES["account-deletion"](d); write(d, "src/todo.ts", `// TODO: delete account\nexport const x = 1;`); });
+fires("AI consent only in a TODO", "ai-data-consent", (d) => { CASES["ai-data-consent"](d); write(d, "src/todo.ts", `// TODO consent screen\nexport const x = 1;`); });
+fires("cookie consent isn't AI consent", "ai-data-consent", (d) => { CASES["ai-data-consent"](d); write(d, "src/c.ts", `export const cookieConsent = true;`); });
+fires("restore only in a comment", "restore-purchases", (d) => { CASES["restore-purchases"](d); write(d, "src/todo.ts", `// restorePurchases later\nexport const x = 1;`); });
+fires("privacy only in a comment", "privacy-policy-link", (d) => { CASES["privacy-policy-link"](d); write(d, "src/todo.ts", `// privacy later\nexport const x = 1;`); });
+fires("Expo 53 with its default target", "android-target-sdk", (d) => { json(d, "package.json", (j) => { j.dependencies.expo = "~53.0.20"; }); expo(d, (e) => { delete e.plugins; }); });
+fires("Gemini key in code", "exposed-secrets", (d) => write(d, "src/g.ts", `const u = "https://generativelanguage.googleapis.com/v1?key=AIzaSyA1234567890abcdefghijklmnopqrstuvw";`));
+fires("key in a root api/ client", "exposed-secrets", (d) => write(d, "api/client.ts", `export const KEY = "sk-proj-${"a1B2c3D4".repeat(5)}";`));
+says("a key in a root api/ server handler stays quiet", "exposed-secrets", (d) => write(d, "api/chat.ts", `export async function POST(r) { return "sk-proj-${"a1B2c3D4".repeat(5)}"; }`), (f) => !f.length);
+{ const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-redact-")); fs.cpSync(GOOD, d, { recursive: true }); CASES["exposed-secrets"](d);
+  const out = formatReport(scan(d, { remember: false })); if (/a1B2c3D4/.test(out) || !/sk-proj-…\(hidden\)/.test(out)) fails.push("the report shows a secret key in full"); fs.rmSync(d, { recursive: true, force: true }); }
+{ const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-flutter-")); write(d, "pubspec.yaml", "name: x\n"); write(d, "lib/main.dart", "void main() {}");
+  if (Object.values(scan(d, { remember: false }).verdict).some((v) => /ready/i.test(v))) fails.push("a Flutter app was called ready"); fs.rmSync(d, { recursive: true, force: true }); }
 console.log(`FALSE ALARMS: ${Object.keys(QUIET).length} known cases checked`);
 console.log(`RECALL: ${pass}/${Object.keys(CASES).length} rules caught their planted problem`);
 if (missingCases.length) console.log("No recall case for:", missingCases.join(", "));

@@ -1,3 +1,12 @@
+## 0.9.0 (29 December 2026)
+
+- Flutter apps and native iOS (Swift, Objective-C) and Android (Kotlin, Java) apps are now scanned, with the same checks, reports and tools as Expo and React Native.
+- It reads `pubspec.yaml`, Xcode projects (including XcodeGen and workspaces), Info.plist and InfoPlist.strings, CocoaPods and Swift packages, Gradle modules and version catalogs, Kotlin Multiplatform apps and privacy manifests.
+- Three checks read React Native screens: when a permission is asked, what happens after "Don't allow", and a login screen first. For Flutter and native apps the report says they weren't run, so you can check them on a device.
+- Capacitor, Cordova and NativeScript apps are named and not called ready, because they aren't supported yet.
+- Fewer false alarms, found by scanning 31 open-source Flutter and native apps: previews and sample data, local addresses that aren't servers, key-formatting code, newer Android R8 settings, and StoreKit 2 restores.
+- Passing a file, or a folder that doesn't exist, now gets a clear message, and nothing is created.
+
 ## 0.8.2 (22 December 2026)
 
 - Local addresses such as `http://localhost:3000`, other private network addresses and ngrok links are now caught. Some were missed before.

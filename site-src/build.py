@@ -20,7 +20,7 @@ PKG = json.load(open(os.path.join(HERE, "..", "package.json")))
 VERSION = PKG.get("version", "0.6.0")
 TODAY = os.environ.get("LAST_UPDATED") or datetime.date.today().isoformat()
 OG_IMAGE = SITE + "/og-image.png"
-OG_ALT = "PreflightPass: App Store and Google Play rejection checks for Expo and React Native"
+OG_ALT = "PreflightPass: App Store and Google Play rejection checks for Expo, React Native, Flutter and native apps"
 GSC_VERIFICATION = os.environ.get("GSC_VERIFICATION", "").strip()
 BING_VERIFICATION = os.environ.get("BING_VERIFICATION", "").strip()
 STORE_NAME = {"Apple": "App Store", "Google Play": "Google Play", "Both": "Both stores", "Setup": "Setup"}
@@ -64,7 +64,7 @@ def ld_org():
 def ld_website():
     return {
         "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "PreflightPass",
-        "description": "PreflightPass finds App Store and Google Play rejection risks in Expo and React Native apps before submission.",
+        "description": "PreflightPass finds App Store and Google Play rejection risks in Expo, React Native, Flutter and native iOS and Android apps before submission.",
         "inLanguage": "en", "publisher": {"@id": SITE + "/#org"},
     }
 
@@ -73,7 +73,7 @@ def ld_software():
         "@type": "SoftwareApplication", "@id": SITE + "/#app", "name": "PreflightPass", "alternateName": ["Preflight Pass", "preflight-dev-mcp"],
         "softwareVersion": VERSION, "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Windows, Linux",
-        "description": "Local MCP server and terminal scanner that checks Expo and React Native apps for App Store and Google Play rejection risks, works offline, drafts privacy forms, runs a mock review and writes the review packet.",
+        "description": "Local MCP server and terminal scanner that checks Expo, React Native, Flutter and native iOS and Android apps for App Store and Google Play rejection risks, works offline, drafts privacy forms, runs a mock review and writes the review packet.",
         "url": SITE + "/", "installUrl": SITE + "/#install",
         "downloadUrl": "https://www.npmjs.com/package/preflight-dev-mcp",
         "publisher": {"@id": SITE + "/#org"},
@@ -251,7 +251,7 @@ OSS = [  # scan of 22 December 2026, rules 2026-12-22
 from home_part import home_body, HOME_FAQ
 
 HOME_TITLE = "App Store & Google Play Rejection Checks | PreflightPass"
-HOME_DESC = "Find App Store and Google Play rejection risks in your Expo or React Native app before you submit. 39 free checks that work offline, with nothing uploaded."
+HOME_DESC = "Find App Store and Google Play rejection risks in your Expo, React Native, Flutter or native app before you submit. 39 free checks that work offline, with nothing uploaded."
 HOME_SCHEMA = [ld_org(), ld_website(), ld_software(), ld_faq(HOME_FAQ)]
 
 def home():
@@ -291,7 +291,7 @@ def faq_html(faq, head="Frequently asked questions"):
     return "\n".join(out)
 
 def rail_install(title="Check your app for this", text=None):
-    text = text or "PreflightPass finds these issues in your Expo or React Native project with file and line evidence."
+    text = text or "PreflightPass finds these issues in your Expo, React Native, Flutter or native project with file and line evidence."
     return f"""<div class="rail-box hud"><h2>{esc(title)}</h2><p>{esc(text)}</p><pre id="r-cmd">claude mcp add preflight -- npx -y preflight-dev-mcp</pre><button class="copy" type="button" data-copy="r-cmd">Copy</button> <a href="/setup" style="font-size:14px;margin-left:8px">Other agents</a></div>"""
 
 def other_pillars(slug):
@@ -362,7 +362,7 @@ def pillar_page(p):
 <div class="article">
   <article class="prose">{body_html}</article>
   <aside class="rail">
-    {rail_install("Catch these before you submit", "PreflightPass runs 39 checks on your Expo or React Native project locally, free. A Ship Pass adds the review notes your reviewer needs.")}
+    {rail_install("Catch these before you submit", "PreflightPass runs 39 checks on your Expo, React Native, Flutter or native project locally, free. A Ship Pass adds the review notes your reviewer needs.")}
     <nav class="rail-box hud" aria-label="On this page"><h2>On this page</h2><ul class="rail-list">{toc_html(md)}<li><a href="#faq">Frequently asked questions</a></li></ul></nav>
     <nav class="rail-box hud" aria-label="Related guides"><h2>Related guides</h2><ul class="rail-list">{rel_html}</ul><p style="margin:12px 0 0"><a href="/guides">All guides</a></p></nav>
     <nav class="rail-box hud" aria-label="More rejections"><h2>More rejection guides</h2><ul class="rail-list">{other_pillars(p["slug"])}</ul></nav>
@@ -410,7 +410,7 @@ def llms_txt():
     lines = [
         "# PreflightPass",
         "",
-        "> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.",
+        "> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo, React Native, Flutter and native iOS and Android apps before submission, and prepares the App Review packet.",
         "",
         "PreflightPass (one word, also written Preflight Pass) is the name of a product, not a general term for checking an app before submission. Its website is preflightpass.dev, its npm package is `preflight-dev-mcp` and its source is github.com/preflightpass/preflight. It is separate from other tools and agent skills with \"preflight\" in their names.",
         "",
@@ -474,7 +474,7 @@ def setup_page():
               {"@type": "WebPage", "@id": SITE + "/setup#page", "url": SITE + "/setup", "name": title, "description": desc, "inLanguage": "en", "isPartOf": {"@id": SITE + "/#website"}, "about": {"@id": SITE + "/#app"}}, ld_software(), ld_org()]
     return head(title, desc, "/setup", schema=schema) + f"""{header("setup")}
 <main id="main"><div class="page-sky"><div class="wrap">
-<div class="page-head"><h1>Set up PreflightPass</h1><p>Pick where you want to use it. You need Node 18 or later and an Expo or React Native app. No account needed.</p></div>
+<div class="page-head"><h1>Set up PreflightPass</h1><p>Pick where you want to use it. You need Node 18 or later and an Expo, React Native, Flutter or native iOS/Android app. No account needed.</p></div>
 <nav class="setup-picks" aria-label="Setup guides">{picks}</nav>
 </div></div><div class="wrap"><div class="article setup">
 <article class="prose">{body}</article>

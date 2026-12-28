@@ -4,6 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { scan, formatReport } from "../src/scan.js";
+import { mockReview } from "../src/review.js";
+import { formatReadiness } from "../src/guidelines.js";
 import { RULES } from "../src/rules.js";
 
 const GOOD = new URL("./fixtures/good-app", import.meta.url).pathname;
@@ -147,7 +149,101 @@ says("a key in a root api/ server handler stays quiet", "exposed-secrets", (d) =
 { const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-redact-")); fs.cpSync(GOOD, d, { recursive: true }); CASES["exposed-secrets"](d);
   const out = formatReport(scan(d, { remember: false })); if (/a1B2c3D4/.test(out) || !/sk-proj-…\(hidden\)/.test(out)) fails.push("the report shows a secret key in full"); fs.rmSync(d, { recursive: true, force: true }); }
 { const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-flutter-")); write(d, "pubspec.yaml", "name: x\n"); write(d, "lib/main.dart", "void main() {}");
-  if (Object.values(scan(d, { remember: false }).verdict).some((v) => /ready/i.test(v))) fails.push("a Flutter app was called ready"); fs.rmSync(d, { recursive: true, force: true }); }
+  if (Object.values(scan(d, { remember: false }).verdict).some((v) => /ready/i.test(v))) fails.push("a plain Dart package was called ready"); fs.rmSync(d, { recursive: true, force: true }); }
+// ---------- Flutter and native apps ----------
+const FLUTTER = new URL("./fixtures/flutter-app", import.meta.url).pathname;
+const NATIVE = new URL("./fixtures/native-app", import.meta.url).pathname;
+const edit = (d, f, fn) => write(d, f, fn(fs.readFileSync(path.join(d, f), "utf8")));
+const read = (d, f) => fs.readFileSync(path.join(d, f), "utf8");
+const pub = (d, ...names) => edit(d, "pubspec.yaml", (t) => t.replace("dependencies:\n", `dependencies:\n${names.map((n) => `  ${n}: ^1.0.0\n`).join("")}`));
+const on = (fixture, name, id, mutate, want = (f) => f.length > 0) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-fw-")); fs.cpSync(fixture, d, { recursive: true }); mutate(d);
+  const got = scan(d, { remember: false }).findings.filter((f) => f.rule === id); fs.rmSync(d, { recursive: true, force: true });
+  if (!want(got)) fails.push(`${name}: got ${JSON.stringify(got.map((f) => [f.severity, f.message]))}`);
+};
+const quiet = (fixture, name, id, mutate) => on(fixture, name, id, mutate, (f) => !f.length);
+let fwCases = 0;
+const F = (name, id, mutate) => { fwCases++; on(FLUTTER, `Flutter: ${name}`, id, mutate); };
+const N = (name, id, mutate) => { fwCases++; on(NATIVE, `native: ${name}`, id, mutate); };
+for (const [fx, label] of [[FLUTTER, "Flutter"], [NATIVE, "native"]]) {
+  const r = scan(fx, { remember: false });
+  const loud = r.findings.filter((f) => f.severity !== "info");
+  if (loud.length) fails.push(`clean ${label} app isn't quiet: ${loud.map((f) => f.rule).join(", ")}`);
+  if (!Object.values(r.verdict).every((v) => /^Ready/.test(v))) fails.push(`clean ${label} app verdict: ${JSON.stringify(r.verdict)}`);
+}
+F("camera plugin without a purpose string", "ios-purpose-strings", (d) => { pub(d, "camera"); edit(d, "ios/Runner/Info.plist", (t) => t.replace(/\s*<key>NSCameraUsageDescription<\/key>\s*<string>[^<]*<\/string>/, "")); });
+F("permission_handler asks for contacts", "ios-purpose-strings", (d) => write(d, "lib/invite.dart", "import 'package:permission_handler/permission_handler.dart';\nFuture<void> ask() => Permission.contacts.request();"));
+F("no restore button", "restore-purchases", (d) => edit(d, "lib/paywall_screen.dart", (t) => t.replace(/restorePurchases|Restore Purchases/g, "x")));
+F("Google login without Apple", "sign-in-with-apple", (d) => { edit(d, "pubspec.yaml", (t) => t.replace(/ {2}sign_in_with_apple.*\n/, "")); edit(d, "lib/login_page.dart", (t) => t.replace(/.*SignInWithApple.*\n/g, "")); });
+F("ads without ATT", "tracking-att", (d) => pub(d, "google_mobile_ads"));
+F("ads need the Advertising ID declaration", "android-ad-id", (d) => pub(d, "google_mobile_ads"));
+F("sign-up without deletion", "account-deletion", (d) => edit(d, "lib/settings_page.dart", (t) => t.replace(/.*Delete account.*\n/, "")));
+F("unguarded local address", "dev-urls", (d) => write(d, "lib/api.dart", "const apiUrl = 'http://192.168.1.20:8080/api';"));
+F("R8 turned off", "android-r8-off", (d) => edit(d, "android/app/build.gradle", (t) => t.replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.debug\n            minifyEnabled false")));
+F("no encryption declaration", "export-compliance", (d) => edit(d, "ios/Runner/Info.plist", (t) => t.replace(/\s*<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, "")));
+F("offered on iPad", "ipad-review", (d) => edit(d, "ios/Runner.xcodeproj/project.pbxproj", (t) => t.replace("TARGETED_DEVICE_FAMILY = 1;", 'TARGETED_DEVICE_FAMILY = "1,2";')));
+F("template app name", "app-name", (d) => edit(d, "ios/Runner/Info.plist", (t) => t.replace("<string>TidyList</string>", "<string>flutter_application_1</string>")));
+F("UserDefaults in Swift without a manifest", "privacy-manifest", (d) => edit(d, "ios/Runner/AppDelegate.swift", (t) => t.replace("GeneratedPluginRegistrant", 'UserDefaults.standard.set(true, forKey: "seen")\n    GeneratedPluginRegistrant')));
+F("target SDK too low", "android-target-sdk", (d) => edit(d, "android/app/build.gradle", (t) => t.replace("targetSdk 36", "targetSdk 34")));
+F("Gemini without consent", "ai-data-consent", (d) => pub(d, "google_generative_ai"));
+F("paywall without the price", "paywall-price", (d) => edit(d, "lib/paywall_screen.dart", (t) => t.replace("${package.storeProduct.priceString} per month, renews monthly", "Monthly plan")));
+F("paywall without Terms", "subscription-disclosures", (d) => edit(d, "lib/paywall_screen.dart", (t) => t.replace(/.*Terms of Use.*\n/, "")));
+F("premium switched on by hand", "hardcoded-unlock", (d) => write(d, "lib/state.dart", "bool isPro = true;"));
+N("camera without a purpose string", "ios-purpose-strings", (d) => edit(d, "TidyList.xcodeproj/project.pbxproj", (t) => t.replace(/.*NSCameraUsageDescription.*\n/, "")));
+N("no privacy manifest", "privacy-manifest", (d) => fs.rmSync(path.join(d, "TidyList/PrivacyInfo.xcprivacy")));
+N("target SDK too low in the version catalog", "android-target-sdk", (d) => edit(d, "android/gradle/libs.versions.toml", (t) => t.replace('targetSdk = "36"', 'targetSdk = "34"')));
+N("R8 turned off", "android-r8-off", (d) => edit(d, "android/app/build.gradle.kts", (t) => t.replace("isMinifyEnabled = true", "isMinifyEnabled = false")));
+N("no restore button", "restore-purchases", (d) => edit(d, "TidyList/PaywallView.swift", (t) => t.replace(/.*Restore Purchases.*\n/, "")));
+N("premium switched on by hand", "hardcoded-unlock", (d) => write(d, "TidyList/Store.swift", "final class Store { var isPro = true }"));
+N("no encryption declaration", "export-compliance", (d) => edit(d, "TidyList.xcodeproj/project.pbxproj", (t) => t.replace(/.*ITSAppUsesNonExemptEncryption.*\n/, "")));
+N("local address outside a preview", "dev-urls", (d) => write(d, "TidyList/API.swift", 'let apiBase = URL(string: "http://192.168.1.20:8080")!'));
+N("empty Android RevenueCat key", "revenuecat-keys", (d) => edit(d, "android/app/src/main/java/app/tidylist/MainActivity.kt", (t) => t.replace('"goog_AbCdEfGhIjKlMnOp"', '""')));
+N("location in Swift without a purpose string", "ios-purpose-strings", (d) => write(d, "TidyList/Nearby.swift", "import CoreLocation\nlet manager = CLLocationManager()\nfunc ask() { manager.requestWhenInUseAuthorization() }"));
+// False alarms seen in real Flutter and native apps.
+quiet(NATIVE, "native: \"Mastodon\" and UIApplication aren't a purchase TODO", "hardcoded-unlock", (d) => write(d, "TidyList/About.swift", 'struct About: View { var body: some View { Text("Mastodon for iOS v\\(UIApplication.appVersion())") } }'));
+quiet(NATIVE, "native: saving photos needs only the add-only key", "ios-purpose-strings", (d) => { write(d, "TidyList/Save.swift", "import Photos\nlet ok = PHPhotoLibrary.authorizationStatus(for: .addOnly) != .denied"); edit(d, "TidyList.xcodeproj/project.pbxproj", (t) => t.replace("INFOPLIST_KEY_ITSApp", 'INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save your list as an image to Photos.";\n\t\t\t\tINFOPLIST_KEY_ITSApp')); });
+quiet(NATIVE, "native: purpose string kept in InfoPlist.strings", "ios-purpose-strings", (d) => { edit(d, "TidyList.xcodeproj/project.pbxproj", (t) => t.replace(/.*NSCameraUsageDescription.*\n/, "")); write(d, "TidyList/Base.lproj/InfoPlist.strings", '"NSCameraUsageDescription" = "Take a photo of a product to add it to your shopping list.";'); });
+quiet(NATIVE, "native: reminders access with the reminders key", "ios-purpose-strings", (d) => { write(d, "TidyList/Remind.swift", "import EventKit\nlet store = EKEventStore()"); edit(d, "TidyList.xcodeproj/project.pbxproj", (t) => t.replace("INFOPLIST_KEY_ITSApp", 'INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Add list items to your Reminders.";\n\t\t\t\tINFOPLIST_KEY_ITSApp')); });
+quiet(NATIVE, "native: a model's creationDate isn't a file timestamp", "privacy-manifest", (d) => write(d, "TidyList/Item.swift", "struct Item { var creationDate: Date }"));
+quiet(NATIVE, "native: a server the app starts on the device", "dev-urls", (d) => write(d, "TidyList/Local.swift", 'let url = URL(string: "http://127.0.0.1:\\(port)/health")'));
+quiet(FLUTTER, "Flutter: OAuth to the app's own accounts needs no Sign in with Apple", "sign-in-with-apple", (d) => { edit(d, "pubspec.yaml", (t) => t.replace(/ {2}(google_sign_in|sign_in_with_apple).*\n/g, "")); pub(d, "flutter_appauth"); edit(d, "lib/login_page.dart", (t) => t.replace(/.*(GoogleSignIn|SignInWithApple).*\n/g, "")); });
+quiet(FLUTTER, "Flutter: R8 is on by default", "android-r8-off", () => {});
+quiet(FLUTTER, "Flutter: a desktop-only fallback address", "dev-urls", (d) => write(d, "lib/redirect.dart", "final scheme = PlatformInfos.isMobile ? 'app' : 'http://localhost:3001';"));
+quiet(FLUTTER, "Flutter: \"This app needs X to Y\" says why", "ios-purpose-strings", (d) => edit(d, "ios/Runner/Info.plist", (t) => t.replace("Take a photo of a product to add it to your shopping list.", "This app needs camera access to scan barcodes of products")));
+// Odd project files seen in real Flutter and native apps.
+const tmpOf = (fixture, mutate) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "pf-odd-")); fs.cpSync(fixture, d, { recursive: true }); mutate(d); return d; };
+const odd = (name, fixture, mutate, check) => { fwCases++; const d = tmpOf(fixture, mutate); try { const why = check(scan(d, { remember: false }), d); if (why) fails.push(`${name}: ${why}`); } catch (e) { fails.push(`${name}: threw ${e.message}`); } fs.rmSync(d, { recursive: true, force: true }); };
+const rule = (res, id) => res.findings.filter((f) => f.rule === id);
+odd("binary Info.plist is read", FLUTTER, (d) => fs.copyFileSync(new URL("./fixtures/binary-Info.plist", import.meta.url), path.join(d, "ios/Runner/Info.plist")), (r) => rule(r, "ios-purpose-strings").length || rule(r, "export-compliance").length ? "purpose strings or encryption key not read from a binary plist" : null);
+odd("UTF-16 InfoPlist.strings is read", NATIVE, (d) => { edit(d, "TidyList.xcodeproj/project.pbxproj", (t) => t.replace(/.*NSCameraUsageDescription.*\n/, "")); fs.mkdirSync(path.join(d, "TidyList/Base.lproj")); fs.writeFileSync(path.join(d, "TidyList/Base.lproj/InfoPlist.strings"), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('"NSCameraUsageDescription" = "Take a photo of a product to add it to your list.";\n', "utf16le")])); }, (r) => (rule(r, "ios-purpose-strings").length ? "camera text in a UTF-16 strings file not read" : null));
+odd("Capacitor app isn't called ready", NATIVE, (d) => write(d, "package.json", JSON.stringify({ name: "cap", dependencies: { "@capacitor/core": "7.0.0", "@capacitor/ios": "7.0.0" } })), (r) => (r.project.framework !== "capacitor" || Object.values(r.verdict).some((v) => /ready/i.test(v)) || r.findings.length ? `framework ${r.project.framework}, ${JSON.stringify(r.verdict)}` : null));
+odd("Kotlin Multiplatform Android module is found", NATIVE, (d) => { fs.renameSync(path.join(d, "android"), path.join(d, "composeApp")); fs.renameSync(path.join(d, "composeApp/app/src/main"), path.join(d, "composeApp/app/src/androidMain")); fs.rmSync(path.join(d, "composeApp/settings.gradle.kts")); write(d, "settings.gradle.kts", 'include(":composeApp:app")'); }, (r) => (!r.project.manifest || !r.profile.android ? "no Android manifest or Google Play target" : null));
+odd("Flutter app without ios/ or android/ isn't called ready", FLUTTER, (d) => { fs.rmSync(path.join(d, "ios"), { recursive: true }); fs.rmSync(path.join(d, "android"), { recursive: true }); }, (r) => (Object.values(r.verdict).some((v) => /ready/i.test(v)) ? JSON.stringify(r.verdict) : null));
+odd("Flutter app with a pubspec that doesn't parse is still Flutter", FLUTTER, (d) => write(d, "pubspec.yaml", "name: [unclosed\n\t:"), (r) => (r.project.framework !== "flutter" ? r.project.framework : null));
+odd("app-only screen called PaywallView isn't a hosted paywall", NATIVE, (d) => edit(d, "TidyList/PaywallView.swift", (t) => t.replace("\\(package.storeProduct.localizedPriceString) per month, renews monthly", "Monthly plan, renews monthly")), (r) => (!rule(r, "paywall-price").length ? "price check skipped" : null));
+odd("audio capture isn't the camera", NATIVE, (d) => { edit(d, "TidyList.xcodeproj/project.pbxproj", (t) => t.replace(/.*NSCameraUsageDescription.*\n/, "")); edit(d, "TidyList/ScanView.swift", (t) => t.replace("requestAccess(for: .video)", "requestAccess(for: .audio)")); }, (r) => { const m = rule(r, "ios-purpose-strings").map((f) => f.message).join(" "); return /camera/i.test(m) || !/microphone/i.test(m) ? `got: ${m || "nothing"}` : null; });
+odd("deleteAccountFromList isn't account deletion", FLUTTER, (d) => edit(d, "lib/settings_page.dart", (t) => t.replace(/.*Delete account.*\n/, "      ListTile(title: const Text('Remove from list'), onTap: () => deleteAccountFromList(1)),\n")), (r) => (!rule(r, "account-deletion").length ? "counted as deletion" : null));
+odd("readiness doesn't pass checks that didn't run", FLUTTER, () => {}, (r) => { const out = formatReadiness(r, null, {}); return /Code checks passed:[^|]*permission-timing/.test(out) || !/Not checked by code for Flutter apps/.test(out) ? "permission-timing shown as passed" : null; });
+// From the 0.9 sweep of 18 more open-source apps (Nextcloud, Element X, WordPress, Bitwarden, Thunderbird, Immich, AppFlowy, Signal and others).
+const PBX = "TidyList.xcodeproj/project.pbxproj";
+const toBrand = (d) => { fs.mkdirSync(path.join(d, "Brand")); fs.renameSync(path.join(d, "TidyList/Info.plist"), path.join(d, "Brand/TidyList.plist")); edit(d, PBX, (t) => t.replace("INFOPLIST_FILE = TidyList/Info.plist;", "INFOPLIST_FILE = Brand/TidyList.plist;")); };
+odd("Info.plist named by INFOPLIST_FILE is found", NATIVE, toBrand, (r) => (r.project.infoPlist?.file !== "Brand/TidyList.plist" ? `picked ${r.project.infoPlist?.file}` : null));
+odd("a demo Xcode project doesn't stand in for the app's", NATIVE, (d) => { fs.mkdirSync(path.join(d, "Demo/Demo.xcodeproj"), { recursive: true }); write(d, "Demo/Demo.xcodeproj/project.pbxproj", "// !$*UTF8*$!\n{ buildSettings = { INFOPLIST_FILE = Demo/Info.plist; }; }"); }, (r) => (r.project.pbxproj?.file !== PBX ? `picked ${r.project.pbxproj?.file}` : null));
+odd("XcodeGen project.yml is read", NATIVE, (d) => { const keys = (read(d, PBX).match(/^\s*INFOPLIST_KEY_\w+ = .*$/gm) || []).map((l) => "        " + l.trim().replace(" = ", ": ").replace(/;$/, "")); fs.rmSync(path.join(d, "TidyList.xcodeproj"), { recursive: true }); fs.renameSync(path.join(d, "TidyList/Info.plist"), path.join(d, "TidyList/App.plist")); write(d, "project.yml", `name: TidyList\ntargets:\n  TidyList:\n    type: application\n    info:\n      path: TidyList/App.plist\n    settings:\n      base:\n        PRODUCT_BUNDLE_IDENTIFIER: app.tidylist\n${keys.join("\n")}\n`); write(d, "Vendor/project-demo.yml", "targets:\n  Demo:\n    type: application\n"); }, (r) => (r.project.pbxproj?.file !== "project.yml" || r.project.infoPlist?.file !== "TidyList/App.plist" || rule(r, "ios-purpose-strings").length ? `pbx ${r.project.pbxproj?.file}, plist ${r.project.infoPlist?.file}, ${rule(r, "ios-purpose-strings").map((f) => f.message)}` : null));
+odd("app project inside a folder beside a root workspace is found", NATIVE, (d) => { fs.mkdirSync(path.join(d, "App")); fs.renameSync(path.join(d, "TidyList.xcodeproj"), path.join(d, "App/TidyList.xcodeproj")); edit(d, "App/" + PBX, (t) => t.replace("INFOPLIST_FILE = TidyList/Info.plist;", "INFOPLIST_FILE = ../TidyList/Info.plist;")); fs.rmSync(path.join(d, "android"), { recursive: true }); fs.mkdirSync(path.join(d, "TidyList.xcworkspace")); write(d, "TidyList.xcworkspace/contents.xcworkspacedata", '<Workspace version = "1.0"><FileRef location = "group:App/TidyList.xcodeproj"></FileRef></Workspace>'); }, (r) => (r.project.infoPlist?.file !== "TidyList/Info.plist" || r.project.pbxproj?.file !== "App/" + PBX ? `plist ${r.project.infoPlist?.file}, pbx ${r.project.pbxproj?.file}` : null));
+odd("Android app module behind a convention plugin is found", NATIVE, (d) => edit(d, "android/app/build.gradle.kts", (t) => t.replace("alias(libs.plugins.android.application)", 'id("io.tidylist.android-compose-application")')), (r) => (!r.project.manifest || !r.profile.android ? "no Android app found" : null));
+odd("AGP 9 optimization { enable = true } is R8 on", NATIVE, (d) => edit(d, "android/app/build.gradle.kts", (t) => t.replace(/isMinifyEnabled = true\n\s*proguardFiles\([^\n]*\)/, "optimization {\n                enable = true\n            }")), (r) => (rule(r, "android-r8-off").length ? "R8 called off" : null));
+odd("Lorem ipsum in a preview inside a helper is sample data", NATIVE, (d) => write(d, "TidyList/ListPreviews.swift", 'import SwiftUI\n\nstruct ListView_Previews: PreviewProvider {\n    static var previews: some View { ListView(model: makeModel()) }\n\n    private static func makeModel() -> ListModel {\n        ListModel(title: "Lorem ipsum dolor sit amet")\n    }\n}\n\nextension ListModel {\n    static var example = ListModel(title: "Coming soon")\n    func loadDummyData() {\n        title = "Lorem ipsum"\n    }\n}\n'), (r) => (rule(r, "placeholder-content").length ? rule(r, "placeholder-content")[0].evidence.map((e) => e.file + ":" + e.line).join(", ") : null));
+odd("Lorem ipsum in real screen code is still caught", NATIVE, (d) => write(d, "TidyList/AboutView.swift", 'import SwiftUI\n\nstruct AboutView: View {\n    var body: some View {\n        Text("Lorem ipsum dolor sit amet")\n    }\n}\n'), (r) => (!rule(r, "placeholder-content").length ? "missed" : null));
+odd("code that writes a PEM header isn't a leaked key", NATIVE, (d) => write(d, "TidyList/Keys.swift", 'func pem(_ body: String) -> String {\n    var result = body\n    result.insert(contentsOf: "-----BEGIN PRIVATE KEY-----\\n", at: result.startIndex)\n    return result\n}\n'), (r) => (rule(r, "exposed-secrets").length ? "flagged" : null));
+odd("a real private key in the app is still caught", NATIVE, (d) => write(d, "TidyList/Keys.swift", `let key = """\n-----BEGIN PRIVATE KEY-----\n${"MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7".repeat(2)}\n-----END PRIVATE KEY-----\n"""\n`), (r) => (!rule(r, "exposed-secrets").length ? "missed" : null));
+odd("local addresses that aren't dev servers stay quiet", FLUTTER, (d) => write(d, "lib/servers.dart", "const referrer = 'http://localhost';\nfinal field = TextField(decoration: InputDecoration(hintText: 'http://localhost:11434'));\nvoid populateTestLoginInfo() {\n  server.text = 'http://10.1.15.216:2283/api';\n}\n"), (r) => (rule(r, "dev-urls").length ? rule(r, "dev-urls")[0].evidence.map((e) => e.text).join(" | ") : null));
+odd("a dev server the app calls is still caught", FLUTTER, (d) => write(d, "lib/api.dart", "final api = Dio(BaseOptions(baseUrl: 'http://192.168.1.20:8080/api'));\n"), (r) => (!rule(r, "dev-urls").length ? "missed" : null));
+odd("premium flags in Swift previews aren't unlocks", NATIVE, (d) => write(d, "TidyList/ItemPreviews.swift", "#if DEBUG\nprivate enum ItemPreviewData {\n    static var state: ItemState {\n        ItemState(\n            name: \"Milk\",\n            hasPremium: true,\n        )\n    }\n}\n#endif\n"), (r) => (rule(r, "hardcoded-unlock").length ? "flagged" : null));
+odd("a purchase TODO next to real StoreKit handling is an old note", NATIVE, (d) => write(d, "TidyList/Store.swift", "// TODO: support pending purchases\nfunc listen() async {\n    for await result in Transaction.updates {\n        if case .verified(let t) = result { await t.finish() }\n    }\n}\n"), (r) => (rule(r, "hardcoded-unlock").some((f) => f.severity === "blocker") ? "called a blocker" : null));
+odd("StoreKit 2 entitlements without a restore button is a warning, not a blocker", NATIVE, (d) => { edit(d, "TidyList/PaywallView.swift", (t) => t.replace(/.*[Rr]estore.*\n/g, "")); write(d, "TidyList/Entitlements.swift", "func refresh() async {\n    for await result in Transaction.currentEntitlements { _ = result }\n}\n"); }, (r) => { const f = rule(r, "restore-purchases"); return f.length !== 1 || f[0].severity !== "warning" ? `got ${f.map((x) => x.severity).join(",") || "nothing"}` : null; });
+odd("mock review gives Flutter starting points", FLUTTER, (d) => write(d, "lib/cam.dart", "Future<void> f() => Permission.camera.request();"), (r) => { const out = mockReview(r, { store: "apple" }); return !/App starts in: lib\/main\.dart/.test(out) || !/camera: lib\/cam\.dart:1/.test(out) || /JS\/TS/.test(out) ? "missing entry or permission line" : null; });
+console.log(`FLUTTER AND NATIVE: ${fwCases} planted problems and the clean apps checked`);
 console.log(`FALSE ALARMS: ${Object.keys(QUIET).length} known cases checked`);
 console.log(`RECALL: ${pass}/${Object.keys(CASES).length} rules caught their planted problem`);
 if (missingCases.length) console.log("No recall case for:", missingCases.join(", "));

@@ -1,0 +1,9 @@
+[versions]
+targetSdk = "36"
+revenuecat = "8.10.0"
+
+[libraries]
+revenuecat = { module = "com.revenuecat.purchases:purchases", version.ref = "revenuecat" }
+
+[plugins]
+android-application = { id = "com.android.application", version = "8.7.0" }

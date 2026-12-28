@@ -1,0 +1,26 @@
+// !$*UTF8*$!
+{
+	objects = {
+		A1 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
+		};
+		A2 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1;
+			productName = RevenueCat;
+		};
+		A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TidyList/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = TidyList;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo of a product to add it to your shopping list.";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+	};
+}

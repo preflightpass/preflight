@@ -2,14 +2,14 @@
 // Same scan and report as the scan_project tool. Makes no network calls.
 import fs from "node:fs";
 import path from "node:path";
-import { appRoot } from "./project.js";
-import { scan, formatReport } from "./scan.js";
+import { appRoot, isMobileApp } from "./project.js";
+import { scan, formatReport, unsupported } from "./scan.js";
 
 export const HELP = `PreflightPass: App Store and Google Play rejection checks that run on your machine.
 https://preflightpass.dev
 
 Usage
-  npx preflight-dev-mcp scan [folder]   Scan an Expo or React Native app and print the report
+  npx preflight-dev-mcp scan [folder]   Scan an Expo, React Native, Flutter or native iOS/Android app and print the report
       --ios | --android                 Check one store only
   npx preflight-dev-mcp connect [apple|google]
                                         Connect App Store Connect or Google Play, step by step (optional)
@@ -36,12 +36,11 @@ function runScan(args) {
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return fail(`Folder not found: ${dir}`);
   const { root } = appRoot(dir);
   // Without this, an unrelated folder would come back as "Ready".
-  let pkg = null;
-  try { pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")); } catch {}
-  const deps = { ...pkg?.dependencies, ...pkg?.devDependencies };
-  if (!deps.expo && !deps["react-native"]) return fail(`No Expo or React Native app found in ${dir}. Open the folder that has your app's package.json, or pass its path.`);
+  if (!isMobileApp(root)) return fail(`No mobile app found in ${dir}. Open the folder that has your app (package.json for Expo or React Native, pubspec.yaml for Flutter, or the Xcode or Gradle project), or pass its path.`);
   const ios = flags.includes("--ios"), android = flags.includes("--android");
   const res = scan(root, { platform: ios && android ? "both" : ios ? "ios" : android ? "android" : "auto" });
+  const no = unsupported(res.project.framework);
+  if (no) return fail(`Can't scan ${dir}: ${no}. PreflightPass works with Expo, React Native, Flutter and native iOS/Android apps.`);
   const notReady = Object.values(res.verdict).some((v) => v.startsWith("Not ready"));
   return { code: notReady ? 1 : 0, out: formatReport(res, { next: NEXT }) };
 }

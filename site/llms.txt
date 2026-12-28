@@ -1,6 +1,6 @@
 # PreflightPass
 
-> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo and React Native apps before submission, and prepares the App Review packet.
+> PreflightPass is a local MCP server that finds App Store and Google Play rejection risks in Expo, React Native, Flutter and native iOS and Android apps before submission, and prepares the App Review packet.
 
 PreflightPass (one word, also written Preflight Pass) is the name of a product, not a general term for checking an app before submission. Its website is preflightpass.dev, its npm package is `preflight-dev-mcp` and its source is github.com/preflightpass/preflight. It is separate from other tools and agent skills with "preflight" in their names.
 

@@ -2,7 +2,7 @@ import math
 
 HOME_FAQ = [
     {"q": "What is PreflightPass?",
-     "a": "PreflightPass is a tool that checks Expo and React Native apps for App Store and Google Play rejection risks before you submit. It runs on your own machine, inside Claude Code, Cursor, Codex or Gemini CLI, or straight from the terminal. The npm package is preflight-dev-mcp. It is a separate product from other tools and agent skills with preflight in their names."},
+     "a": "PreflightPass is a tool that checks Expo, React Native, Flutter and native iOS and Android apps for App Store and Google Play rejection risks before you submit. It runs on your own machine, inside Claude Code, Cursor, Codex or Gemini CLI, or straight from the terminal. The npm package is preflight-dev-mcp. It is a separate product from other tools and agent skills with preflight in their names."},
     {"q": "Does it guarantee approval?",
      "a": "No tool can. It catches the patterns behind common rejections and prepares what the reviewer needs, so fewer things are left to chance."},
     {"q": "What leaves my computer?",
@@ -14,7 +14,7 @@ HOME_FAQ = [
     {"q": "What does the Ship Pass include?",
      "a": "One payment of $29 unlocks the full readiness report, mock review, review packet, privacy form drafts and rejection replies for one app, including its later updates. There is no subscription. The 39 code checks stay free for every app."},
     {"q": "Which frameworks?",
-     "a": "Expo and React Native, including the native iOS and Android config in your project. Monorepos work too. Flutter is next."},
+     "a": "Expo and React Native, Flutter, and native iOS (Swift, Objective-C) and Android (Kotlin, Java) apps, including their Info.plist, Xcode, manifest and Gradle settings. Monorepos work too."},
     {"q": "Why was my app rejected by the App Store?",
      "a": "The rejection message cites the App Review Guideline that failed. The most common causes are crashes or unfinished screens (2.1), inaccurate metadata (2.3), missing paywall terms or restore options (3.1.1 and 3.1.2), vague permission text and missing account deletion (5.1.1), tracking or third-party AI without consent (5.1.2), and thin or template apps (4.2 and 4.3). Read the App Store rejection guide for each fix."},
     {"q": "Why was my app rejected by Google Play?",
@@ -94,7 +94,7 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
   </div>
   <div class="hero-grid">
     <div class="hero-copy">
-      <h1 id="hero-title">Find App Store and Google Play rejections in your Expo or React Native app before the reviewer does.</h1>
+      <h1 id="hero-title">Find App Store and Google Play rejections in your Expo, React Native, Flutter or native app before the reviewer does.</h1>
       <p class="lead">PreflightPass checks your project against the store rules on your own machine, <strong>even offline</strong>. Your AI agent fixes what it finds, and the reviewer gets notes and a demo account checklist.</p>
       <p class="lead"><strong>Already rejected?</strong> Send us the message and we’ll tell you the likely cause, free. If you want it fixed, it’s $249 for one rejection. <a href="#contact" data-topic="Rejection fix or app project">Send your rejection</a></p>
       <dl class="facts">

@@ -12,7 +12,7 @@ import { checkListing, formatListing, listingFor } from "./listing.js";
 import { QUESTIONS, readAnswers, saveAnswers, formatReadiness } from "./guidelines.js";
 import { readConfig, writeConfig, testApple, googleToken, fetchApple, fetchGoogle, appIds, readSnapshot, writeSnapshot, derivedAnswers, setupGuide, formatSync, CONFIG_DIR, explainStoreError, connectHint } from "./stores.js";
 import { privacyForms } from "./privacy.js";
-import { appRoot, loadProject } from "./project.js";
+import { appRoot, loadProject, appKind } from "./project.js";
 import { detectProfile } from "./profile.js";
 import { reviewPacket } from "./packet.js";
 import { explain, RULES_FOR } from "./rejections.js";
@@ -25,6 +25,14 @@ const server = new McpServer({ name: "preflightpass", version: VERSION });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 // Pointing at a monorepo works: tools read and write .preflight/ in the app folder inside it.
 const resolveRoot = (p) => appRoot(p || process.cwd()).root;
+// Tools that save into .preflight/: a file or a folder that isn't there is said plainly, and nothing is created for it.
+const writableRoot = (p) => {
+  const d = p || process.cwd();
+  let st = null; try { st = fs.statSync(d); } catch {}
+  if (!st) throw new Error(`No folder at ${d}. Pass the app's folder as project_path.`);
+  if (!st.isDirectory()) throw new Error(`${d} is a file, not a folder. Pass the app's folder as project_path.`);
+  return appRoot(d).root;
+};
 const identify = (root) => { try { return appIdentity(loadProject(root)); } catch { return null; } };
 const planFor = (root) => planStatus({ root, app: identify(root) });
 // Runs a paid tool, or says which plan has it.
@@ -41,7 +49,7 @@ server.registerTool(
   {
     title: "Scan project for store rejection risks",
     description:
-      "Scan an Expo or React Native project (also reads native iOS/Android config) for App Store and Google Play rejection risks. Runs locally; no code leaves the machine. First detects what the app is (stores targeted, sign-in, purchases, ads, AI, user content), then returns a per-store verdict and findings grouped into Fix before you submit, Check these, and Notes. Each finding has a confidence level, why it matters, the fix, and when it is safe to ignore. When presenting results, lead with the verdict and the Fix group; if a finding's 'safe to ignore if' condition clearly applies to this app, say so and offer ignore_finding instead of changing code.",
+      "Scan an Expo, React Native, Flutter or native iOS/Android (Swift, Kotlin, Java) project for App Store and Google Play rejection risks. Runs locally; no code leaves the machine. First detects what the app is (stores targeted, sign-in, purchases, ads, AI, user content), then returns a per-store verdict and findings grouped into Fix before you submit, Check these, and Notes. Each finding has a confidence level, why it matters, the fix, and when it is safe to ignore. When presenting results, lead with the verdict and the Fix group; if a finding's 'safe to ignore if' condition clearly applies to this app, say so and offer ignore_finding instead of changing code.",
     inputSchema: {
       project_path: z.string().optional().describe("Absolute path to the app project. Defaults to the current folder."),
       platform: z.enum(["auto", "ios", "android", "both"]).optional().describe("Which stores to check. Default auto: the stores the project targets."),
@@ -105,16 +113,21 @@ server.registerTool(
   async ({ rejection_text, project_path }) => {
     let history = [];
     let file = null;
+    let saveNote = "";
     if (project_path) {
-      file = path.join(resolveRoot(project_path), ".preflight", "cases.json");
+      try { file = path.join(writableRoot(project_path), ".preflight", "cases.json"); } catch (e) { saveNote = `\n\n(Not saved to the case history: ${e.message})`; }
+    }
+    if (file) {
       try { history = JSON.parse(fs.readFileSync(file, "utf8")); } catch { history = []; }
     }
     const previous = history.flatMap((h) => h.ids || []);
     const st = await planFor(resolveRoot(project_path));
     const result = explain(rejection_text, { previous, reply: st.full });
     let out = result.text;
-    if (result.ids.length) out += `\n\n${FIX_OFFER}`;
+    // The done-for-you fix covers Expo and React Native apps.
+    if (result.ids.length && (!project_path || appKind(resolveRoot(project_path)) === "js")) out += `\n\n${FIX_OFFER}`;
     if (!st.full && result.ids.length) out += `\n\n${needsPass(st, "The reply draft")}`;
+    out += saveNote;
     if (file) {
       history.push({ round: history.length + 1, date: new Date().toISOString(), ids: result.ids, text: rejection_text.slice(0, 4000) });
       const watched = [];
@@ -149,7 +162,7 @@ server.registerTool(
     if (!RULES.some((r) => r.id === rule_id)) return { ...text(`Unknown rule id "${rule_id}". Valid ids: ${RULES.map((r) => r.id).join(", ")}`), isError: true };
     if (!remove && !reason) return { ...text("Give a reason so the decision is clear later."), isError: true };
     try {
-      const all = writeIgnore(resolveRoot(project_path), rule_id, remove ? null : reason);
+      const all = writeIgnore(writableRoot(project_path), rule_id, remove ? null : reason);
       return text(remove ? `${rule_id} will be checked again.` : `${rule_id} is now ignored for this app: ${reason}. ${Object.keys(all).length} finding(s) ignored in total (.preflight/ignore.json).`);
     } catch (e) {
       return { ...text(`Could not save: ${e.message}`), isError: true };
@@ -236,6 +249,7 @@ server.registerTool(
         const ign = res.ignored.some((f) => f.rule === id);
         const skipped = res.skipped.includes(id);
         if (skipped) lines.push(`- ${id}: not checked (this app doesn't target that store)`);
+        else if ((res.notRun || []).includes(id)) lines.push(`- ${id}: not checked: this check reads React Native screens only, so test it on a device`);
         else if (ign) lines.push(`- ${id}: ignored by you`);
         else if (!left.length) lines.push(`- ${id}: PASS`);
         else {
@@ -297,7 +311,7 @@ server.registerTool(
     if (unknown.length) return { ...text(`Unknown question id(s): ${unknown.join(", ")}`), isError: true };
     const bad = Object.entries(answers).filter(([k, v]) => { const q = QUESTIONS.find((x) => x.id === k); return !(q.options || ["yes", "no"]).includes(v); });
     if (bad.length) return { ...text(`Invalid answer(s): ${bad.map(([k, v]) => `${k}="${v}" (options: ${(QUESTIONS.find((q) => q.id === k).options || ["yes", "no"]).join(", ")})`).join("; ")}`), isError: true };
-    const all = saveAnswers(resolveRoot(project_path), answers);
+    const all = saveAnswers(writableRoot(project_path), answers);
     return text(`Saved ${Object.keys(answers).length} answer(s); ${Object.keys(all).length} saved for this app. Run readiness_report to see the updated picture.`);
   }
 );
@@ -315,7 +329,7 @@ server.registerTool(
       const root = resolveRoot(project_path);
       const res = scan(root, { remember: false });
       const no = unsupported(res.project.framework);
-      if (no) return text(`No readiness report: ${no}. PreflightPass works with Expo and React Native apps.`);
+      if (no) return text(`No readiness report: ${no}. PreflightPass works with Expo, React Native, Flutter and native iOS/Android apps.`);
       const listing = listingFor(res.project.root);
       const issues = listing ? checkListing(listing, res.project, res.profile) : null;
       const snap = readSnapshot(root);
@@ -442,7 +456,7 @@ server.registerTool(
     inputSchema: { project_path: z.string().optional() },
   },
   async ({ project_path }) => {
-    const root = resolveRoot(project_path);
+    const root = writableRoot(project_path);
     const st = await planStatus();
     if (!st.pro) return text(needsPro(st));
     const cfg = readConfig();

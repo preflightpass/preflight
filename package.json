@@ -12,6 +12,9 @@
     "rejection",
     "expo",
     "react-native",
+    "flutter",
+    "swift",
+    "kotlin",
     "claude-code"
   ],
   "author": "PreflightPass",

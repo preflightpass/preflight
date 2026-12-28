@@ -6,6 +6,8 @@ Find App Store and Google Play rejections before the reviewer does, and prepare 
 
 PreflightPass is an MCP server. It runs on your own machine inside Claude Code, Codex or Gemini CLI, or on its own from the terminal. Your code is never uploaded.
 
+It reads Expo and React Native apps, Flutter apps, and native iOS (Swift, Objective-C) and Android (Kotlin, Java) apps.
+
 ## Tools
 
 | Tool | What it does |
@@ -77,7 +79,7 @@ In your agent, inside an app project:
 - "Make the review packet. Demo account is review@myapp.com / Test1234"
 - "Apple rejected us, here's the message: ..."
 
-## What it checks (39 rules, dated 2026-12-22)
+## What it checks (39 rules, dated 2026-12-29)
 
 - **Build and upload:** iOS 26 SDK requirement (Expo SDK 54+), Google Play 16 KB page sizes, target API 36, R8 code optimization, privacy manifest, export compliance setting
 - **Completeness:** local or tunnel URLs in release code, premium unlocked in code, placeholder content, placeholder app name, website wrappers
@@ -87,6 +89,8 @@ In your agent, inside an app project:
 - **Safety:** user-generated content moderation (1.2), crypto rules, sensitive Android permissions, contacts access on Android 17, iPad testing
 
 Works on monorepos too: point it at the repo and it finds the app (apps/mobile, packages/app-mobile…) and also reads the workspace packages the app imports.
+
+Flutter and native apps: it reads `pubspec.yaml`, the Xcode project (Info.plist, build settings, InfoPlist.strings, PrivacyInfo.xcprivacy, CocoaPods and Swift packages) and the Gradle app module (manifest, build files, version catalog, ProGuard rules), plus your Dart, Swift, Objective-C, Kotlin and Java code. The same SDK is recognised under its Flutter, CocoaPods, Swift Package and Gradle names. Three reviewer-path checks (when each permission is asked, a sign-in wall on launch, handling Don't Allow) read React Native screens only for now; the report says so.
 
 ## How it thinks
 

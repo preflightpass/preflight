@@ -2,7 +2,7 @@ These terms cover the PreflightPass package, the paid plans and the Done for you
 
 ## What PreflightPass does
 
-PreflightPass checks Expo and React Native projects against known App Store and Google Play rejection patterns, and drafts material for the review. It is guidance, not legal advice, and it doesn't guarantee approval. Apple and Google make every review decision. You are responsible for what you submit, including checking the drafts before you use them.
+PreflightPass checks Expo, React Native, Flutter and native iOS and Android projects against known App Store and Google Play rejection patterns, and drafts material for the review. It is guidance, not legal advice, and it doesn't guarantee approval. Apple and Google make every review decision. You are responsible for what you submit, including checking the drafts before you use them.
 
 ## Licence
 

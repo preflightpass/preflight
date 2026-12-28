@@ -234,18 +234,25 @@ export function permissionTiming(p, map) {
 export function paywalls(p, map) {
   const files = map.screens.filter((s) => s.roles.includes("paywall")).map((s) => s.file);
   for (const s of p.sources) if (/(paywall|Paywall)/.test(s.file.split("/").pop()) && /\.(t|j)sx$/.test(s.file) && !files.includes(s.file)) files.push(s.file);
+  // Flutter and native screens: files named like a paywall that show purchase or price code.
+  if (p.framework === "flutter" || p.framework === "native") for (const s of p.sources) {
+    if (!/\.(dart|swift|kt|java)$/.test(s.file) || files.includes(s.file)) continue;
+    const name = s.file.split("/").pop();
+    if ((/paywall/i.test(name) || (/(subscri|upgrade|premium|pro_?(page|screen|view)|Pro(View|Screen|Page))/i.test(name) && /purchase|priceString|displayPrice|formattedPrice|localizedPrice|Product\.products|getOfferings|SubscriptionStoreView|BillingClient/.test(s.text))) && /Widget\s+build\(|var\s+body\s*:\s*some\s+View|UIViewController|@Composable|setContentView|onCreateView/.test(s.text)) files.push(s.file);
+  }
   return files.map((f) => {
     const t = p.sources.find((s) => s.file === f)?.text || "";
     return {
       file: f,
-      ui: /<[A-Z]\w*[\s/>]/.test(t),
-      hosted: /RevenueCatUI|presentPaywall|<Paywall\b|Superwall/.test(t),
-      price: /priceString|localizedPrice|displayPrice|\.price\b|pricePerMonth|\$\d|€\d|£\d/.test(t),
-      period: /(per |\/\s?)(week|month|year|wk|mo|yr)|weekly|monthly|yearly|annual|subscriptionPeriod|periodUnit/i.test(t),
+      ui: /<[A-Z]\w*[\s/>]/.test(t) || (!/\.(t|j)sx?$/.test(f) && /Widget\s+build\(|var\s+body\s*:\s*some\s+View|UIViewController|@Composable|setContentView|onCreateView/.test(t)),
+      // RevenueCat's PaywallView is hosted; an app's own screen that happens to be called PaywallView isn't.
+      hosted: /RevenueCatUI|presentPaywall|<Paywall\b|Superwall|PaywallFooterView|presentPaywallIfNeeded|SubscriptionStoreView/.test(t) || (/PaywallView\b/.test(t) && !/(struct|class|func|fun|object)\s+PaywallView\b/.test(t)),
+      price: /priceString|localizedPrice|displayPrice|formattedPrice|\.price\b|pricePerMonth|\$\d|€\d|£\d/.test(t),
+      period: /(per |\/\s?)(week|month|year|wk|mo|yr)|weekly|monthly|yearly|annual|subscriptionPeriod|periodUnit|billingPeriod/i.test(t),
       terms: /terms of (use|service)|\bEULA\b|stdeula|\/terms|TERMS_URL|termsUrl|\.terms\b/i.test(t),
       privacy: /privacy/i.test(t),
       restore: /restorePurchases|restoreTransactions|restore purchases|getAvailablePurchases|Restore/i.test(t),
-      close: /router\.back\(|navigation\.goBack\(|onClose|onDismiss|dismiss\(|["'`>](Not now|Skip|Maybe later|Close|Continue with free)["'`<]|name=["'`](close|x)["'`]|accessibilityLabel=["'`]Close/i.test(t),
+      close: /router\.back\(|navigation\.goBack\(|onClose|onDismiss|dismiss\(|Navigator\.(of\([^)]*\)\.)?pop\(|context\.pop\(|\.popBackStack\(|\bfinish\(\)|Icons\.close|xmark|"Not now"|'Not now'|["'`>](Not now|Skip|Maybe later|Close|Continue with free)["'`<]|name=["'`](close|x)["'`]|accessibilityLabel=["'`]Close/i.test(t),
       trial: /free trial|try (it )?free|\d+[- ]day(s)? free/i.test(t),
     };
   });
@@ -266,7 +273,7 @@ export function buildAppMap(p) {
     permissions: permissionTiming(p, map),
     paywalls: paywalls(p, map),
     webview: webviewShare(map),
-    accountDeletion: p.sources.find((s) => /delete (my )?account|deleteAccount|deleteUser\(|\.auth\.admin\.deleteUser|account deletion/i.test(s.text))?.file || null,
+    accountDeletion: p.sources.find((s) => /delete (my )?account|deleteAccount(?!From)|(?<![a-z])deleteUser\(|\.auth\.admin\.deleteUser|account deletion/i.test(s.text))?.file || null,
   };
 }
 

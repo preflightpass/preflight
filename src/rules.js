@@ -4,32 +4,34 @@
 // ignoreIf (when it is genuinely fine), verified date, and run(project, profile) -> findings.
 import fs from "node:fs";
 import path from "node:path";
-import { grep, hasDep } from "./project.js";
+import { grep, hasDep, depFile } from "./project.js";
 import { DEPS } from "./profile.js";
 import { buildAppMap } from "./appmap.js";
-import { manifestCheck } from "./privacy.js";
+import { manifestCheck, appCodeReasons } from "./privacy.js";
 
 // The app map is built once per scan and shared by the rules that need it.
 export const appMap = (p) => (p._appmap ||= buildAppMap(p));
 
 const DEMO_FILES = /(design-?system|designer-?mode|playground|showcase|style-?demo|storybook|sandbox|catalog|dev-?api|dev-?server|mock-?server|debug-?menu|dev-?menu)/i;
-export const RULES_VERSION = "2026-12-22";
+export const RULES_VERSION = "2026-12-29";
 const V = "2026-12-15";
 
 // ---------- helpers ----------
 const PERMISSION_MAP = [
-  { deps: ["expo-camera", "react-native-vision-camera", "react-native-camera"], key: "NSCameraUsageDescription", plugin: "cameraPermission", what: "camera" },
-  { deps: ["expo-image-picker", "react-native-image-picker", "react-native-image-crop-picker", "expo-media-library"], key: "NSPhotoLibraryUsageDescription", plugin: "photosPermission", what: "photo library" },
-  { deps: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation"], key: "NSLocationWhenInUseUsageDescription", plugin: "locationWhenInUsePermission", what: "location" },
-  { deps: ["expo-contacts", "react-native-contacts"], key: "NSContactsUsageDescription", plugin: "contactsPermission", what: "contacts" },
-  { deps: ["expo-audio", "expo-av", "react-native-audio-recorder-player", "@react-native-voice/voice"], key: "NSMicrophoneUsageDescription", plugin: "microphonePermission", what: "microphone", use: /useAudioRecorder|Audio\.Recording|requestRecordingPermissionsAsync|startRecording|AudioRecorder|Voice\.start|getUserMedia/ },
-  { deps: ["expo-calendar", "react-native-calendar-events"], key: "NSCalendarsUsageDescription", plugin: "calendarPermission", what: "calendar" },
-  { deps: ["expo-local-authentication", "react-native-biometrics"], key: "NSFaceIDUsageDescription", plugin: "faceIDPermission", what: "Face ID" },
-  { deps: ["expo-tracking-transparency", "react-native-tracking-transparency"], key: "NSUserTrackingUsageDescription", plugin: "userTrackingPermission", what: "tracking" },
-  { deps: ["react-native-health", "@kingstinct/react-native-healthkit"], key: "NSHealthShareUsageDescription", plugin: "healthSharePermission", what: "health data" },
+  // code: the same access in Swift or Objective-C, or through Flutter's permission_handler (Flutter and native apps only).
+  { deps: ["expo-camera", "react-native-vision-camera", "react-native-camera"], key: "NSCameraUsageDescription", plugin: "cameraPermission", what: "camera", code: /AVCaptureDevice\.(requestAccess|default|authorizationStatus)\(\s*(for:\s*)?(\.video|AVMediaType(Video|\.video))|AVCaptureDevice\.default\(\s*\.builtIn\w*Camera|sourceType\s*=\s*\.camera|Permission\.camera\b/ },
+  { deps: ["expo-image-picker", "react-native-image-picker", "react-native-image-crop-picker", "expo-media-library"], key: "NSPhotoLibraryUsageDescription", plugin: "photosPermission", what: "photo library", code: /PHPhotoLibrary\.(requestAuthorization|authorizationStatus)|PHAsset\.fetchAssets|Permission\.photos\b/ },
+  { deps: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation"], key: "NSLocationWhenInUseUsageDescription", plugin: "locationWhenInUsePermission", what: "location", code: /\.requestWhenInUseAuthorization\(\)|\.requestAlwaysAuthorization\(\)|CLLocationButton|Permission\.location(WhenInUse|Always)?\b/ },
+  { deps: ["expo-contacts", "react-native-contacts"], key: "NSContactsUsageDescription", plugin: "contactsPermission", what: "contacts", code: /CNContactStore\(\)|Permission\.contacts\b/ },
+  { deps: ["expo-audio", "expo-av", "react-native-audio-recorder-player", "@react-native-voice/voice"], key: "NSMicrophoneUsageDescription", plugin: "microphonePermission", what: "microphone", use: /useAudioRecorder|Audio\.Recording|requestRecordingPermissionsAsync|startRecording|AudioRecorder|Voice\.start|getUserMedia|startRecorder|SpeechToText\(\)/, code: /AVAudioRecorder\(|requestRecordPermission|AVAudioApplication\.requestRecordPermission|AVCaptureDevice\.(requestAccess|authorizationStatus)\(\s*(for:\s*)?(\.audio|AVMediaType(Audio|\.audio))|SFSpeechRecognizer\(|Permission\.microphone\b/ },
+  { deps: ["expo-calendar", "react-native-calendar-events"], key: "NSCalendarsUsageDescription", plugin: "calendarPermission", what: "calendar", also: /^NS(Calendars|Reminders)\w*UsageDescription$/, code: /EKEventStore\(\)|Permission\.calendar(FullAccess)?\b/ },
+  { deps: ["expo-local-authentication", "react-native-biometrics"], key: "NSFaceIDUsageDescription", plugin: "faceIDPermission", what: "Face ID", code: /LAContext\(\)/ },
+  { deps: ["expo-tracking-transparency", "react-native-tracking-transparency"], key: "NSUserTrackingUsageDescription", plugin: "userTrackingPermission", what: "tracking", code: /ATTrackingManager\.requestTrackingAuthorization|Permission\.appTrackingTransparency\b/ },
+  { deps: ["react-native-health", "@kingstinct/react-native-healthkit"], key: "NSHealthShareUsageDescription", plugin: "healthSharePermission", what: "health data", code: /HKHealthStore\(\)/ },
 ];
 const VAGUE = [/allow \$\(PRODUCT_NAME\) to access/i, /^this app (needs|requires|uses)/i, /^(needed|required|access|permission)\.?$/i, /for (app )?functionality/i];
-const isVague = (s) => !s || s.length < 25 || VAGUE.some((r) => r.test(s));
+// "This app needs your camera" is vague; "This app needs your camera to scan barcodes" says why.
+const isVague = (s) => !s || s.length < 25 || VAGUE.some((r) => r.test(s) && !(r === VAGUE[1] && /\b(to|so|for)\s+\w+\s+\w+/i.test(s.replace(VAGUE[1], ""))));
 
 function permissionTexts(p) {
   const found = {};
@@ -37,6 +39,16 @@ function permissionTexts(p) {
   if (p.infoPlist?.text) {
     const re = /<key>(NS\w+UsageDescription)<\/key>\s*<string>([\s\S]*?)<\/string>/g;
     let m; while ((m = re.exec(p.infoPlist.text))) add(m[1], m[2].trim(), p.infoPlist.file);
+  }
+  // Localized texts: "NSCameraUsageDescription" = "…"; in InfoPlist.strings.
+  if (p.infoPlistStrings?.text) {
+    const re = /"?(NS\w+UsageDescription)"?\s*=\s*"((?:\\.|[^"\\])*)"\s*;/g;
+    let m; while ((m = re.exec(p.infoPlistStrings.text))) add(m[1], m[2].trim(), p.infoPlistStrings.file);
+  }
+  // Generated Info.plist: INFOPLIST_KEY_NSCameraUsageDescription = "…"; in the Xcode project.
+  if (p.pbxproj?.text) {
+    const re = /INFOPLIST_KEY_(NS\w+UsageDescription) = ("((?:\\.|[^"\\])*)"|[^;\s]+);/g;
+    let m; while ((m = re.exec(p.pbxproj.text))) add(m[1], (m[3] ?? m[2]).replace(/\\"/g, '"').trim(), p.pbxproj.file);
   }
   const cfg = p.appConfigText || ""; let m;
   // Read to the matching quote, so an apostrophe ("You'll use...") doesn't cut the text short.
@@ -91,6 +103,13 @@ function androidPermissions(p) {
 }
 function targetSdk(p) {
   for (const g of p.gradle) { const m = g.text.match(/targetSdk(?:Version)?\s*[=:]?\s*(\d{2})/); if (m) return { value: +m[1], file: g.file }; }
+  // targetSdk = libs.versions.targetSdk.get().toInt(): the number is in gradle/libs.versions.toml.
+  const ref = p.gradle.map((g) => g.text.match(/targetSdk(?:Version)?\s*[=:(]?\s*libs\.versions\.([\w.]+?)\.get\(\)/)?.[1]).find(Boolean);
+  if (ref && p.versionCatalog) {
+    const key = ref.replace(/[._-]/g, "[._-]");
+    const m = p.versionCatalog.text.match(new RegExp(`^\\s*${key}\\s*=\\s*"(\\d{2})"`, "m"));
+    if (m) return { value: +m[1], file: p.versionCatalog.file };
+  }
   const m = p.appConfigText.match(/targetSdkVersion["']?\s*:\s*(\d{2})/);
   return m ? { value: +m[1], file: p.appConfigFile } : null;
 }
@@ -124,7 +143,7 @@ function gradleBool(p, text, expr, depth = 0) {
 }
 // { on: true | false | null, ev } where ev is the line that decides it.
 function r8State(p) {
-  const g = p.gradle.find((x) => /android\/app\/build\.gradle/.test(x.file));
+  const g = p.gradle.find((x) => x.app);
   const cfg = noComments(p.appConfigText || "");
   const opt = cfg.match(/["']?enable(?:Minify|Proguard)InReleaseBuilds["']?\s*:\s*([^,}\n]+)/);
   if (opt && !/^false\b/.test(opt[1].trim())) return { on: /^true\b/.test(opt[1].trim()) ? true : null };
@@ -138,11 +157,16 @@ function r8State(p) {
   const types = gradleBlock(text, "buildTypes");
   const rel = types && gradleBlock(types, "release");
   const at = { file: g.file, ...lineWith(g.text, /^\s*(minifyEnabled|isMinifyEnabled)\b/) };
-  if (rel == null) return { on: null };
+  if (rel == null) return { on: p.framework === "flutter" ? true : null };
+  // Android Gradle Plugin 9: optimization { enable = true } in the release block.
+  const agp9 = gradleBlock(rel, "optimization")?.match(/\benable\s*=\s*(\w+)/)?.[1];
+  if (agp9 === "true") return { on: true, release: rel };
   const set = rel.match(/(?:\bminifyEnabled|\bisMinifyEnabled)\s*=?\s*(.+)/)?.[1];
   if (set == null) {
     // Not set: Android's default is off, unless another Gradle file of the app's own could set it.
     const own = [...text.matchAll(/apply\s*\(?\s*from\s*[:=]\s*(.+)/g)].some((m) => !/node_modules|\.\.\/\.\.\/node|react|sentry|codepush|fonts\.gradle/i.test(m[1]));
+    // Flutter's Gradle plugin turns R8 on for release builds unless the app says otherwise.
+    if (p.framework === "flutter") return { on: true, release: rel };
     return own || /minifyEnabled|isMinifyEnabled/.test(text) ? { on: null } : { on: false, ev: { file: g.file, ...lineWith(g.text, /^\s*buildTypes\b/), text: "no minifyEnabled in the release build type" } };
   }
   return { on: gradleBool(p, text, set), ev: at, release: rel };
@@ -151,8 +175,54 @@ function r8State(p) {
 // Consent for cookies, ads or tracking isn't consent to send data to an AI provider.
 const OTHER_CONSENT = /cookie|gdpr|AdsConsent|\bUMP\b|(ads?|analytics|tracking|marketing)[-_ ]?consent|consent[-_ ]?(for )?(ads?|analytics|tracking|marketing)/i;
 
-const infoText = (p) => (p.appConfigText || "") + "\n" + (p.infoPlist?.text || "");
-const pkgEv = (list) => [{ file: "package.json", text: list.join(", ") }];
+const infoText = (p) => (p.appConfigText || "") + "\n" + (p.infoPlist?.text || "") + "\n" + (p.pbxproj?.text || "");
+const pkgEv = (list, p) => (p ? [...new Set(list.map((d) => depFile(p, d)))].map((file) => ({ file, text: list.filter((d) => depFile(p, d) === file).join(", ") })) : [{ file: "package.json", text: list.join(", ") }]);
+// Fix text by kind of project: expo (also the default), rn, flutter, native.
+const isNativeish = (p) => p.framework === "flutter" || p.framework === "native";
+const by = (p, o) => (p.framework === "flutter" ? o.flutter : p.framework === "native" ? o.native : p.framework === "react-native" ? o.rn : null) ?? o.expo;
+const plistName = (p) => p.infoPlist?.file || (p.framework === "flutter" ? "ios/Runner/Info.plist" : "Info.plist");
+
+// SwiftUI #Preview / PreviewProvider and Compose @Preview blocks hold sample data that never ships.
+function inPreview(p, hit) {
+  const lines = (p.sources.find((s) => s.file === hit.file)?.text || "").split("\n");
+  const indent = (l) => l.match(/^\s*/)[0].replace(/\t/g, "    ").length;
+  let level = indent(lines[hit.line - 1] || "");
+  // Walk out through the enclosing scopes (each less indented than the last): a preview, or sample data, if any of them is one.
+  for (let i = hit.line - 2; i >= 0; i--) {
+    const l = lines[i]; if (!l.trim()) continue;
+    const ind = indent(l);
+    if (ind >= level) continue;
+    if (/^\s*#Preview\b|PreviewProvider\b/.test(l) || lines.slice(Math.max(0, i - 3), i + 1).some((x) => /^\s*@(\w+)?Previews?\b/.test(x))) return true;
+    if (/^\s*(@\w+(\([^)]*\))?\s+)*((public|private|internal|fileprivate|final|open|static|override|lazy|const)\s+)*(struct|class|enum|extension|func|fun|actor|object|var|let|val)\b/.test(l)
+      && /\b(func|fun|var|let|val|struct|class|object|enum|extension|actor)\s+\w*([Pp]review|[Ss]ample|[Ee]xample|[Mm]ock|[Dd]emo|[Dd]ummy|[Ff]ake|[Ss]tub|[Pp]laceholder)\w*/.test(l)) return true;
+    level = ind;
+    if (ind === 0) return false;
+  }
+  return false;
+}
+
+// Flutter and native apps: where the app starts, and where the code asks for each permission.
+export function nativeFacts(p) {
+  const code = p.sources.filter((s) => !s.server && !s.mock);
+  const entries = [];
+  const dartMain = code.find((s) => /(^|\/)lib\/main\.dart$/.test(s.file)) || code.find((s) => /\.dart$/.test(s.file) && /\bvoid\s+main\s*\(/.test(s.text));
+  if (dartMain) entries.push(dartMain.file);
+  if (p.framework === "native") {
+    const ios = code.find((s) => /\.swift$/.test(s.file) && /^\s*@main\b|@UIApplicationMain/m.test(s.text)) || code.find((s) => /\.(m|swift)$/.test(s.file) && /UIApplicationMain\(/.test(s.text));
+    if (ios) entries.push(ios.file);
+    const blocks = (p.manifest?.text || "").split(/(?=<activity(?:-alias)?\b)/).filter((b) => /^<activity/.test(b) && /android\.intent\.category\.LAUNCHER/.test(b.split(/<\/activity(?:-alias)?>/)[0]));
+    const head = blocks[0]?.match(/^<activity(?:-alias)?\b[^>]*>/)?.[0] || "";
+    const cls = (head.match(/android:targetActivity="([^"]+)"/) || head.match(/android:name="([^"]+)"/))?.[1].split(".").pop();
+    const file = cls && code.find((s) => new RegExp(`(^|/)${cls}\\.(kt|java)$`).test(s.file));
+    if (file) entries.push(file.file);
+  }
+  const permissions = [];
+  for (const m of PERMISSION_MAP) {
+    if (!m.code) continue;
+    for (const h of grep(p, m.code, { limit: 2, code: true })) permissions.push({ what: m.what, file: h.file, line: h.line });
+  }
+  return { entries, permissions };
+}
 
 // ---------- rules ----------
 export const RULES = [
@@ -195,7 +265,7 @@ export const RULES = [
         return [{ message: `Expo SDK ${pr.expoSdk.major} targets an API level below 36 by default, and this project doesn't set its own.`, evidence: [{ file: "package.json", text: `expo ${pr.expoSdk.raw}` }], fix: "Upgrade to Expo SDK 54 or later, which targets API 36, then run npx expo install --fix and test edge-to-edge and permission changes." }];
       }
       if (!t || t.value >= 36) return [];
-      return [{ message: `targetSdk is ${t.value}; Google Play requires 36 or higher.`, evidence: [{ file: t.file, text: `targetSdk ${t.value}` }], fix: "Raise targetSdk to 36 (Expo: a current SDK or expo-build-properties android.targetSdkVersion) and test edge-to-edge and permission changes." }];
+      return [{ message: `targetSdk is ${t.value}; Google Play requires 36 or higher.`, evidence: [{ file: t.file, text: `targetSdk ${t.value}` }], fix: by(p, { expo: "Raise targetSdk to 36 (Expo: a current SDK or expo-build-properties android.targetSdkVersion) and test edge-to-edge and permission changes.", flutter: "Set targetSdk = 36 in android/app/build.gradle (or upgrade Flutter, whose flutter.targetSdkVersion follows Play's minimum), then test edge-to-edge and permission changes.", native: "Raise targetSdk to 36 in the app module's Gradle file, then test edge-to-edge and permission changes." }) }];
     },
   },
   {
@@ -204,7 +274,7 @@ export const RULES = [
     why: "From 15 February 2027, apps with more than 10 MB of DEX code (games: 50 MB) need at least 25% shrinking, optimization and obfuscation. Google says missing it may affect visibility and publishing on Google Play. The Expo and React Native templates leave R8 off.",
     ignoreIf: "Play Console's App bundle explorer shows your DEX code is under 10 MB (50 MB for games), or each percentage is already 25% or more.",
     run(p, pr) {
-      if (p.framework !== "expo" && p.framework !== "react-native") return [];
+      if (p.framework === "unknown") return [];
       const r8 = r8State(p);
       const guide = "Test a release build on a real device before shipping: R8 can remove code that's only reached by reflection.";
       if (r8.on === false) {
@@ -234,7 +304,16 @@ export const RULES = [
     why: "Uploads using required-reason APIs get ITMS-91053 warnings; some SDKs without manifests block the upload with ITMS-91061.",
     ignoreIf: "your Expo SDK and libraries generate the manifest for you and your last upload had no ITMS-91053/91061 email.",
     run(p, pr) {
-      if (["flutter", "unknown"].includes(p.framework) || p.privacyManifest || /privacyManifests/.test(p.appConfigText)) return [];
+      if (p.framework === "unknown" || /privacyManifests/.test(p.appConfigText)) return [];
+      // Flutter and native: check the app's own Swift and Objective-C code.
+      if (isNativeish(p)) {
+        const r = appCodeReasons(p);
+        const missing = r.uses.filter((u) => !u.declared);
+        if (!missing.length) return [];
+        const names = missing.map((u) => `${u.cat.replace("NSPrivacyAccessedAPICategory", "")}${u.reason ? ` (${u.reason})` : ""}`).join(", ");
+        return [{ message: r.manifest ? `Your code uses required-reason APIs that ${r.manifest} doesn't declare: ${names}.` : `Your code uses required-reason APIs and the app has no PrivacyInfo.xcprivacy: ${names}.`, evidence: missing.map((u) => u.hits[0]), fix: `${r.manifest ? `Add them to ${r.manifest}` : `Add a privacy manifest to the app target (Xcode > File > New > File > App Privacy${p.framework === "flutter" ? ", in ios/Runner" : ""})`} under NSPrivacyAccessedAPITypes, with the reason codes that are true for your app, and update SDKs to versions that ship their own manifests.`, confidence: "high" }];
+      }
+      if (p.privacyManifest) return [];
       // Expo SDK 50+ without an ios/ folder: prebuild writes a PrivacyInfo.xcprivacy covering React Native itself.
       // What can still fail is a third-party library that uses required-reason APIs without its own manifest.
       const managed = p.framework === "expo" && !p.infoPlist && (pr.expoSdk?.major || 0) >= 50;
@@ -255,7 +334,7 @@ export const RULES = [
     ignoreIf: "your app uses non-exempt encryption (custom cryptography beyond HTTPS); then answer the questions properly instead.",
     run(p) {
       if (/ITSAppUsesNonExemptEncryption|usesNonExemptEncryption/.test(infoText(p))) return [];
-      return [{ message: "No ITSAppUsesNonExemptEncryption / ios.config.usesNonExemptEncryption setting found.", evidence: [], fix: "If the app only uses HTTPS and standard OS encryption, set ios.config.usesNonExemptEncryption: false in app.json (or ITSAppUsesNonExemptEncryption = NO in Info.plist)." }];
+      return [{ message: by(p, { expo: "No ITSAppUsesNonExemptEncryption / ios.config.usesNonExemptEncryption setting found.", flutter: "No ITSAppUsesNonExemptEncryption setting found in Info.plist.", native: "No ITSAppUsesNonExemptEncryption setting found in Info.plist or the build settings." }), evidence: [], fix: by(p, { expo: "If the app only uses HTTPS and standard OS encryption, set ios.config.usesNonExemptEncryption: false in app.json (or ITSAppUsesNonExemptEncryption = NO in Info.plist).", flutter: `If the app only uses HTTPS and standard OS encryption, add ITSAppUsesNonExemptEncryption = NO (a Boolean, false) to ${plistName(p)}.`, native: `If the app only uses HTTPS and standard OS encryption, add ITSAppUsesNonExemptEncryption = NO to ${plistName(p)} (or INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO in build settings).` }) }];
     },
   },
 
@@ -287,13 +366,26 @@ export const RULES = [
         if (DEMO_PATH.test(h.file)) return false;
         // https://localhost with no port is a common WebView origin, not a server address.
         if (/https:\/\/localhost/i.test(h.text) && !/http:\/\/|:\d{2,5}|\$\{/.test(h.text.match(/https?:\/\/[^\s'"`]+/)?.[0] || "")) return false;
+        if (isNativeish(p)) {
+          // A server the app starts itself on this device (localhost:$port), and sample data in previews.
+          if (/(localhost|127\.0\.0\.1):(\$\{|\$\w|\\\()/.test(h.text) || inPreview(p, h)) return false;
+          // http://localhost with no port is an internal origin or header value, not a dev server (those have ports).
+          const url = h.text.match(/https?:\/\/[^\s'"`)\]]+/)?.[0] || "";
+          if (/^https?:\/\/(localhost|127\.0\.0\.1)(?![:\d])/i.test(url)) return false;
+          // Hint text in an input field, and code inside a branch or function named for development or testing.
+          if (/hintText|labelText|helperText|\bhint\s*[:=]|\.hint\b/.test(names)) return false;
+          const src = (p.sources.find((s) => s.file === h.file)?.text || "").split("\n");
+          if (src.slice(Math.max(0, h.line - 4), h.line - 1).some((l) => /\b(case\s+[\w.]*|func|fun|void|Future<\w*>|static)\b[^\n]*(develop|debug|test|dummy|fake|sample)\w*/i.test(l) || /\b\w*(Develop|Debug|TestLogin|Test)\w*\s*[:(]/.test(l))) return false;
+          // Network and VPN extensions talk to a proxy running on the device itself.
+          if (/(PacketTunnel|NetworkExtension|Tunnel|VPN)[^/]*\//i.test(h.file) && /127\.0\.0\.1|localhost/.test(url)) return false;
+        }
         if (/\.(startsWith|includes|endsWith|match|test)\(\s*['"`]https?:\/\/(localhost|127)|[!=]==?\s*['"`]https?:\/\/(localhost|127)/i.test(h.text)) return false;
         const src = p.sources.find((s) => s.file === h.file); if (!src) return true;
         const near = src.text.split("\n").slice(Math.max(0, h.line - 6), h.line).join("\n");
-        return !/__DEV__|isDev\b|IS_DEV|IS_WEB\b|Platform\.OS\s*===\s*['"]web|window\.location|NODE_ENV\s*[!=]==?\s*['"](development|production)|isDebug|\.debug\b/.test(near);
+        return !/__DEV__|isDev\b|IS_DEV|IS_WEB\b|Platform\.OS\s*===\s*['"]web|window\.location|NODE_ENV\s*[!=]==?\s*['"](development|production)|isDebug|\.debug\b|kDebugMode|kReleaseMode|kProfileMode|kIsWeb|isDesktop|isMobile|Platform\.is(Linux|Windows|MacOS)|#if\s+(DEBUG|targetEnvironment\(simulator\))|BuildConfig\.(DEBUG|BUILD_TYPE)|isDebuggable/.test(near);
       }).slice(0, 5);
       if (!hits.length) return [];
-      return [{ message: "The code contains local, LAN or tunnel URLs. Reviewers can't reach these.", evidence: hits, fix: "Point release builds at your production API (use an env variable per EAS profile) and keep local URLs behind __DEV__." }];
+      return [{ message: "The code contains local, LAN or tunnel URLs. Reviewers can't reach these.", evidence: hits, fix: by(p, { expo: "Point release builds at your production API (use an env variable per EAS profile) and keep local URLs behind __DEV__.", flutter: "Point release builds at your production API (--dart-define per flavor) and keep local URLs behind kDebugMode.", native: "Point release builds at your production API and keep local URLs behind #if DEBUG (iOS) or BuildConfig.DEBUG (Android)." }) }];
     },
   },
   {
@@ -306,7 +398,9 @@ export const RULES = [
       const flags = grep(p, /\b(isPro|isPremium|hasPro|hasPremium|isSubscribed|premiumUnlocked|proUnlocked)\s*[:=]\s*true\b/i, { limit: 20, code: true }).filter((h) => {
         const lines = p.sources.find((s) => s.file === h.file).text.split("\n");
         const near = lines.slice(Math.max(0, h.line - 5), h.line + 1).join("\n");
-        if (/entitlements|customerInfo|\.active\b|isActive|expiration|GRANT|purchaseUpdated|receipt|status\s*===/i.test(near)) return false;
+        if (/entitlements|customerInfo|\.active\b|isActive|expiration|GRANT|purchaseUpdated|receipt|status\s*===|currentEntitlements|Transaction\.|PurchaseState|purchaseStatus|verified/i.test(near)) return false;
+        // Swift and Kotlin pass flags as arguments (hasPremium: true) in previews, sample data and test fixtures.
+        if (isNativeish(p) && (inPreview(p, h) || /preview|fixture|mock|sample/i.test(h.file.split("/").pop()))) return false;
         // "isSubscribed" also means a socket or event subscription: only count it in purchase code.
         const text = lines.join("\n");
         if (/isSubscribed/i.test(h.text) && !/purchase|entitlement|revenuecat|paywall|premium|in-?app|storekit|billing/i.test(text)) return false;
@@ -314,13 +408,16 @@ export const RULES = [
         if (/\blet\s+isSubscribed/.test(h.text) && /\bisSubscribed\s*=\s*false\b/.test(text)) return false;
         return true;
       });
-      const todos = grep(p, /TODO.*(storekit|revenuecat|purchase|paywall|iap)/i, { limit: 3 });
+      const todos = grep(p, /\bTODO\b.*(storekit|revenuecat|purchase|paywall|\biap\b)/i, { limit: 3 });
       const hits = [...flags.slice(0, 3), ...todos].slice(0, 5);
       if (!hits.length) return [];
       // Only TODO notes, while real entitlement code exists elsewhere: probably an old note, not unfinished purchases.
-      const wired = grep(p, /entitlements\.active|customerInfo\.entitlements|getCustomerInfo\(|purchasePackage\(|finishTransaction\(|getAvailablePurchases\(/, { limit: 1, code: true });
+      const wired = grep(p, isNativeish(p)
+        // StoreKit, Play Billing and the Flutter purchase plugins finishing a purchase.
+        ? /entitlements\.active|customerInfo\.entitlements|getCustomerInfo\(|purchasePackage\(|finishTransaction\(|getAvailablePurchases\(|\.finish\(\)|Transaction\.(updates|currentEntitlements)|acknowledgePurchase|consumeAsync|consumePurchase|queryPurchasesAsync|completePurchase\(|purchaseStream/
+        : /entitlements\.active|customerInfo\.entitlements|getCustomerInfo\(|purchasePackage\(|finishTransaction\(|getAvailablePurchases\(/, { limit: 1, code: true });
       if (!flags.length && wired.length) return [{ message: "A TODO about purchases is still in the code, but real purchase code exists elsewhere, so it's probably an old note.", evidence: [...todos, ...wired.map((w) => ({ ...w, text: `purchases wired here: ${w.text}` }))].slice(0, 4), fix: "Check the TODO is done and delete it, so it doesn't mislead you or a reviewer reading crash logs.", severity: "info", confidence: "medium" }];
-      return [{ message: "Premium looks switched on by hand, or purchase code was left unfinished.", evidence: hits, fix: "Wire the flag to the real purchase result (e.g. RevenueCat customerInfo.entitlements.active) and remove debug unlocks from release builds." }];
+      return [{ message: "Premium looks switched on by hand, or purchase code was left unfinished.", evidence: hits, fix: by(p, { expo: "Wire the flag to the real purchase result (e.g. RevenueCat customerInfo.entitlements.active) and remove debug unlocks from release builds.", native: "Wire the flag to the real purchase result (StoreKit Transaction.currentEntitlements, Play Billing queryPurchasesAsync, or RevenueCat entitlements) and remove debug unlocks from release builds." }) }];
     },
   },
   {
@@ -329,7 +426,7 @@ export const RULES = [
     why: "Apps that feel unfinished are rejected for completeness or inaccurate metadata.",
     ignoreIf: "the text only appears in dev screens, tests, or as an input placeholder hint.",
     run(p) {
-      const hits = grep(p, /lorem ipsum|coming soon|test@test|under construction/i, { limit: 20, code: true }).filter((h) => !DEMO_FILES.test(h.file) && !/\bplaceholder\s*[=:]|placeholderText/i.test(h.text)).slice(0, 6);
+      const hits = grep(p, /lorem ipsum|coming soon|test@test|under construction/i, { limit: 20, code: true }).filter((h) => !DEMO_FILES.test(h.file) && !/\bplaceholder\s*[=:]|placeholderText|hintText|\bprompt\s*:|\.hint\s*=/i.test(h.text) && !(isNativeish(p) && (inPreview(p, h) || /font|preview/i.test(h.file.split("/").pop())))).slice(0, 6);
       if (!hits.length) return [];
       return [{ message: "Placeholder or unfinished text found.", evidence: hits, fix: "Replace with real content or hide the screen until it's finished." }];
     },
@@ -341,8 +438,8 @@ export const RULES = [
     ignoreIf: "the store listing uses a different, final name and this is only the project name.",
     run(p, pr) {
       const n = pr.name || "";
-      if (!n || !/^(my-?app|app|untitled|expo-?app|new-?app)$|\b(test|beta|demo|debug)\b/i.test(n)) return [];
-      return [{ message: `The app name is "${n}".`, evidence: [{ file: p.appConfigFile || "package.json", text: n }], fix: "Set the final display name (expo.name) that matches your store listing." }];
+      if (!n || !/^(my[-_]?app|app|untitled|expo[-_]?app|new[-_]?app|flutter[-_]application[-_]?\d*|runner)$|\b(test|beta|demo|debug)\b/i.test(n)) return [];
+      return [{ message: `The app name is "${n}".`, evidence: [{ file: p.appConfigFile || (p.framework === "flutter" ? (p.infoPlist?.file || "pubspec.yaml") : p.framework === "native" ? (p.infoPlist?.file || p.manifest?.file) : "package.json"), text: n }], fix: by(p, { expo: "Set the final display name (expo.name) that matches your store listing.", flutter: "Set the final display name (CFBundleDisplayName in ios/Runner/Info.plist and android:label in AndroidManifest.xml) that matches your store listing.", native: "Set the final display name (CFBundleDisplayName on iOS, the app_name string on Android) that matches your store listing." }) }];
     },
   },
   {
@@ -351,6 +448,14 @@ export const RULES = [
     why: "Apple rejects apps that are mainly a repackaged website.",
     ignoreIf: "the WebView is a small part of the app (help pages, checkout for physical goods) and the core features are native.",
     run(p) {
+      if (isNativeish(p)) {
+        // Flutter webview packages, WKWebView or Android's WebView loading a remote site, in an app with few screens.
+        const remote = grep(p, /loadRequest\(\s*(URLRequest\(url:\s*)?(Uri\.parse\(|URL\(string:)\s*["']https?:\/\/|initialUrlRequest:\s*URLRequest\(\s*url:\s*WebUri\(\s*["']https?:\/\/|\.loadUrl\(\s*["']https?:\/\/|\.load\(URLRequest\(url:\s*URL\(string:\s*"https?:\/\//, { limit: 3, code: true });
+        if (!remote.length) return [];
+        const screens = p.sources.filter((s) => /\.(dart|swift|kt|java)$/.test(s.file) && /extends\s+(StatelessWidget|StatefulWidget|ConsumerWidget|ConsumerStatefulWidget|HookWidget)|:\s*View\s*\{|:\s*UI\w*ViewController\b|@Composable\s+(\w+\s+)*fun\s+\w+Screen\b|:\s*(AppCompat|Component|Fragment)?Activity\(\)|:\s*Fragment\(/.test(s.text)).length;
+        if (screens > 8) return [];
+        return [{ message: `A WebView loads a remote site and the app has only about ${screens} screens.`, evidence: remote, fix: "Make the core feature native, and explain in review notes what the app does that the website can't." }];
+      }
       if (!hasDep(p, "react-native-webview").length) return [];
       const m = appMap(p);
       const remote = grep(p, /<WebView[\s\S]{0,200}?uri:\s*["'`]https?:\/\//, { limit: 3 });
@@ -371,16 +476,26 @@ export const RULES = [
     why: "Apple rejects permission prompts that don't explain clearly why the app needs access.",
     ignoreIf: "the library is installed but the app never asks for that permission.",
     run(p) {
+      // A Flutter app without its ios/ folder yet (flutter create adds it) has no Info.plist to check.
+      if (isNativeish(p) && !p.infoPlist && !p.pbxproj) return [];
       const texts = permissionTexts(p); const out = [];
       for (const map of PERMISSION_MAP) {
-        const used = hasDep(p, ...map.deps); if (!used.length) continue;
-        const v = texts[map.key] || texts[`plugin:${map.plugin}`];
+        const used = hasDep(p, ...map.deps);
+        // Flutter and native apps can ask for access in their own code, with no library for it.
+        const inCode = !used.length && isNativeish(p) && map.code ? grep(p, map.code, { limit: 2, code: true }) : [];
+        if (!used.length && !inCode.length) continue;
+        // Asking only to save photos (.addOnly) needs NSPhotoLibraryAddUsageDescription instead.
+        if (inCode.length && map.key === "NSPhotoLibraryUsageDescription" && inCode.every((h) => /addOnly/.test(h.text)) && texts.NSPhotoLibraryAddUsageDescription) continue;
+        const v = texts[map.key] || texts[`plugin:${map.plugin}`] || (map.also && Object.entries(texts).find(([k]) => map.also.test(k))?.[1]);
         // Playback-only libraries (audio) don't need the permission unless the code records.
-        if (map.use && !grep(p, map.use, { limit: 1, code: true }).length) {
+        // (Code that asks for the permission itself has already shown it records.)
+        if (map.use && !inCode.length && !grep(p, map.use, { limit: 1, code: true }).length) {
           if (v && isVague(v.value)) out.push({ message: `${map.key} is set to "${v.value}", but the app doesn't seem to record. Apple may ask why it's there.`, evidence: [{ file: v.file, text: v.value }], fix: `If the app never records, turn the permission off in the ${used[0]} plugin options (or remove the key); otherwise make the text specific.`, severity: "warning", confidence: "low" });
           continue;
         }
-        if (!v) out.push({ message: `Uses ${used.join(", ")} (${map.what}) but no ${map.key} text was found, so a generic default may be shown.`, evidence: pkgEv(used), fix: `Add a specific ${map.key} (or the plugin's "${map.plugin}" option): what it's for, with an example.` });
+        if (!v) out.push(isNativeish(p)
+          ? { message: `${used.length ? `Uses ${used.join(", ")}` : "The code asks for"} ${map.what} access but no ${map.key} was found in Info.plist. iOS stops the app when it asks without one.`, evidence: used.length ? pkgEv(used, p) : inCode, fix: `Add ${map.key} to ${plistName(p)}${p.framework === "native" ? " (or the target's Info tab in Xcode)" : ""}: what it's for, with an example.` }
+          : { message: `Uses ${used.join(", ")} (${map.what}) but no ${map.key} text was found, so a generic default may be shown.`, evidence: pkgEv(used), fix: `Add a specific ${map.key} (or the plugin's "${map.plugin}" option): what it's for, with an example.` });
         else if (isVague(v.value)) out.push({ message: `${map.key} is too vague: "${v.value}".`, evidence: [{ file: v.file, text: v.value }], fix: "Name the feature and why, e.g. \"Take a photo of your outfit to add it to your wardrobe.\"", confidence: "high" });
       }
       return out;
@@ -392,7 +507,7 @@ export const RULES = [
     why: "Background location needs extra purpose text on iOS and a declaration, prominent disclosure and video on Google Play. Reviewers reject it when the use isn't clear.",
     ignoreIf: "the app only uses location while it's open.",
     run(p) {
-      const bg = grep(p, /startLocationUpdatesAsync|startGeofencingAsync|isIosBackgroundLocationEnabled|isAndroidBackgroundLocationEnabled|BackgroundGeolocation/, { limit: 3 });
+      const bg = grep(p, /startLocationUpdatesAsync|startGeofencingAsync|isIosBackgroundLocationEnabled|isAndroidBackgroundLocationEnabled|BackgroundGeolocation|allowsBackgroundLocationUpdates\s*=\s*true|startMonitoringSignificantLocationChanges\(\)|(?<![\w.])LocationPermission\.always\b|enableBackgroundMode\(\s*enable:\s*true|Permission\.locationAlways\b/, { limit: 3, code: isNativeish(p) });
       if (!bg.length) return [];
       const always = /NSLocationAlwaysAndWhenInUseUsageDescription|locationAlwaysAndWhenInUsePermission/.test(infoText(p));
       return [{ message: `The app tracks location in the background${always ? "" : " but no \"Always\" purpose string was found"}.`, evidence: bg, fix: "Add NSLocationAlwaysAndWhenInUseUsageDescription, show an in-app disclosure before asking, and prepare the Play Console declaration and video. Ask yourself whether foreground location is enough." }];
@@ -406,7 +521,9 @@ export const RULES = [
     run(p, pr) {
       if (!pr.health) return [];
       const write = /NSHealthUpdateUsageDescription|healthUpdatePermission/.test(infoText(p));
-      return [{ message: `Uses ${hasDep(p, ...DEPS.health).join(", ")}${write ? "" : "; no NSHealthUpdateUsageDescription found (needed if you write data)"}.`, evidence: pkgEv(hasDep(p, ...DEPS.health)), fix: "Add both Health purpose strings, keep health data out of ads and iCloud, enable the HealthKit capability, and complete Play Console's Health apps declaration (and Health Connect permissions) for Android." }];
+      const sdks = hasDep(p, ...DEPS.health);
+      const ev = sdks.length ? pkgEv(sdks, p) : grep(p, /HKHealthStore\(\)|HealthConnectClient\.getOrCreate/, { limit: 2, code: true });
+      return [{ message: `${sdks.length ? `Uses ${sdks.join(", ")}` : "The code reads HealthKit or Health Connect"}${write || !pr.ios ? "" : "; no NSHealthUpdateUsageDescription found (needed if you write data)"}.`, evidence: ev, fix: "Add both Health purpose strings, keep health data out of ads and iCloud, enable the HealthKit capability, and complete Play Console's Health apps declaration (and Health Connect permissions) for Android." }];
     },
   },
   {
@@ -417,7 +534,10 @@ export const RULES = [
     run(p, pr) {
       if (!pr.auth) return [];
       const signup = grep(p, /(createUser\w*\(|signUp\(|sign_up|createUserWithEmailAndPassword|auth\.signUp|createAccount\()/i, { limit: 2, code: true });
-      const del = grep(p, /(delete\s*(my\s*|your\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|removeAccount|closeAccount|close\s*(my\s*|your\s*)?account|accountDeletion|requestAccountDeletion)/i, { limit: 1, server: true, code: true });
+      const DEL = /(delete\s*(my\s*|your\s*)?account|deleteAccount|delete_account|deleteUser|user\.delete\(|currentUser[?!]?\.delete\(|removeAccount|closeAccount|close\s*(my\s*|your\s*)?account|vanish[\s_]*(my\s*|your\s*)?account|account[\s_]*vanish|accountDeletion|requestAccountDeletion)/i;
+      // In Flutter and native code, "deleteAccountFromList", "lockConfirmDeleteUser" or Android's AccountManager.removeAccount aren't deleting the person's account.
+      const noise = /deleteAccountFrom\w*|\w+(Delete|delete)User\w*|\bremoveAccount\w*/g;
+      const del = grep(p, DEL, { limit: isNativeish(p) ? 20 : 1, server: true, code: true }).filter((h) => !isNativeish(p) || DEL.test(h.text.replace(noise, ""))).slice(0, 1);
       if (del.length) return [];
       const sdks = hasDep(p, ...DEPS.auth);
       // Sign-in to an account made elsewhere (no auth SDK, no sign-up) doesn't need in-app deletion.
@@ -445,7 +565,7 @@ export const RULES = [
       if (!pr.ai) return [];
       if (grep(p, /(consent|i agree|data (will be )?(sent|shared)|third[- ]party ai|processed by (openai|anthropic|google))/i, { limit: 200, code: true }).some((h) => !OTHER_CONSENT.test(h.text))) return [];
       const ev = grep(p, /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai/, { limit: 3, server: true });
-      return [{ message: pr.aiOnServer && ev.length ? "Your backend sends data to a third-party AI, but the app has no screen that names the provider and asks for consent. Calling it from your server doesn't change Apple's rule: the person's data still reaches that provider." : "AI features found, but no screen that names the AI provider and asks for consent.", evidence: ev.length ? ev : pkgEv(hasDep(p, ...DEPS.ai)), fix: "Before the first AI request, show who the provider is, what is sent, and an Agree button; store the answer; describe it in the privacy policy and tell the reviewer where to find it." }];
+      return [{ message: pr.aiOnServer && ev.length ? "Your backend sends data to a third-party AI, but the app has no screen that names the provider and asks for consent. Calling it from your server doesn't change Apple's rule: the person's data still reaches that provider." : "AI features found, but no screen that names the AI provider and asks for consent.", evidence: ev.length ? ev : pkgEv(hasDep(p, ...DEPS.ai), p), fix: "Before the first AI request, show who the provider is, what is sent, and an Agree button; store the answer; describe it in the privacy policy and tell the reviewer where to find it." }];
     },
   },
   {
@@ -455,8 +575,8 @@ export const RULES = [
     ignoreIf: "every SDK is configured not to track or read the IDFA, and your App Privacy answers say you don't track.",
     run(p, pr) {
       if (!pr.tracking.length) return [];
-      if (hasDep(p, "expo-tracking-transparency", "react-native-tracking-transparency").length || /NSUserTrackingUsageDescription|userTrackingPermission/.test(infoText(p))) return [];
-      return [{ message: `Uses ${pr.tracking.join(", ")} with no App Tracking Transparency prompt.`, evidence: pkgEv(pr.tracking), fix: "Add expo-tracking-transparency and request permission once the app is visible, or turn off IDFA and tracking in each SDK. Match the App Privacy answers.", confidence: pr.ads ? "high" : "medium" }];
+      if (hasDep(p, "expo-tracking-transparency", "react-native-tracking-transparency").length || /NSUserTrackingUsageDescription|userTrackingPermission/.test(infoText(p)) || (isNativeish(p) && grep(p, /ATTrackingManager|requestTrackingAuthorization/, { limit: 1, code: true }).length)) return [];
+      return [{ message: `Uses ${pr.tracking.join(", ")} with no App Tracking Transparency prompt.`, evidence: pkgEv(pr.tracking, p), fix: `${by(p, { expo: "Add expo-tracking-transparency and request permission once the app is visible", flutter: "Add app_tracking_transparency and NSUserTrackingUsageDescription, and request permission once the app is visible", native: "Add NSUserTrackingUsageDescription and call ATTrackingManager.requestTrackingAuthorization once the app is visible" })}, or turn off IDFA and tracking in each SDK. Match the App Privacy answers.`, confidence: pr.ads ? "high" : "medium" }];
     },
   },
   {
@@ -469,7 +589,7 @@ export const RULES = [
       const hasAdId = perms.has("com.google.android.gms.permission.AD_ID");
       if (!pr.ads && !pr.tracking.length && !hasAdId) return [];
       if (pr.ads || pr.tracking.length) return [{ message: `Ad or analytics SDKs (${[...new Set([...hasDep(p, ...DEPS.ads), ...pr.tracking])].join(", ")}) can use the advertising ID.`, evidence: [], fix: "Answer the Advertising ID question in Play Console > App content, and mirror it in the Data safety form." }];
-      return [{ message: "The AD_ID permission is declared but no ad or tracking SDK was found.", evidence: [{ file: perms.get("com.google.android.gms.permission.AD_ID"), text: "AD_ID" }], fix: "Remove it (tools:node=\"remove\" in the manifest, or blockedPermissions in app.json) or declare why you use it.", severity: "warning" }];
+      return [{ message: "The AD_ID permission is declared but no ad or tracking SDK was found.", evidence: [{ file: perms.get("com.google.android.gms.permission.AD_ID"), text: "AD_ID" }], fix: by(p, { expo: "Remove it (tools:node=\"remove\" in the manifest, or blockedPermissions in app.json) or declare why you use it.", flutter: "Remove it (tools:node=\"remove\" in android/app/src/main/AndroidManifest.xml) or declare why you use it.", native: "Remove it (tools:node=\"remove\" in the app's AndroidManifest.xml) or declare why you use it." }), severity: "warning" }];
     },
   },
   {
@@ -479,8 +599,8 @@ export const RULES = [
     ignoreIf: "your Data safety form already lists these data types.",
     run(p) {
       const map = { "@react-native-firebase/analytics": "App activity, device or other IDs", "@react-native-firebase/crashlytics": "Crash logs, diagnostics, device or other IDs", "@sentry/react-native": "Crash logs, diagnostics", "react-native-google-mobile-ads": "Device or other IDs, app interactions", "react-native-fbsdk-next": "Device or other IDs, app activity", "react-native-appsflyer": "Device or other IDs, app activity", "react-native-adjust": "Device or other IDs, app activity", "@amplitude/analytics-react-native": "App activity, device or other IDs", "mixpanel-react-native": "App activity, device or other IDs", "posthog-react-native": "App activity, device or other IDs", "react-native-onesignal": "Device or other IDs", "expo-notifications": "Device or other IDs (push token), if sent to a server", "react-native-purchases": "Purchase history", "expo-location": "Location", "expo-contacts": "Contacts" };
-      const list = Object.keys(map).filter((d) => p.deps[d]); if (!list.length) return [];
-      return [{ message: "These SDKs collect or send data.", evidence: list.map((d) => ({ file: "package.json", text: `${d}: ${map[d]}` })), fix: "Declare each data type in Play Console > App content > Data safety, and in App Store Connect > App Privacy." }];
+      const list = Object.keys(map).flatMap((d) => hasDep(p, d).map((name) => [name, map[d]])); if (!list.length) return [];
+      return [{ message: "These SDKs collect or send data.", evidence: list.map(([d, what]) => ({ file: depFile(p, d), text: `${d}: ${what}` })), fix: "Declare each data type in Play Console > App content > Data safety, and in App Store Connect > App Privacy." }];
     },
   },
   {
@@ -491,10 +611,13 @@ export const RULES = [
     run(p) {
       const hits = grep(p, /EXPO_PUBLIC_[A-Z_]*(OPENAI|ANTHROPIC|GEMINI|GROQ|OPENROUTER|DEEPSEEK|MISTRAL|SECRET|PRIVATE|SERVICE_ROLE|STRIPE_SECRET)[A-Z_]*|\bsk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|\bsk_live_[A-Za-z0-9]{20,}|\bAKIA[0-9A-Z]{16}\b|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|service_role/, { limit: 5, code: true });
       // Google uses the same AIza format for Firebase config, which is public by design. Only Gemini use makes it a secret.
-      const gemini = p.sources.filter((s) => /generativelanguage\.googleapis|GoogleGenerativeAI|GoogleGenAI|@google\/(genai|generative-ai)/.test(s.text));
+      const gemini = p.sources.filter((s) => /generativelanguage\.googleapis|GoogleGenerativeAI|GoogleGenAI|@google\/(genai|generative-ai)|google_generative_ai|GenerativeModel\(/.test(s.text));
       hits.push(...grep(p, /\bAIza[A-Za-z0-9_-]{30,}/, { files: gemini, limit: 3, code: true }));
+      // A PEM header on its own (code that formats a key) isn't a key: one needs its base64 body next to it.
+      const body = (h) => /[A-Za-z0-9+/]{40,}/.test((p.sources.find((s) => s.file === h.file)?.text || "").split("\n").slice(h.line - 1, h.line + 3).join("\n"));
+      for (let i = hits.length - 1; i >= 0; i--) if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(hits[i].text || "") && !body(hits[i])) hits.splice(i, 1);
       if (!hits.length) return [];
-      return [{ message: "Secret keys appear to be bundled into the app.", evidence: hits, fix: "Move AI and payment calls behind your server or an edge function, keep the key there, and rotate any key that has shipped." }];
+      return [{ message: "Secret keys appear to be bundled into the app.", evidence: hits, fix: `Move AI and payment calls behind your server or an edge function, keep the key there, and rotate any key that has shipped.${isNativeish(p) ? " Build-time values (--dart-define, BuildConfig, xcconfig) are still inside the app." : ""}` }];
     },
   },
   {
@@ -527,8 +650,8 @@ export const RULES = [
     ignoreIf: "the app only uses your own accounts, is an education or enterprise app with existing accounts, uses government or industry ID, or is a client for one specific third-party service.",
     run(p, pr) {
       if (!pr.thirdPartyLogin.length) return [];
-      if (hasDep(p, "expo-apple-authentication", "@invertase/react-native-apple-authentication").length || grep(p, /appleAuth|AppleAuthentication|signInWithApple/i, { limit: 1 }).length) return [];
-      return [{ message: `Uses ${pr.thirdPartyLogin.join(", ")} with no Sign in with Apple found.`, evidence: pkgEv(pr.thirdPartyLogin), fix: "Add Sign in with Apple (expo-apple-authentication) as an equal option on iOS." }];
+      if (hasDep(p, "expo-apple-authentication", "@invertase/react-native-apple-authentication").length || grep(p, /appleAuth|AppleAuthentication|signInWithApple|ASAuthorizationAppleID|AppleAuthProvider|OAuthProvider\(\s*["']apple\.com["']/i, { limit: 1 }).length) return [];
+      return [{ message: `Uses ${pr.thirdPartyLogin.join(", ")} with no Sign in with Apple found.`, evidence: pkgEv(pr.thirdPartyLogin, p), fix: by(p, { expo: "Add Sign in with Apple (expo-apple-authentication) as an equal option on iOS.", flutter: "Add Sign in with Apple (sign_in_with_apple) as an equal option on iOS.", native: "Add Sign in with Apple (AuthenticationServices, SignInWithAppleButton) as an equal option." }) }];
     },
   },
   {
@@ -574,20 +697,22 @@ export const RULES = [
     ignoreIf: "the key comes from an EAS environment variable or remote config that this scan can't see, and a TestFlight or internal-testing build shows the plans.",
     run(p, pr) {
       if (!hasDep(p, "react-native-purchases").length) return [];
-      const configure = grep(p, /Purchases\.configure\(/, { limit: 3, code: true });
+      const configure = grep(p, /Purchases\.configure\(|Purchases\.configure\s*\{/, { limit: 3, code: true });
       if (!configure.length) return [];
       // Everything the key could come from: code, Expo config, eas.json and local .env files.
-      const envFiles = [".env", ".env.local", ".env.production", ".env.example", "eas.json"].map((f) => { try { return fs.readFileSync(path.join(p.root, f), "utf8"); } catch { return ""; } }).join("\n");
-      const all = p.sources.map((s) => s.text).join("\n") + "\n" + p.appConfigText + "\n" + envFiles;
+      const envFiles = [".env", ".env.local", ".env.production", ".env.example", "eas.json", "local.properties", "android/local.properties", "secrets.properties", "android/secrets.properties"].map((f) => { try { return fs.readFileSync(path.join(p.root, f), "utf8"); } catch { return ""; } }).join("\n");
+      const all = p.sources.map((s) => s.text).join("\n") + "\n" + p.appConfigText + "\n" + envFiles + "\n" + (p.infoPlist?.text || "");
       const out = [];
       for (const [store, on, prefix, hint] of [["iOS", pr.ios, "appl_", /(ios|apple|appl)/i], ["Android", pr.android, "goog_", /(android|google|goog|play)/i]]) {
         if (!on) continue;
         if (new RegExp(`["'\`=]${prefix}[A-Za-z0-9]{10,}`).test(all)) continue;
         // An env variable for this store's key, set in a local file?
-        const vars = [...new Set([...all.matchAll(/process\.env\.(\w+)|Constants\.expoConfig\?*\.extra\?*\.(\w+)/g)].map((m) => m[1] || m[2]).filter((v) => /revenue|rc_|_rc|purchases/i.test(v) && hint.test(v)))];
+        const vars = [...new Set([...all.matchAll(/process\.env\.(\w+)|Constants\.expoConfig\?*\.extra\?*\.(\w+)|fromEnvironment\(\s*["'](\w+)|dotenv\.(?:env|get)\(?\[?\s*["'](\w+)|BuildConfig\.(\w+)/g)].map((m) => m[1] || m[2] || m[3] || m[4] || m[5]).filter((v) => /revenue|rc_|_rc|purchases/i.test(v) && hint.test(v)))];
         const setLocally = vars.filter((v) => new RegExp(`${v}\\s*[=:]\\s*["']?[A-Za-z0-9_]{10,}`).test(envFiles));
         const emptyLocally = vars.filter((v) => new RegExp(`${v}\\s*[=:]\\s*["']?\\s*["']?\\s*($|[,}\\n])`, "m").test(envFiles));
         if (setLocally.length) continue;
+        // Flutter and native apps often keep the key in a build setting or secrets file this scan doesn't read.
+        if (isNativeish(p) && !emptyLocally.length && !configure.some((c) => /[(,:]\s*(""|'')\s*[),]/.test(c.text))) { out.push({ message: `No RevenueCat ${store} key (${prefix}…) was found in the code. If it comes from a build setting or secrets file, make sure release builds have it.`, evidence: configure.slice(0, 1), severity: "info", confidence: "low", fix: `Confirm the ${store} public SDK key from RevenueCat reaches Purchases.configure in a ${store === "iOS" ? "TestFlight" : "internal-testing"} build: the paywall should show plans.` }); continue; }
         if (vars.length && !emptyLocally.length) { out.push({ message: `The ${store} RevenueCat key comes from ${vars.join(", ")}, which isn't set in a local .env or eas.json. Make sure it's set for production builds (EAS environment variables).`, evidence: configure.slice(0, 1), severity: "info", confidence: "medium", fix: `Set ${vars[0]} for the production EAS environment, then confirm the paywall shows plans in a TestFlight or internal-testing build.` }); continue; }
         out.push({ message: `No RevenueCat ${store} key (${prefix}…) found${emptyLocally.length ? `: ${emptyLocally.join(", ")} is empty` : ""}. ${store} purchases won't load.`, evidence: configure.slice(0, 2), fix: `Copy the ${store} public SDK key from RevenueCat (Project settings > API keys) into ${emptyLocally[0] || "your config"} and pass it to Purchases.configure on ${store}.` });
       }
@@ -601,8 +726,12 @@ export const RULES = [
     ignoreIf: "you only sell consumables (like coins) that can't be restored.",
     run(p, pr) {
       if (!pr.iap || pr.hostedPaywall) return [];
-      if (grep(p, /restorePurchases|restoreTransactions|restore purchases|getAvailablePurchases/i, { limit: 1, code: true }).length) return [];
-      return [{ message: "In-app purchases found but no restore option.", evidence: pkgEv(hasDep(p, ...DEPS.iap)), fix: "Add a Restore Purchases button on the paywall and in settings (RevenueCat: Purchases.restorePurchases())." }];
+      if (grep(p, /restorePurchases|restoreTransactions|restore purchases|getAvailablePurchases|restoreCompletedTransactions|AppStore\.sync\(/i, { limit: 1, code: true }).length) return [];
+      const sdks = hasDep(p, ...DEPS.iap);
+      // StoreKit 2 apps that read their entitlements get purchases back on a new device; only the button is missing.
+      const sk2 = isNativeish(p) ? grep(p, /Transaction\.(currentEntitlements|latest\(for:)/, { limit: 1, code: true }) : [];
+      if (sk2.length) return [{ severity: "warning", message: "Purchases come back from StoreKit on their own, but there's no Restore Purchases button. Reviewers often ask for one.", evidence: sk2, fix: "Add a Restore Purchases button that calls AppStore.sync(), on the paywall or in settings." }];
+      return [{ message: "In-app purchases found but no restore option.", evidence: sdks.length ? pkgEv(sdks, p) : grep(p, /\bProduct\.products\(for:|SKProductsRequest\(|SKPaymentQueue|SubscriptionStoreView\(/, { limit: 2, code: true }), fix: by(p, { expo: "Add a Restore Purchases button on the paywall and in settings (RevenueCat: Purchases.restorePurchases()).", flutter: "Add a Restore Purchases button on the paywall and in settings (RevenueCat: Purchases.restorePurchases(); in_app_purchase: InAppPurchase.instance.restorePurchases()).", native: "Add a Restore Purchases button on the paywall and in settings (StoreKit 2: try await AppStore.sync(); RevenueCat: Purchases.shared.restorePurchases())." }) }];
     },
   },
   {
@@ -653,7 +782,7 @@ export const RULES = [
     run(p) {
       const out = [];
       for (const [perm, file] of androidPermissions(p)) {
-        if (SENSITIVE_ANDROID[perm]) out.push({ message: `${perm.replace("android.permission.", "")}: ${SENSITIVE_ANDROID[perm]}.`, evidence: [{ file, text: perm }], fix: "Remove it if the core feature doesn't need it (a library may have added it; use blockedPermissions in app.json), or prepare the declaration." });
+        if (SENSITIVE_ANDROID[perm]) out.push({ message: `${perm.replace("android.permission.", "")}: ${SENSITIVE_ANDROID[perm]}.`, evidence: [{ file, text: perm }], fix: by(p, { expo: "Remove it if the core feature doesn't need it (a library may have added it; use blockedPermissions in app.json), or prepare the declaration.", flutter: "Remove it if the core feature doesn't need it (a plugin may have added it; use tools:node=\"remove\" in AndroidManifest.xml), or prepare the declaration.", native: "Remove it if the core feature doesn't need it (a library may have added it; use tools:node=\"remove\" in AndroidManifest.xml), or prepare the declaration." }) });
       }
       return out;
     },
@@ -674,8 +803,8 @@ export const RULES = [
       const t = targetSdk(p);
       const now = t && t.value >= 37;
       const uses = (re) => grep(p, re, { limit: 3, code: true });
-      const reads = uses(/\bgetContactsAsync\b|\bgetContactByIdAsync\b|\bgetPagedContactsAsync\b|Contacts?\.(getAll\w*|getContacts\w*|getContactsMatching\w*|getCount|getAllDetails)\b/);
-      const picks = uses(/\bpresentContactPickerAsync\b|\bpresentPicker\b|Contact\.pickDetails\b/);
+      const reads = uses(/\bgetContactsAsync\b|\bgetContactByIdAsync\b|\bgetPagedContactsAsync\b|Contacts?\.(getAll\w*|getContacts\w*|getContactsMatching\w*|getCount|getAllDetails)\b|FlutterContacts\.getContacts\b|ContactsService\.getContacts\b|FastContacts\.getAllContacts\b|query\(\s*ContactsContract\.|ContactsContract\.(Contacts|CommonDataKinds\.\w+)\.CONTENT_URI\s*,/);
+      const picks = uses(/\bpresentContactPickerAsync\b|\bpresentPicker\b|Contact\.pickDetails\b|FlutterContacts\.openExternalPick\b|ActivityResultContracts\.PickContact\b|Intent\.ACTION_PICK\b/);
       const source = file ? { file, text: perm } : { file: "package.json", text: "expo-contacts adds READ_CONTACTS when Expo builds the Android project" };
       const when = now ? `You target API ${t.value}, so this applies from 27 January 2027.` : `It applies once you target API 37${t ? ` (you target ${t.value} now)` : ""}, so plan it before you raise your target.`;
       const remove = p.manifest && p.framework !== "expo" ? "remove READ_CONTACTS from the manifest (tools:node=\"remove\" if a library adds it)" : p.manifest ? "block READ_CONTACTS (android.blockedPermissions in your app config, or tools:node=\"remove\" in the manifest if you maintain the android folder yourself)" : "add android.permission.READ_CONTACTS to android.blockedPermissions in your app config";
@@ -692,7 +821,7 @@ export const RULES = [
   // ===== Review readiness =====
   // ===== Reviewer path (from the app map) =====
   {
-    id: "permission-timing", platform: "both", guideline: "Apple 5.1.1(ii) and (iv) / Google Play permissions policy",
+    id: "permission-timing", platform: "both", rnOnly: true, guideline: "Apple 5.1.1(ii) and (iv) / Google Play permissions policy",
     title: "Permission asked before the feature is used", severity: "warning", confidence: "medium", verified: V,
     why: "Reviewers question access requested when a screen opens or the app launches, before the person has asked for the feature. It also makes the purpose string harder to believe.",
     ignoreIf: "the screen exists only to use that feature (for example a scanner screen the person opened on purpose) and the purpose string says so.",
@@ -703,7 +832,7 @@ export const RULES = [
     },
   },
   {
-    id: "permission-denied-path", platform: "both", guideline: "Apple 5.1.1(iv)",
+    id: "permission-denied-path", platform: "both", rnOnly: true, guideline: "Apple 5.1.1(iv)",
     title: "No handling when a permission is declined", severity: "warning", confidence: "low", verified: V,
     why: "Apple expects the app to keep working, or offer another way, when someone declines access. Reviewers often tap Don't Allow.",
     ignoreIf: "the result is checked elsewhere (for example a shared hook) and the screen shows a message and a way forward.",
@@ -714,7 +843,7 @@ export const RULES = [
     },
   },
   {
-    id: "login-first", platform: "both", guideline: "Apple 5.1.1(v) (account sign-in)",
+    id: "login-first", platform: "both", rnOnly: true, guideline: "Apple 5.1.1(v) (account sign-in)",
     title: "App asks for an account before showing anything", severity: "warning", confidence: "low", verified: V,
     why: "Apple asks apps to let people use features that don't need an account without signing in. A login wall also means the reviewer sees nothing without your demo account.",
     ignoreIf: "the core of the app needs an account (messaging, syncing personal data, a service people already have an account with).",
@@ -760,6 +889,7 @@ export const RULES = [
     ignoreIf: "you've tested the main flow and purchases on an iPad.",
     run(p, pr) {
       if (!pr.tablet) return [];
+      if (isNativeish(p) && p.pbxproj) return [{ message: "The Xcode project's device family includes iPad, so the app is offered on iPad.", evidence: [{ file: p.pbxproj.file, text: "TARGETED_DEVICE_FAMILY = \"1,2\"" }], fix: "Test the full flow on an iPad simulator, including purchases, or set Supported Destinations to iPhone only (TARGETED_DEVICE_FAMILY = 1) if you don't design for iPad." }];
       return [{ message: "supportsTablet is true, so the app is offered on iPad.", evidence: [{ file: p.appConfigFile, text: "supportsTablet: true" }], fix: "Test the full flow on an iPad simulator, including purchases, or set supportsTablet to false if you don't design for iPad." }];
     },
   },

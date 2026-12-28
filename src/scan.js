@@ -52,13 +52,17 @@ export function scan(root, { platform = "auto", only = null, remember = true } =
   const findings = [];
   const ignored = [];
   const skipped = [];
+  const notRun = []; // rules that read React Native screens only, on a Flutter or native app
+  const nativeish = project.framework === "flutter" || project.framework === "native";
 
   const watch = readWatch(project.root);
   const wantIos = platform === "ios" || platform === "both" || (platform === "auto" && profile.ios);
   const wantAndroid = platform === "android" || platform === "both" || (platform === "auto" && profile.android);
-  for (const rule of RULES) {
+  const hybrid = HYBRID[project.framework];
+  for (const rule of hybrid ? [] : RULES) {
     if (only && !only.includes(rule.id)) continue;
     if ((rule.platform === "ios" && !wantIos) || (rule.platform === "android" && !wantAndroid)) { skipped.push(rule.id); continue; }
+    if (rule.rnOnly && nativeish) { notRun.push(rule.id); continue; }
     let results = [];
     try { results = rule.run(project, profile) || []; } catch (e) {
       results = [{ message: `Rule failed to run: ${e.message}`, evidence: [], fix: "Report this to PreflightPass.", severity: "info", confidence: "low" }];
@@ -88,7 +92,10 @@ export function scan(root, { platform = "auto", only = null, remember = true } =
     }
     if (remember) writeMem(project.root, "last-scan.json", { date: new Date().toISOString(), rulesVersion: RULES_VERSION, keys: now });
   }
-  return { project, profile, findings, ignored, skipped, changes, verdict: verdict({ ios: wantIos, android: wantAndroid }, findings, project.framework) };
+  // A Flutter or native app where no source file could be read: only its settings were checked.
+  const codeless = nativeish && !project.sources.length ? "no app code was found to read (only the project settings were checked)"
+    : project.framework === "flutter" && !project.infoPlist && !project.manifest && !project.pbxproj ? "there's no ios/ or android/ folder yet (flutter create . adds them), so the store settings couldn't be checked" : null;
+  return { project, profile, findings, ignored, skipped, notRun, changes, verdict: verdict({ ios: wantIos, android: wantAndroid }, findings, project.framework, codeless) };
 }
 
 // A blocker the code proves (high/medium confidence) must be fixed. A low-confidence blocker
@@ -100,13 +107,15 @@ function bucket(f) {
   return "check";
 }
 
-// Most checks read Expo and React Native code, so silence on any other project isn't a pass.
-const NAMES = { flutter: "Flutter", native: "Native iOS and Android" };
-export const unsupported = (framework) => (["expo", "react-native"].includes(framework) ? null : `${NAMES[framework] ? `${NAMES[framework]} projects aren't` : "This kind of project isn't"} supported yet, so most checks couldn't run`);
+// Silence on a folder that isn't a mobile app isn't a pass.
+const HYBRID = { capacitor: "Capacitor or Ionic", cordova: "Cordova", nativescript: "NativeScript" };
+export const unsupported = (framework) => (framework === "unknown" ? "no Expo, React Native, Flutter or native iOS/Android app was found here, so the checks couldn't run" : HYBRID[framework] ? `this is a ${HYBRID[framework]} app, and PreflightPass doesn't read those yet, so the checks couldn't run` : null);
+// Checks built on the screen map (when permissions are asked, sign-in walls, a declined permission) read React Native screens only.
+export const partial = (framework) => (framework === "flutter" || framework === "native" ? `${framework === "flutter" ? "Flutter" : "Native"} app: build, privacy, sign-in, purchase, ads and permission checks all ran. The reviewer-path checks (when each permission is asked, a sign-in wall on launch, what happens after Don't Allow) read React Native screens only, so check those by hand on a device.` : null);
 
 // Only the stores that were checked get a verdict.
-function verdict(checked, findings, framework) {
-  const no = unsupported(framework);
+function verdict(checked, findings, framework, codeless = null) {
+  const no = unsupported(framework) || codeless || null;
   const per = {};
   for (const [store, on, plat] of [["App Store", checked.ios, "ios"], ["Google Play", checked.android, "android"]]) {
     if (!on) continue;
@@ -127,6 +136,7 @@ export function formatReport(res, { next = null } = {}) {
   L.push(describeProfile(profile, project));
   L.push(`Rules dated ${RULES_VERSION} · ${project.fileCount} files read on this machine · nothing uploaded`);
   if (project.monorepo) L.push(`Monorepo: scanned the app in ${project.monorepo.app}${project.monorepo.others.length ? ` (other apps found: ${project.monorepo.others.join(", ")}; pass a folder to scan one of those)` : ""}.`);
+  if (partial(project.framework)) L.push(partial(project.framework));
   if (project.localPackages?.length) L.push(`Also read ${project.localPackages.length} workspace package${project.localPackages.length > 1 ? "s" : ""} the app uses: ${project.localPackages.slice(0, 8).join(", ")}${project.localPackages.length > 8 ? "…" : ""}.`);
   L.push("");
   if (res.changes) {

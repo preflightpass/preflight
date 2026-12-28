@@ -70,7 +70,7 @@ function ownData(p, pr) {
 }
 
 // ---------- iOS required-reason APIs ----------
-const REASON_APIS = [
+export const REASON_APIS = [
   ["NSPrivacyAccessedAPICategoryUserDefaults", /\bNSUserDefaults\b|\bUserDefaults\b/, "CA92.1"],
   ["NSPrivacyAccessedAPICategoryFileTimestamp", /creationDate|modificationDate|fileModificationDate|NSFileCreationDate|NSFileModificationDate|contentModificationDateKey|creationDateKey|getattrlist\(|\bfstat\(|\blstat\(/, "C617.1"],
   ["NSPrivacyAccessedAPICategorySystemBootTime", /systemUptime|mach_absolute_time\(/, "35F9.1"],
@@ -115,6 +115,22 @@ export function manifestCheck(p) {
   return { checked: true, declared: [...declared], libs };
 }
 
+// Flutter and native apps: required-reason APIs in the app's own Swift and Objective-C code, and which the
+// app's PrivacyInfo.xcprivacy declares. Flutter plugins ship their own manifests; Dart code can't call these directly.
+export function appCodeReasons(p) {
+  // Every manifest in the project counts: the app's, and its extensions' and local packages'.
+  const declared = (p.privacyManifests || []).map((f) => { try { return fs.readFileSync(path.join(p.root, f), "utf8"); } catch { return ""; } }).join("\n");
+  const files = p.sources.filter((s) => /\.(swift|m)$/.test(s.file) && (p.framework !== "flutter" || s.file.startsWith("ios/")));
+  const uses = [];
+  // In app code, "creationDate" is often a model's own property: look for the file APIs themselves.
+  const appApis = REASON_APIS.map(([cat, re, reason]) => [cat, cat.endsWith("FileTimestamp") ? /attributesOfItem\(|FileAttributeKey\.(creationDate|modificationDate)|\.(creationDateKey|contentModificationDateKey|attributeModificationDateKey)\b|NSFileCreationDate|NSFileModificationDate|getattrlist\(|\bfstat\(|\blstat\(|\bstat\(/ : re, reason]);
+  for (const [cat, re, reason] of appApis) {
+    const hits = grep(p, re, { files, limit: 2, code: true });
+    if (hits.length) uses.push({ cat, reason, hits, declared: declared.includes(cat) });
+  }
+  return { manifest: p.privacyManifest?.file || p.privacyManifests?.[0] || null, uses };
+}
+
 export function privacyForms(p, pr) {
   const sdkRows = [];
   for (const s of SDKS) {
@@ -145,7 +161,8 @@ export function privacyForms(p, pr) {
       L.push(`| ${e.type} | ${[...e.purposes].join(", ")} | ${linked} | ${e.tracking ? "Yes" : "No"} | ${[...e.sources].join("; ")} |`);
     }
   }
-  if (tracking) L.push("", "Tracking: an ad or attribution SDK is present. If any data is used for tracking, the app must show the App Tracking Transparency prompt before it's collected (NSUserTrackingUsageDescription + expo-tracking-transparency).");
+  const attHow = p.framework === "flutter" ? "app_tracking_transparency" : p.framework === "native" ? "ATTrackingManager.requestTrackingAuthorization" : "expo-tracking-transparency";
+  if (tracking) L.push("", `Tracking: an ad or attribution SDK is present. If any data is used for tracking, the app must show the App Tracking Transparency prompt before it's collected (NSUserTrackingUsageDescription + ${attHow}).`);
   L.push("");
 
   // Google
@@ -169,7 +186,12 @@ export function privacyForms(p, pr) {
   // Manifest
   const m = manifestCheck(p);
   L.push("## iOS privacy manifest (required-reason APIs)");
-  if (!m.checked) L.push("Install dependencies (npm install) and run again to check your libraries' native code.");
+  if (p.framework === "flutter" || p.framework === "native") {
+    const r = appCodeReasons(p);
+    if (!r.uses.length) L.push(p.framework === "flutter" ? "Your own iOS code doesn't use required-reason APIs. Flutter and its plugins ship their own manifests; keep plugins up to date." : "No required-reason APIs found in your own code. Third-party SDKs need their own manifests: update them to current versions.");
+    r.uses.forEach((u) => L.push(`- ${u.cat.replace("NSPrivacyAccessedAPICategory", "")} (${u.hits[0].file}:${u.hits[0].line}) · ${u.declared ? "declared" : `NOT declared${u.reason ? `: add reason ${u.reason} if it fits` : ""}`}`));
+    if (r.uses.some((u) => !u.declared)) L.push("", `Add these to ${r.manifest || "a PrivacyInfo.xcprivacy file in the app target (Xcode > New File > App Privacy)"} under NSPrivacyAccessedAPITypes, with the reason codes that are true for your app.`);
+  } else if (!m.checked) L.push("Install dependencies (npm install) and run again to check your libraries' native code.");
   else {
     const missingLibs = m.libs.filter((l) => !l.hasManifest);
     const needed = new Set(missingLibs.flatMap((l) => l.uses));

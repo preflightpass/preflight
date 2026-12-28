@@ -2,7 +2,7 @@ Most problems have a quick fix below. For anything else, use the [contact form](
 
 ## The scan says no app was found
 
-Run it in the folder that has your app's `package.json`, or pass the path: `preflight-dev-mcp scan path/to/app`. PreflightPass reads Expo and React Native projects. Flutter and fully native apps aren't supported yet.
+Run it in the folder that has your app, or pass the path: `preflight-dev-mcp scan path/to/app`. That's the folder with `package.json` (Expo, React Native), `pubspec.yaml` (Flutter), or the Xcode or Gradle project (native iOS and Android).
 
 ## My agent can't see PreflightPass
 

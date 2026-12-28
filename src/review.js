@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describeProfile } from "./profile.js";
-import { appMap, RULES_VERSION } from "./rules.js";
+import { appMap, nativeFacts, RULES_VERSION } from "./rules.js";
 import { privacyForms } from "./privacy.js";
 import { listingFor, checkListing } from "./listing.js";
 import { readAnswers, QUESTIONS } from "./guidelines.js";
@@ -46,6 +46,27 @@ export function mockReview(res, { store = "apple" } = {}) {
   L.push(`Facts gathered on this machine by code (rules dated ${RULES_VERSION}). File paths are relative to ${p.root}.`);
   L.push("");
 
+  const nativeish = p.framework === "flutter" || p.framework === "native";
+  if (nativeish) {
+    // The screen map reads React Native code; for Flutter and native apps give the agent real starting points instead.
+    const nf = nativeFacts(p);
+    const kind = p.framework === "flutter" ? "Flutter" : "native";
+    L.push("## 1. Screens");
+    L.push(`The screen map reads React Native code only, so for this ${kind} app open the screens from where the app starts.`);
+    L.push(nf.entries.length ? `App starts in: ${nf.entries.join(", ")}` : "Entry file not found: look for main() in lib/main.dart, @main in Swift, or the LAUNCHER activity in AndroidManifest.xml.");
+    L.push("");
+    L.push("## 2. The reviewer's first minute");
+    L.push("Not traced by code for this app. From the entry file, find the first screen, whether it asks people to sign in, and whether there's a guest or skip option.");
+    L.push(`Account deletion code: ${m.accountDeletion || "not found"}`);
+    L.push("");
+    L.push("## 3. Permission requests");
+    if (!nf.permissions.length) L.push("No permission requests found in the code.");
+    else {
+      L.push("When each is asked and how \"Don't Allow\" is handled isn't checked by code here: open each place and check.");
+      nf.permissions.forEach((x) => L.push(`- ${x.what}: ${x.file}:${x.line}`));
+    }
+    L.push("");
+  } else {
   L.push("## 1. Screens");
   L.push(`Navigation: ${m.router}${m.base ? ` in ${m.base}` : ""} · ${m.screens.length} screens`);
   m.screens.slice(0, 40).forEach((s) => L.push(`- ${s.route}${s.roles.length ? ` [${s.roles.join(", ")}]` : ""} → ${s.file}`));
@@ -65,6 +86,7 @@ export function mockReview(res, { store = "apple" } = {}) {
     m.permissions.forEach((x) => L.push(`| ${x.what} | ${x.timing} | ${x.handlesDenial ? "yes" : "not seen"} | ${x.file}:${x.line} |`));
   }
   L.push("");
+  }
 
   L.push("## 4. Paywalls");
   if (!m.paywalls.length) L.push(pr.iap ? "Purchase library installed but no paywall screen found." : "No paywall.");

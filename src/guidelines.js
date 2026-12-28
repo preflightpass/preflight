@@ -31,7 +31,7 @@ export const QUESTIONS = [
   { id: "pushMarketing", appliesTo: (pr, p) => hasDep(p, "expo-notifications", "@react-native-firebase/messaging", "react-native-onesignal", "onesignal-expo-plugin").length > 0, text: "Do you send promotional or marketing notifications?", options: ["no", "yes-opt-in", "yes"], risky: (a) => a === "yes", severity: "fix", fix: "Only send marketing notifications after people explicitly opt in, with a way to opt out in the app (Apple 4.5.4)." },
   { id: "recording", appliesTo: (pr, p) => hasDep(p, "expo-camera", "react-native-vision-camera", "expo-audio", "expo-av", "react-native-audio-recorder-player").length > 0, text: "Does the app record other people's audio or video, or the screen?", risky: (a) => a === "yes", severity: "risk", fix: "Ask for explicit consent and show a clear visual or audio indicator while recording (Apple 2.5.14)." },
   { id: "aiContent", appliesTo: (pr) => pr.ai, text: "Can people create AI images, text or audio that other people can see or that could be offensive?", risky: (a) => a === "yes", severity: "fix", fix: "Add filters for prompts and results, a way to report offensive AI output, and blocking. Google's AI-generated content policy and Apple 1.2 apply." },
-  { id: "remoteCode", text: "Does the app download and run code that changes its features without a store update (other than bug-fix JS updates like EAS Update)?", risky: (a) => a === "yes", severity: "fix", fix: "Ship feature changes through the store. Apple 2.5.2 and Google's Device and Network Abuse policy forbid downloading code that changes the app's purpose." },
+  { id: "remoteCode", text: "Does the app download and run code that changes its features without a store update (other than bug-fix updates the stores allow, like EAS Update or Shorebird)?", risky: (a) => a === "yes", severity: "fix", fix: "Ship feature changes through the store. Apple 2.5.2 and Google's Device and Network Abuse policy forbid downloading code that changes the app's purpose." },
   { id: "beta", text: "Is anything in the app or listing called beta, preview, demo, trial version or \"coming soon\"?", risky: (a) => a === "yes", severity: "fix", fix: "Remove it. Betas belong in TestFlight or testing tracks (Apple 2.2)." },
   // Console checks
   { id: "appleConsole", store: "apple", text: "In App Store Connect: are the age rating, App Privacy answers, category, support URL and privacy policy URL all filled in for this version?", risky: (a) => a === "no", severity: "fix", fix: "Complete them before submitting; run privacy_forms for the App Privacy answers." },
@@ -133,6 +133,7 @@ const RANK = { fix: 4, risk: 3, ask: 2, judge: 1, pass: 0 };
 
 export function evaluate(res, listingIssues, answers, why = {}) {
   const { project: p, profile: pr, findings, ignored } = res;
+  const notRun = new Set(res.notRun || []);
   const bucket = (f) => (f.watched && f.severity !== "info") || (f.severity === "blocker" && f.confidence !== "low") ? "fix" : f.severity === "info" ? "pass" : "risk";
   const qById = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
   const stores = new Set([pr.ios && "apple", pr.android && "google"].filter(Boolean));
@@ -148,7 +149,9 @@ export function evaluate(res, listingIssues, answers, why = {}) {
       if (h.type === "code") {
         const fs_ = findings.filter((f) => h.rules.includes(f.rule) && (f.platform === "both" || f.platform === (g.store === "apple" ? "ios" : "android")));
         for (const f of fs_) { const b = bucket(f); if (b !== "pass") raise(b, `${f.title} (${f.rule})`); }
-        if (!fs_.some((f) => bucket(f) !== "pass")) notes.push({ s: "pass", r: `Code checks passed: ${h.rules.join(", ")}` });
+        const ran = h.rules.filter((id) => !notRun.has(id)), unchecked = h.rules.filter((id) => notRun.has(id));
+        if (unchecked.length) raise("judge", `Not checked by code for ${p.framework === "flutter" ? "Flutter" : "native"} apps: ${unchecked.join(", ")}. Check on a device`);
+        if (ran.length && !fs_.some((f) => bucket(f) !== "pass")) notes.push({ s: "pass", r: `Code checks passed: ${ran.join(", ")}` });
       } else if (h.type === "listing") {
         const li = listingIssues === null ? null : listingIssues.filter((i) => (i.store === g.store || i.store === "both") && h.re.test(i.guideline));
         if (li === null) { raise("ask", "Store listing not checked yet: run check_listing"); }

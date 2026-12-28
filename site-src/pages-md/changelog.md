@@ -1,3 +1,7 @@
+## 0.9.1 (29 December 2026)
+
+- The npm and MCP Registry descriptions now name Flutter and native iOS and Android apps. No change to the checks.
+
 ## 0.9.0 (29 December 2026)
 
 - Flutter apps and native iOS (Swift, Objective-C) and Android (Kotlin, Java) apps are now scanned, with the same checks, reports and tools as Expo and React Native.

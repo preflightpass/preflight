@@ -1,3 +1,8 @@
+## 0.9.2 (29 December 2026)
+
+- New check (40 in all): a release build signed with the debug key, which Google Play refuses at upload. It stays quiet when EAS signs the build, when the debug key is only a fallback for a missing upload key, or when the "debug" config points at your real keystore, and it is a warning when fastlane, CI or a release script signs the bundle afterwards.
+- Opening the camera through an image picker (Flutter image_picker, expo-image-picker, react-native-image-picker, react-native-image-crop-picker) now counts as camera use, so a missing or vague camera text is caught.
+
 ## 0.9.1 (29 December 2026)
 
 - The npm and MCP Registry descriptions now name Flutter and native iOS and Android apps. No change to the checks.

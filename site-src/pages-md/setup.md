@@ -64,7 +64,7 @@ In your app's folder, run:
 npx -y preflight-dev-mcp scan
 ```
 
-It prints the full report with all 39 checks. Add `--ios` or `--android` to check one store.
+It prints the full report with all 40 checks. Add `--ios` or `--android` to check one store.
 
 ## Offline
 

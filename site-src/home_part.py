@@ -12,7 +12,7 @@ HOME_FAQ = [
     {"q": "My app was built with AI. Does that matter?",
      "a": "Stores judge the app, not how it was made. AI-built apps tend to miss the same few rules, because coding models know React Native far better than they know App Review."},
     {"q": "What does the Ship Pass include?",
-     "a": "One payment of $29 unlocks the full readiness report, mock review, review packet, privacy form drafts and rejection replies for one app, including its later updates. There is no subscription. The 39 code checks stay free for every app."},
+     "a": "One payment of $29 unlocks the full readiness report, mock review, review packet, privacy form drafts and rejection replies for one app, including its later updates. There is no subscription. The 40 code checks stay free for every app."},
     {"q": "Which frameworks?",
      "a": "Expo and React Native, Flutter, and native iOS (Swift, Objective-C) and Android (Kotlin, Java) apps, including their Info.plist, Xcode, manifest and Gradle settings. Monorepos work too."},
     {"q": "Why was my app rejected by the App Store?",
@@ -58,7 +58,7 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
     glist = pillar_items + "".join(f'<li><a href="/guides/{g["slug"]}"><span class="store">{STORE_NAME[g["store"]]}</span><strong>{esc(g["short"])}</strong><span class="d">{esc(g["desc"])}</span></a></li>' for g in featured)
     faq_items = "".join(f'<div><h3>{esc(f["q"])}</h3><p>{esc(f["a"])}</p></div>' for f in HOME_FAQ)
     steps = [
-        ("Scan the code", "39 checks over your config, native settings, screens and SDKs. Each finding names the file, the line, the guideline and the fix, so your agent can fix it in the same session.", "scan_project"),
+        ("Scan the code", "40 checks over your config, native settings, screens and SDKs. Each finding names the file, the line, the guideline and the fix, so your agent can fix it in the same session.", "scan_project"),
         ("Answer what code can’t", "A readiness report covers every App Store guideline and Google Play policy area, and only asks what it can’t see, like your account type or content rating.", "readiness_report"),
         ("Rehearse the review", "Your agent plays App Review: launch, sign-in, permissions, paywall. You get an approval estimate and the three fixes that matter most.", "mock_review"),
         ("Brief the reviewer", "Review notes, a demo account checklist, a screen recording script, and drafts of the App Privacy and Data safety forms.", "review_packet · privacy_forms"),
@@ -78,7 +78,7 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
     promises = [
         ("Nothing uploaded", "PreflightPass has no server that receives your code, and no tracking in the package."),
         ("No account, no API key", "No sign-up and no card. Install it and run your first scan."),
-        ("No AI credits for a scan", "The 39 checks are plain code. From the terminal, a scan uses no tokens."),
+        ("No AI credits for a scan", "The 40 checks are plain code. From the terminal, a scan uses no tokens."),
         ("The same answer every time", "Scan the same code twice and you get the same findings, each with its guideline."),
         ("It never edits your app", "A scan only reads your code. Its notes go in one folder that git ignores."),
         ("Open source", 'MIT licensed. <a href="https://github.com/preflightpass/preflight">Read every check on GitHub</a> before you run it.'),
@@ -98,7 +98,7 @@ def home_body(header, install_box, GROUPS, SHORT, PLAT, PLAT_LABEL, OSS, GUIDES,
       <p class="lead">PreflightPass checks your project against the store rules on your own machine, <strong>even offline</strong>. Your AI agent fixes what it finds, and the reviewer gets notes and a demo account checklist.</p>
       <p class="lead"><strong>Already rejected?</strong> Send us the message and we’ll tell you the likely cause, free. If you want it fixed, it’s $249 for one rejection. <a href="#contact" data-topic="Rejection fix or app project">Send your rejection</a></p>
       <dl class="facts">
-        <div><dt>Checks</dt><dd>39, each citing its guideline</dd></div>
+        <div><dt>Checks</dt><dd>40, each citing its guideline</dd></div>
         <div><dt>Stores</dt><dd>App Store and Google Play</dd></div>
         <div><dt>Agents</dt><dd>Claude Code, Cursor, Codex, Gemini CLI</dd></div>
         <div><dt>Offline</dt><dd>Yes. Scans need no internet and upload nothing</dd></div>
@@ -190,7 +190,7 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
 </div></section>
 
 <section id="checks"><div class="wrap">
-  <div class="section-head"><p class="label"><span>03</span>The checks</p><h2>39 checks across the areas reviewers look at.</h2><p>Each one cites its guideline and the date it was last verified.</p></div>
+  <div class="section-head"><p class="label"><span>03</span>The checks</p><h2>40 checks across the areas reviewers look at.</h2><p>Each one cites its guideline and the date it was last verified.</p></div>
   <div class="areas">{checks}<div class="area area-fig">{fig("cabinet", "A rack of twelve server blades that slide out under the pointer")}</div></div>
 </div></section>
 
@@ -218,7 +218,7 @@ Google Play  <span class="fix">Not ready · 6 to fix</span>
   <div class="section-head"><p class="label"><span>07</span>Pricing</p><h2>Checks are free. Pay when you’re ready to ship.</h2><p>The code checks stay free for every app. The paid plans prepare the review for you.</p></div>
   <div class="plans">
     <div class="plan card"><h3>Free</h3><div class="price">$0</div><p class="sub">For every app you build</p>
-      <ul><li>All 39 code checks, with file, line and fix</li><li>Offline scan from the terminal</li><li>Store listing check</li><li>What a rejection means and what to fix</li></ul>
+      <ul><li>All 40 code checks, with file, line and fix</li><li>Offline scan from the terminal</li><li>Store listing check</li><li>What a rejection means and what to fix</li></ul>
       <a class="btn btn-ghost" href="#install">Install free</a></div>
     <div class="plan pro card"><h3>Ship Pass</h3><div class="price">$29 <small>once, one app</small></div><p class="sub">Everything to prepare one app for review. No subscription.</p>
       <ul><li>Everything in Free</li><li>Full readiness report for every guideline</li><li>Mock review with an approval estimate</li><li>Review packet and privacy form drafts</li><li>Reply drafts for every rejection round</li></ul>

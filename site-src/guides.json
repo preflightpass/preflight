@@ -345,6 +345,6 @@
   "short": "Expo checklist",
   "desc": "Step-by-step Expo submission checklist: app.json keys, eas.json production profile, EAS env vars, eas build and eas submit, App Store Connect and Play Console.",
   "meta": "Last verified 18 December 2026 \u00b7 Expo and React Native apps built with EAS",
-  "cta": "PreflightPass runs 39 rule checks on your Expo config and code with scan_project and drafts App Privacy and Data safety answers with privacy_forms (Ship Pass or Pro) before you submit."
+  "cta": "PreflightPass runs 40 rule checks on your Expo config and code with scan_project and drafts App Privacy and Data safety answers with privacy_forms (Ship Pass or Pro) before you submit."
  }
 ]

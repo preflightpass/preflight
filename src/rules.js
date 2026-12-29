@@ -19,7 +19,9 @@ const V = "2026-12-15";
 // ---------- helpers ----------
 const PERMISSION_MAP = [
   // code: the same access in Swift or Objective-C, or through Flutter's permission_handler (Flutter and native apps only).
-  { deps: ["expo-camera", "react-native-vision-camera", "react-native-camera"], key: "NSCameraUsageDescription", plugin: "cameraPermission", what: "camera", code: /AVCaptureDevice\.(requestAccess|default|authorizationStatus)\(\s*(for:\s*)?(\.video|AVMediaType(Video|\.video))|AVCaptureDevice\.default\(\s*\.builtIn\w*Camera|sourceType\s*=\s*\.camera|Permission\.camera\b/ },
+  { deps: ["expo-camera", "react-native-vision-camera", "react-native-camera"], key: "NSCameraUsageDescription", plugin: "cameraPermission", what: "camera",
+    // Image pickers open the camera too, and need the same text: Flutter image_picker, expo-image-picker, react-native-image-picker and crop-picker.
+    pickers: ["expo-image-picker", "react-native-image-picker", "react-native-image-crop-picker"], via: /ImageSource\.camera\b|launchCameraAsync\s*\(|requestCameraPermissionsAsync\s*\(|useCameraPermissions\s*\(|\blaunchCamera\s*\(|\bopenCamera\s*\(/, code: /AVCaptureDevice\.(requestAccess|default|authorizationStatus)\(\s*(for:\s*)?(\.video|AVMediaType(Video|\.video))|AVCaptureDevice\.default\(\s*\.builtIn\w*Camera|sourceType\s*=\s*\.camera|Permission\.camera\b/ },
   { deps: ["expo-image-picker", "react-native-image-picker", "react-native-image-crop-picker", "expo-media-library"], key: "NSPhotoLibraryUsageDescription", plugin: "photosPermission", what: "photo library", code: /PHPhotoLibrary\.(requestAuthorization|authorizationStatus)|PHAsset\.fetchAssets|Permission\.photos\b/ },
   { deps: ["expo-location", "react-native-geolocation-service", "@react-native-community/geolocation"], key: "NSLocationWhenInUseUsageDescription", plugin: "locationWhenInUsePermission", what: "location", code: /\.requestWhenInUseAuthorization\(\)|\.requestAlwaysAuthorization\(\)|CLLocationButton|Permission\.location(WhenInUse|Always)?\b/ },
   { deps: ["expo-contacts", "react-native-contacts"], key: "NSContactsUsageDescription", plugin: "contactsPermission", what: "contacts", code: /CNContactStore\(\)|Permission\.contacts\b/ },
@@ -269,6 +271,65 @@ export const RULES = [
     },
   },
   {
+    id: "android-debug-signing", platform: "android", guideline: "Google Play app signing: uploads signed in debug mode are rejected",
+    title: "Release build signed with the debug key", severity: "blocker", confidence: "high", verified: "2026-12-29",
+    why: "Google Play refuses an app bundle or APK signed with the debug key, so the upload fails before review starts.",
+    ignoreIf: "your release builds are signed somewhere else, for example by EAS Build, fastlane or a CI step that signs the bundle with your upload key.",
+    run(p) {
+      const g = p.gradle.find((x) => x.app); if (!g) return [];
+      // EAS Build signs with the credentials it holds, whatever the Gradle file says.
+      if (["expo", "react-native"].includes(p.framework) && fs.existsSync(path.join(p.root, "eas.json"))) return [];
+      const text = noComments(g.text);
+      const rel = gradleBlock(gradleBlock(text, "buildTypes") || "", "release");
+      if (!rel) return [];
+      const DEBUG = /signingConfigs\s*(\.\s*debug\b|\.(getByName|named|getAt)\(\s*["']debug["']\s*\)|\[\s*["']debug["']\s*\])/;
+      const sets = [...rel.matchAll(/\bsigningConfig\s*=?\s*([^\n]+)/g)].map((m) => m[1].trim());
+      // Only when every release signing line is the debug key, with no condition: "use the real key if it's there, else debug" is a fallback.
+      if (!sets.length || !sets.every((v) => DEBUG.test(v))) return [];
+      if (sets.some((v) => /\?|\bif\b|\belse\b|takeIf|takeUnless/.test(v)) || /\bif\s*\(|\belse\b|\bwhen\s*[({]/.test(rel)) return [];
+      // A "debug" signing config pointed at another keystore isn't the debug key.
+      const dbg = gradleBlock(gradleBlock(text, "signingConfigs") || "", "debug");
+      const store = dbg?.match(/storeFile\s*=?\s*[^\n]*/)?.[0];
+      if (store && !/debug/i.test(store)) return [];
+      // The line in the release build type (the debug build type usually has the same line first).
+      const lines = g.text.split("\n"); let inRel = false, at = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (/^\s*(release|getByName\(\s*["']release["']\s*\)|named\(\s*["']release["']\s*\))\s*\{/.test(lines[i])) inRel = true;
+        if (inRel && /\bsigningConfig\b/.test(lines[i]) && DEBUG.test(lines[i])) { at = i; break; }
+      }
+      const ev = [{ file: g.file, ...(at >= 0 ? { line: at + 1, text: lines[at].trim() } : { text: "release build type uses signingConfigs.debug" }) }];
+      const fix = by(p, {
+        flutter: "Create an upload keystore, keep its passwords in android/key.properties (out of git), add a release signingConfig that reads it and use signingConfigs.release in buildTypes.release (docs.flutter.dev/deployment/android).",
+        rn: "Generate an upload keystore, add a release signingConfig (the template's MYAPP_UPLOAD_* properties in ~/.gradle/gradle.properties) and use it in buildTypes.release, or build with EAS, which signs for you.",
+        native: "Add a release signingConfig with your upload key, read from local properties or environment variables that aren't committed, and use it in buildTypes.release.",
+        expo: "Build with EAS (it signs with your upload key), or add a release signingConfig if you build locally.",
+      });
+      // CI or fastlane that signs the bundle afterwards (or injects the key into Gradle) makes this a check, not a fault.
+      const SIGNS = /android\.injected\.signing|apksigner|jarsigner|sign-android-release|signingKeyBase64|android_signing|upload[-_ ]?keystore/i;
+      // Looks in CI files, fastlane and release or signing scripts, from the app up to the repository's top folder.
+      const ci = [];
+      const SCRIPT = /^(Fastfile|codemagic\.ya?ml|bitrise\.ya?ml|\.gitlab-ci\.ya?ml|Jenkinsfile|[\w.-]*(release|sign|deploy|publish|upload|build)[\w.-]*\.(sh|py|rb|ya?ml|gradle|kts))$/i;
+      const SKIP = /^(node_modules|build|\.gradle|Pods|\.dart_tool|\.git|DerivedData|vendor)$/;
+      const look = (dir, depth) => {
+        let ents = []; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+        for (const e of ents) {
+          if (ci.length) return;
+          const f = path.join(dir, e.name);
+          if (e.isDirectory()) { if (depth < 4 && !SKIP.test(e.name)) look(f, depth + 1); continue; }
+          if (!SCRIPT.test(e.name) && !/[\\/]\.github[\\/]workflows$/.test(dir)) continue;
+          let t = ""; try { t = fs.statSync(f).size < 500000 ? fs.readFileSync(f, "utf8") : ""; } catch {}
+          if (SIGNS.test(t)) ci.push(path.relative(p.root, f));
+        }
+      };
+      // The repository's top folder, if it's within a few levels; otherwise just the app folder.
+      let top = p.root;
+      for (let dir = p.root, i = 0; i < 4; i++, dir = path.dirname(dir)) if (fs.existsSync(path.join(dir, ".git"))) { top = dir; break; }
+      look(top, 0);
+      if (ci.length) return [{ severity: "warning", confidence: "medium", message: `The release build type is signed with the debug key, but ${ci[0]} seems to sign the build separately. Make sure the bundle you upload carries your upload key.`, evidence: ev, fix }];
+      return [{ message: "The release build is signed with the debug key. Google Play rejects the upload.", evidence: ev, fix }];
+    },
+  },
+  {
     id: "android-r8-off", platform: "android", guideline: "Google Play memory and DEX code optimization (15 February 2027)",
     title: "Release code isn't fully shrunk and optimized (R8)", severity: "warning", confidence: "low", verified: "2026-12-19",
     why: "From 15 February 2027, apps with more than 10 MB of DEX code (games: 50 MB) need at least 25% shrinking, optimization and obfuscation. Google says missing it may affect visibility and publishing on Google Play. The Expo and React Native templates leave R8 off.",
@@ -483,7 +544,10 @@ export const RULES = [
         const used = hasDep(p, ...map.deps);
         // Flutter and native apps can ask for access in their own code, with no library for it.
         const inCode = !used.length && isNativeish(p) && map.code ? grep(p, map.code, { limit: 2, code: true }) : [];
-        if (!used.length && !inCode.length) continue;
+        // Or through an image picker that opens the camera.
+        const picker = !used.length && !inCode.length && map.pickers ? hasDep(p, ...map.pickers) : [];
+        const viaPicker = picker.length ? grep(p, map.via, { limit: 2, code: true }) : [];
+        if (!used.length && !inCode.length && !viaPicker.length) continue;
         // Asking only to save photos (.addOnly) needs NSPhotoLibraryAddUsageDescription instead.
         if (inCode.length && map.key === "NSPhotoLibraryUsageDescription" && inCode.every((h) => /addOnly/.test(h.text)) && texts.NSPhotoLibraryAddUsageDescription) continue;
         const v = texts[map.key] || texts[`plugin:${map.plugin}`] || (map.also && Object.entries(texts).find(([k]) => map.also.test(k))?.[1]);
@@ -493,7 +557,8 @@ export const RULES = [
           if (v && isVague(v.value)) out.push({ message: `${map.key} is set to "${v.value}", but the app doesn't seem to record. Apple may ask why it's there.`, evidence: [{ file: v.file, text: v.value }], fix: `If the app never records, turn the permission off in the ${used[0]} plugin options (or remove the key); otherwise make the text specific.`, severity: "warning", confidence: "low" });
           continue;
         }
-        if (!v) out.push(isNativeish(p)
+        if (!v && viaPicker.length) out.push({ message: `The app opens the camera through ${picker.join(", ")}, but no ${map.key} text was found${isNativeish(p) ? " in Info.plist. iOS stops the app when it opens the camera without one" : ", so a generic default may be shown"}.`, evidence: viaPicker, fix: isNativeish(p) ? `Add ${map.key} to ${plistName(p)} saying what the photo is for, e.g. "Take a photo of a receipt to add it to your expenses."` : `Add a specific camera text: the "cameraPermission" option of the ${picker[0]} config plugin, or ios.infoPlist.${map.key}. Say what the photo is for.` });
+        else if (!v) out.push(isNativeish(p)
           ? { message: `${used.length ? `Uses ${used.join(", ")}` : "The code asks for"} ${map.what} access but no ${map.key} was found in Info.plist. iOS stops the app when it asks without one.`, evidence: used.length ? pkgEv(used, p) : inCode, fix: `Add ${map.key} to ${plistName(p)}${p.framework === "native" ? " (or the target's Info tab in Xcode)" : ""}: what it's for, with an example.` }
           : { message: `Uses ${used.join(", ")} (${map.what}) but no ${map.key} text was found, so a generic default may be shown.`, evidence: pkgEv(used), fix: `Add a specific ${map.key} (or the plugin's "${map.plugin}" option): what it's for, with an example.` });
         else if (isVague(v.value)) out.push({ message: `${map.key} is too vague: "${v.value}".`, evidence: [{ file: v.file, text: v.value }], fix: "Name the feature and why, e.g. \"Take a photo of your outfit to add it to your wardrobe.\"", confidence: "high" });
